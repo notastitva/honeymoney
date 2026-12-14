@@ -610,21 +610,41 @@
       text-wrap: balance;
     }
 
-    .day-metrics {
+    .day-header-right {
       display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
+      flex-direction: column;
+      gap: 10px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
     @media (min-width: 768px) {
-      .day-metrics {
+      .day-header-right {
         padding-top: 0;
         border-top: none;
+        align-items: flex-end;
+        flex-shrink: 0;
+      }
+    }
+
+    .day-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .day-metrics {
         gap: 20px;
         flex-shrink: 0;
       }
+    }
+
+    .day-reset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .day-metric {
@@ -4070,18 +4090,24 @@
                 '</p>' +
                 '<h2 class="day-title">' + escapeHtml(d.title) + '</h2>' +
               '</div>' +
-              '<div class="day-metrics">' +
-                '<div class="day-metric">' +
-                  '<span class="day-metric-label">Stops Done</span>' +
-                  '<span class="day-metric-value tabular" data-day-stops-done="' + d.day + '">0/' + allDayStops.length + '</span>' +
+              '<div class="day-header-right">' +
+                '<div class="day-metrics">' +
+                  '<div class="day-metric">' +
+                    '<span class="day-metric-label">Stops Done</span>' +
+                    '<span class="day-metric-value tabular" data-day-stops-done="' + d.day + '">0/' + allDayStops.length + '</span>' +
+                  '</div>' +
+                  '<div class="day-metric">' +
+                    '<span class="day-metric-label">Day Est.</span>' +
+                    '<span class="day-metric-value tabular" data-day-est="' + d.day + '">' + formatINR(dayEst) + '</span>' +
+                  '</div>' +
+                  '<div class="day-metric">' +
+                    '<span class="day-metric-label">Logged Actual</span>' +
+                    '<span class="day-metric-value tabular is-teal" data-day-actual="' + d.day + '">₹0</span>' +
+                  '</div>' +
                 '</div>' +
-                '<div class="day-metric">' +
-                  '<span class="day-metric-label">Day Est.</span>' +
-                  '<span class="day-metric-value tabular" data-day-est="' + d.day + '">' + formatINR(dayEst) + '</span>' +
-                '</div>' +
-                '<div class="day-metric">' +
-                  '<span class="day-metric-label">Logged Actual</span>' +
-                  '<span class="day-metric-value tabular is-teal" data-day-actual="' + d.day + '">₹0</span>' +
+                '<div class="day-reset-bar no-print">' +
+                  '<button type="button" class="checklist-reset-btn" data-action="reset-day-stops" data-day="' + d.day + '" data-default-label="Reset Stops" data-confirm-label="Confirm Stops?" disabled>Reset Stops</button>' +
+                  '<button type="button" class="checklist-reset-btn" data-action="reset-day-amounts" data-day="' + d.day + '" data-default-label="Reset Amounts" data-confirm-label="Confirm Amounts?" disabled>Reset Amounts</button>' +
                 '</div>' +
               '</div>' +
               '<div class="day-progress-track" aria-hidden="true">' +
@@ -4632,6 +4658,11 @@
           }
           var dayStopsEl = document.querySelector('[data-day-stops-done="' + d.day + '"]');
           if (dayStopsEl) dayStopsEl.textContent = dayStopsDone + '/' + dayStops.length;
+          var dayStopsResetBtn = document.querySelector('[data-action="reset-day-stops"][data-day="' + d.day + '"]');
+          if (dayStopsResetBtn) {
+            dayStopsResetBtn.disabled = dayStopsDone === 0;
+            if (dayStopsDone === 0) disarmResetButton(dayStopsResetBtn);
+          }
 
           var dayCheckDone = 0;
           for (var c = 0; c < d.checklist.length; c++) {
@@ -4717,7 +4748,7 @@
         if (!btn) return;
         btn.classList.remove('is-confirming');
         btn.removeAttribute('data-confirm-armed');
-        btn.textContent = 'Reset';
+        btn.textContent = btn.getAttribute('data-default-label') || 'Reset';
         if (btn._confirmTimer) {
           clearTimeout(btn._confirmTimer);
           btn._confirmTimer = null;
@@ -4733,7 +4764,7 @@
         }
         btn.setAttribute('data-confirm-armed', 'true');
         btn.classList.add('is-confirming');
-        btn.textContent = 'Confirm Reset?';
+        btn.textContent = btn.getAttribute('data-confirm-label') || 'Confirm Reset?';
         if (btn._confirmTimer) clearTimeout(btn._confirmTimer);
         btn._confirmTimer = setTimeout(function () {
           disarmResetButton(btn);
@@ -4768,6 +4799,7 @@
 
         var dayEsts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
         var dayActuals = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
+        var dayLoggedCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
 
         var prepaidTotal = 0;
         var prepaidCount = 0;
@@ -4793,6 +4825,7 @@
             dayEsts[item.day] += item.est;
             if (parsedActual !== null) {
               dayActuals[item.day] += parsedActual;
+              dayLoggedCounts[item.day]++;
             }
           }
 
@@ -4816,12 +4849,17 @@
           }
         }
 
-        /* Update per-day header Est & Actuals */
+        /* Update per-day header Est, Actuals & Reset Amounts button */
         for (var dayNum = 1; dayNum <= 8; dayNum++) {
           var dEstEl = document.querySelector('[data-day-est="' + dayNum + '"]');
           if (dEstEl) dEstEl.textContent = formatINR(dayEsts[dayNum]);
           var dActEl = document.querySelector('[data-day-actual="' + dayNum + '"]');
           if (dActEl) dActEl.textContent = formatINR(dayActuals[dayNum]);
+          var dAmtResetBtn = document.querySelector('[data-action="reset-day-amounts"][data-day="' + dayNum + '"]');
+          if (dAmtResetBtn) {
+            dAmtResetBtn.disabled = dayLoggedCounts[dayNum] === 0;
+            if (dayLoggedCounts[dayNum] === 0) disarmResetButton(dAmtResetBtn);
+          }
         }
 
         /* Update Primary KPI Cards */
@@ -5251,6 +5289,41 @@
         if (action === 'dismiss-sync') {
           dismissSyncBanner();
           showToast('Incoming sync dismissed.');
+          return;
+        }
+
+        if (action === 'reset-day-stops') {
+          var rsDay = Number(target.getAttribute('data-day'));
+          if (!(rsDay >= 1 && rsDay <= 8)) return;
+          armOrRunReset(target, function () {
+            var dayStops = getStopsForDay(rsDay);
+            for (var s = 0; s < dayStops.length; s++) {
+              delete state.checkedStops[dayStops[s].id];
+            }
+            saveState();
+            syncAllCheckboxesUI();
+            showToast('Day ' + rsDay + ' stops reset.');
+          });
+          return;
+        }
+
+        if (action === 'reset-day-amounts') {
+          var raDay = Number(target.getAttribute('data-day'));
+          if (!(raDay >= 1 && raDay <= 8)) return;
+          armOrRunReset(target, function () {
+            var dayStops = getStopsForDay(raDay);
+            for (var s = 0; s < dayStops.length; s++) {
+              var sid = dayStops[s].id;
+              delete state.actuals[sid];
+              var itinInput = document.getElementById('actual-itinerary-' + sid);
+              if (itinInput) itinInput.value = '';
+              var budInput = document.getElementById('actual-budget-' + sid);
+              if (budInput) budInput.value = '';
+            }
+            saveState();
+            syncTotalsInPlace();
+            showToast('Day ' + raDay + ' amounts reset.');
+          });
           return;
         }
 
