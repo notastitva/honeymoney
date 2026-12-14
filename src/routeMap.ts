@@ -138,7 +138,7 @@ export class HoneymoonRouteMap {
     }
     const apiKey = this.getApiKey();
     if (!apiKey) {
-      this.onStatus('Interactive Google Map requires VITE_GOOGLE_MAPS_API_KEY — showing offline stop directory.', true);
+      this.onStatus('Route Stop Directory — tap any stop for details or open directly in Google Maps.', true);
       return false;
     }
 
