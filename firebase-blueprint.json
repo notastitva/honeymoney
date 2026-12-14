@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user pointer storing the signed-in partner's active Couple Trip Space code.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "activeTripCode": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Active shared Couple Trip Space document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Partner display name from Google profile."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": ["uid", "activeTripCode", "displayName", "createdAt", "updatedAt"]
+    },
+    "SharedTrip": {
+      "title": "SharedTrip",
+      "description": "Private shared Couple Trip Space synchronized live across both partners' phones.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Immutable UID of the partner who created the Trip Space."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Allowlist of authenticated partner UIDs (strictly bounded 1..4)."
+        },
+        "inviteCode": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Immutable Couple Join Code matching the document ID."
+        },
+        "statePayload": {
+          "type": "object",
+          "description": "Native Firestore Map of itinerary checks, budget actuals, notes, custom stops, packing, wallet, and optional recap."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the partner who wrote the latest revision."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest revision."
+        }
+      },
+      "required": ["ownerUid", "memberUids", "inviteCode", "statePayload", "updatedBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private per-user profile storing activeTripCode. Readable and writable strictly by the owning user."
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/SharedTrip" },
+      "description": "Private shared Couple Trip Space document. Readable and writable strictly by UIDs in memberUids (max 4)."
+    }
+  }
+}

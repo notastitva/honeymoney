@@ -1,0 +1,604 @@
+import { CoupleCloudSync, type CloudSyncStatus } from './firebaseCloud';
+import { generateQrSvg } from './qrSync';
+import { HoneymoonRouteMap, type RouteStopItem } from './routeMap';
+import { HybridVoiceInput } from './voiceInput';
+
+interface HoneymoonBridge {
+  getState: () => Record<string, unknown>;
+  applyCloudState: (remotePayload: Record<string, unknown>) => void;
+  getStopsForMap: (scope: string) => RouteStopItem[];
+  getOfflineShareUrl: () => Promise<string>;
+  toggleStopChecked: (stopId: string) => void;
+  formatINR: (n: number) => string;
+  escapeHtml: (s: string) => string;
+  showToast: (msg: string, opts?: Record<string, unknown>) => void;
+  copyToClipboard: (text: string, msg: string) => void;
+  onLocalStateSaved?: () => void;
+}
+
+declare global {
+  interface Window {
+    __HONEYMOON_BRIDGE__?: HoneymoonBridge;
+    __HONEYMOON_UPGRADES__?: {
+      openRouteMap: (scope?: string) => void;
+      refreshRouteMapIfVisible: () => void;
+      refreshQrCard: () => void;
+      getCloudTripCode: () => string;
+    };
+  }
+}
+
+function escapeSafe(s: string): string {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getBaseShareUrl(): string {
+  return `${window.location.origin}${window.location.pathname}`;
+}
+
+function initUpgrades(): void {
+  const maybeBridge = window.__HONEYMOON_BRIDGE__;
+  if (!maybeBridge) return;
+  const bridge: HoneymoonBridge = maybeBridge;
+
+  let currentMapScope = 'goa';
+  let mapViewActive = false;
+  let routeMap: HoneymoonRouteMap | null = null;
+  let activeQrMode: 'cloud' | 'offline' = 'cloud';
+  let latestCloudStatus: CloudSyncStatus | null = null;
+
+  /* ---------- Google Maps Demo Key Quota Banner Listener ---------- */
+  window.addEventListener('gmp-quota-exceeded', () => {
+    const banner = document.getElementById('gmp-quota-banner');
+    if (banner) banner.classList.add('is-visible');
+  });
+
+  /* ---------- 1. Firebase Two-Phone Live Cloud Sync ---------- */
+  const cloudSync = new CoupleCloudSync(
+    () => bridge.getState(),
+    (remotePayload) => {
+      bridge.applyCloudState(remotePayload);
+      if (mapViewActive) {
+        void renderCurrentMapScope();
+      }
+    },
+    (status) => {
+      latestCloudStatus = status;
+      renderCloudSyncUI(status);
+      if (activeQrMode === 'cloud') {
+        void refreshQrDisplay();
+      }
+    }
+  );
+
+  bridge.onLocalStateSaved = () => {
+    cloudSync.notifyLocalChange();
+    if (activeQrMode === 'offline') {
+      void refreshQrDisplay();
+    }
+  };
+
+  function renderCloudSyncUI(status: CloudSyncStatus): void {
+    const headerBtnLabel = document.getElementById('cloud-sync-btn-label');
+    const signedOutPane = document.getElementById('cloud-signed-out-pane');
+    const signedInPane = document.getElementById('cloud-signed-in-pane');
+    const userLabel = document.getElementById('cloud-user-label');
+    const statusText = document.getElementById('cloud-status-text');
+    const codeDisplay = document.getElementById('cloud-trip-code-display');
+    const pendingBanner = document.getElementById('cloud-pending-join-banner');
+
+    if (headerBtnLabel) {
+      headerBtnLabel.textContent = status.signedIn && status.tripCode ? 'Cloud Synced' : 'Cloud Sync';
+    }
+    if (signedOutPane) signedOutPane.style.display = status.signedIn ? 'none' : '';
+    if (signedInPane) signedInPane.style.display = status.signedIn ? '' : 'none';
+    if (userLabel) {
+      userLabel.textContent = status.displayName
+        ? `Signed in as ${status.displayName}`
+        : 'Signed in with Google';
+    }
+    if (statusText) {
+      statusText.textContent = status.message;
+      statusText.classList.toggle('is-error', status.syncState === 'error');
+    }
+    if (codeDisplay) {
+      codeDisplay.textContent = status.tripCode || '—';
+    }
+
+    const pendingCode = cloudSync.getPendingJoinCode();
+    if (pendingBanner) {
+      if (!status.signedIn && pendingCode) {
+        pendingBanner.textContent = `Invite code ${pendingCode} detected! Sign in with Google below to join automatically.`;
+        pendingBanner.style.display = '';
+      } else {
+        pendingBanner.style.display = 'none';
+      }
+    }
+  }
+
+  /* Auto-open Sync Sheet if user opened app from a scanned Cloud Invite QR (?join=CODE) */
+  if (cloudSync.getPendingJoinCode()) {
+    const syncModal = document.getElementById('sync-sheet-modal');
+    if (syncModal) {
+      syncModal.classList.add('is-open');
+      syncModal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  /* ---------- 2. Offline & Cloud QR Code Pairing ---------- */
+  async function refreshQrDisplay(): Promise<void> {
+    const qrBox = document.getElementById('sync-qr-svg-box');
+    const qrCaption = document.getElementById('sync-qr-caption');
+    const btnCloud = document.getElementById('btn-qr-mode-cloud');
+    const btnOffline = document.getElementById('btn-qr-mode-offline');
+    if (!qrBox || !qrCaption) return;
+
+    if (btnCloud) {
+      btnCloud.classList.toggle('is-active', activeQrMode === 'cloud');
+      btnCloud.setAttribute('aria-pressed', activeQrMode === 'cloud' ? 'true' : 'false');
+    }
+    if (btnOffline) {
+      btnOffline.classList.toggle('is-active', activeQrMode === 'offline');
+      btnOffline.setAttribute('aria-pressed', activeQrMode === 'offline' ? 'true' : 'false');
+    }
+
+    if (activeQrMode === 'cloud') {
+      const code = cloudSync.getCurrentTripCode();
+      if (!code) {
+        qrBox.innerHTML = '<div class="qr-placeholder-note">Sign in with Google above to generate your live Couple Invite QR code.</div>';
+        qrCaption.textContent = 'Or switch to "Offline Snapshot QR" to sync without internet.';
+        return;
+      }
+      const inviteUrl = `${getBaseShareUrl()}?join=${encodeURIComponent(code)}`;
+      const res = await generateQrSvg(
+        inviteUrl,
+        `Scan on your partner's phone camera to join live Couple Trip Space (${code}).`
+      );
+      qrBox.innerHTML = res.ok ? res.svg : `<div class="qr-placeholder-note">${escapeSafe(res.caption)}</div>`;
+      qrCaption.textContent = res.caption;
+      return;
+    }
+
+    const offlineUrl = await bridge.getOfflineShareUrl();
+    const res = await generateQrSvg(
+      offlineUrl,
+      'Scan offline to transfer a snapshot of your current checks, notes, and budget.'
+    );
+    qrBox.innerHTML = res.ok ? res.svg : `<div class="qr-placeholder-note">${escapeSafe(res.caption)}</div>`;
+    qrCaption.textContent = res.caption;
+  }
+
+  /* ---------- 3. Interactive Google Maps Route Explorer ---------- */
+  function renderMapStopDrawer(stop: RouteStopItem, formattedAddress?: string, googleMapsURI?: string): void {
+    const drawer = document.getElementById('route-stop-drawer');
+    if (!drawer) return;
+
+    const navUrl =
+      googleMapsURI ||
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.mapQuery)}`;
+    const costText =
+      stop.actual !== null
+        ? `Actual ${bridge.formatINR(stop.actual)} · Est. ${bridge.formatINR(stop.est)}`
+        : `Est. ${bridge.formatINR(stop.est)}`;
+
+    drawer.innerHTML =
+      '<div class="map-drawer-head">' +
+        '<div>' +
+          `<div class="map-drawer-kicker">Day ${stop.day} · ${escapeSafe(stop.dayDate)} · ${escapeSafe(stop.slot)} · ${escapeSafe(stop.time)}</div>` +
+          `<h3 class="map-drawer-title">${escapeSafe(stop.title)}</h3>` +
+        '</div>' +
+        '<button type="button" class="btn btn-sm" data-upgrade-action="close-map-drawer" aria-label="Close stop details">Close</button>' +
+      '</div>' +
+      (formattedAddress ? `<p class="map-drawer-addr">${escapeSafe(formattedAddress)}</p>` : '') +
+      `<p class="map-drawer-desc">${escapeSafe(stop.desc)}</p>` +
+      `<div class="map-drawer-meta tabular">${escapeSafe(costText)}${stop.note ? ' · Note: ' + escapeSafe(stop.note) : ''}</div>` +
+      '<div class="map-drawer-actions">' +
+        `<button type="button" class="btn ${stop.checked ? '' : 'btn-teal'}" data-upgrade-action="map-toggle-check" data-stop-id="${escapeSafe(stop.id)}">${stop.checked ? 'Visited ✓ (Undo)' : 'Mark Visited'}</button>` +
+        `<a class="btn btn-primary" href="${escapeSafe(navUrl)}" target="_blank" rel="noopener noreferrer">Navigate in Google Maps</a>` +
+      '</div>';
+    drawer.classList.add('is-open');
+  }
+
+  function renderOfflineDirectoryList(stops: RouteStopItem[]): void {
+    const listEl = document.getElementById('route-map-stop-list');
+    if (!listEl) return;
+    if (stops.length === 0) {
+      listEl.innerHTML = '<p class="map-list-empty">No stops in this selection.</p>';
+      return;
+    }
+
+    let html = '';
+    stops.forEach((s, idx) => {
+      const navUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapQuery)}`;
+      html +=
+        `<div class="map-stop-row${s.checked ? ' is-done' : ''}">` +
+          `<button type="button" class="map-stop-row-main" data-upgrade-action="map-focus-stop" data-stop-id="${escapeSafe(s.id)}">` +
+            `<span class="map-stop-num tabular">${s.checked ? '✓' : idx + 1}</span>` +
+            '<span class="map-stop-copy">' +
+              `<span class="map-stop-title">${escapeSafe(s.title)}</span>` +
+              `<span class="map-stop-sub">Day ${s.day} · ${escapeSafe(s.slot)} · ${escapeSafe(s.time)} · ${escapeSafe(bridge.formatINR(s.actual !== null ? s.actual : s.est))}</span>` +
+            '</span>' +
+          '</button>' +
+          `<a class="btn btn-sm" href="${escapeSafe(navUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeSafe(s.title)} in Google Maps">Maps</a>` +
+        '</div>';
+    });
+    listEl.innerHTML = html;
+  }
+
+  async function renderCurrentMapScope(): Promise<void> {
+    const canvasEl = document.getElementById('route-map-canvas');
+    const statusEl = document.getElementById('route-map-status');
+    const metaEl = document.getElementById('route-map-meta');
+    if (!canvasEl) return;
+
+    const stops = bridge.getStopsForMap(currentMapScope);
+    renderOfflineDirectoryList(stops);
+
+    const scopeBtns = document.querySelectorAll('[data-upgrade-action="map-scope"]');
+    scopeBtns.forEach((btn) => {
+      const active = btn.getAttribute('data-scope') === currentMapScope;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    if (!routeMap) {
+      routeMap = new HoneymoonRouteMap(
+        canvasEl,
+        (stop, place) => {
+          renderMapStopDrawer(stop, place?.formattedAddress, place?.googleMapsURI);
+        },
+        (msg, isOfflineFallback) => {
+          if (statusEl) {
+            statusEl.textContent = msg;
+            statusEl.style.display = msg ? '' : 'none';
+          }
+          canvasEl.style.display = isOfflineFallback ? 'none' : '';
+        },
+        (metaText) => {
+          if (metaEl) {
+            metaEl.textContent = metaText;
+            metaEl.style.display = metaText ? '' : 'none';
+          }
+        }
+      );
+    }
+
+    await routeMap.renderScope(currentMapScope, stops);
+  }
+
+  function setItineraryViewMode(mode: 'schedule' | 'map'): void {
+    mapViewActive = mode === 'map';
+    const mapPanel = document.getElementById('itinerary-route-map-panel');
+    const scheduleRoot = document.getElementById('itinerary-days-root');
+    const searchRow = document.getElementById('itinerary-search-bar');
+    const filterRow = document.getElementById('filter-row');
+    const dayStrip = document.getElementById('day-strip');
+    const btnSchedule = document.getElementById('btn-view-schedule');
+    const btnMap = document.getElementById('btn-view-map');
+
+    if (btnSchedule) {
+      btnSchedule.classList.toggle('is-active', !mapViewActive);
+      btnSchedule.setAttribute('aria-pressed', !mapViewActive ? 'true' : 'false');
+    }
+    if (btnMap) {
+      btnMap.classList.toggle('is-active', mapViewActive);
+      btnMap.setAttribute('aria-pressed', mapViewActive ? 'true' : 'false');
+    }
+    if (mapPanel) mapPanel.classList.toggle('is-active', mapViewActive);
+    if (scheduleRoot) scheduleRoot.style.display = mapViewActive ? 'none' : '';
+    if (searchRow) searchRow.style.display = mapViewActive ? 'none' : '';
+    if (filterRow) filterRow.style.display = mapViewActive ? 'none' : '';
+    if (dayStrip) dayStrip.style.display = mapViewActive ? 'none' : '';
+
+    if (mapViewActive) {
+      void renderCurrentMapScope();
+    }
+  }
+
+  /* ---------- 4. Hybrid Voice Input for Expense & Concierge ---------- */
+  const voiceInput = new HybridVoiceInput();
+
+  function handleVoiceToggle(targetInputId: string, statusElId: string, btnEl: HTMLElement): void {
+    const inputEl = document.getElementById(targetInputId) as HTMLInputElement | null;
+    const statusEl = document.getElementById(statusElId);
+    if (!inputEl) return;
+
+    voiceInput.toggle(targetInputId, {
+      onListeningChange: (listening, mode) => {
+        btnEl.classList.toggle('is-listening', listening);
+        btnEl.setAttribute('aria-pressed', listening ? 'true' : 'false');
+        btnEl.setAttribute(
+          'aria-label',
+          listening ? 'Stop voice input' : 'Speak using microphone'
+        );
+        const labelSpan = btnEl.querySelector('.mic-btn-label');
+        if (labelSpan) {
+          labelSpan.textContent =
+            mode === 'transcribing' ? 'Transcribing…' : listening ? 'Stop' : 'Speak';
+        }
+      },
+      onTranscript: (text) => {
+        inputEl.value = text;
+        inputEl.focus();
+      },
+      onStatus: (msg, isError) => {
+        if (statusEl) {
+          statusEl.textContent = msg;
+          statusEl.classList.toggle('is-error', isError);
+        }
+      },
+    });
+  }
+
+  /* ---------- 5. Polished Printable Keepsake PDF Modal ---------- */
+  function openPrintModal(): void {
+    const modal = document.getElementById('print-keepsake-modal');
+    const recapHint = document.getElementById('print-recap-availability');
+    const st = bridge.getState();
+    const savedRecap = st.savedRecap as { headline?: string; body?: string } | undefined;
+    if (recapHint) {
+      recapHint.textContent =
+        savedRecap && savedRecap.body
+          ? `Ready: "${savedRecap.headline || 'Honeymoon Memory Recap'}"`
+          : 'Generate a Memory Recap in Trip Assistant first to include it here.';
+    }
+    if (modal) {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closePrintModal(): void {
+    const modal = document.getElementById('print-keepsake-modal');
+    if (modal) {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function executeKeepsakePrint(): void {
+    const incNotes = (document.getElementById('print-opt-notes') as HTMLInputElement | null)?.checked ?? true;
+    const incRecap = (document.getElementById('print-opt-recap') as HTMLInputElement | null)?.checked ?? true;
+    const incWallet = (document.getElementById('print-opt-wallet') as HTMLInputElement | null)?.checked ?? false;
+
+    const st = bridge.getState();
+    const savedRecap = st.savedRecap as { headline?: string; body?: string } | undefined;
+    const recapSection = document.getElementById('print-recap-keepsake');
+    const recapTitle = document.getElementById('print-recap-title');
+    const recapBody = document.getElementById('print-recap-body');
+
+    if (recapSection && recapTitle && recapBody) {
+      if (incRecap && savedRecap && savedRecap.body) {
+        recapTitle.textContent = savedRecap.headline || 'Our Honeymoon Memory Keepsake';
+        recapBody.textContent = savedRecap.body;
+        recapSection.classList.add('is-populated');
+      } else {
+        recapSection.classList.remove('is-populated');
+      }
+    }
+
+    document.body.classList.toggle('print-hide-notes', !incNotes);
+    document.body.classList.toggle('print-include-wallet', incWallet);
+    document.body.classList.add('print-keepsake-active');
+
+    closePrintModal();
+    setTimeout(() => {
+      window.print();
+    }, 80);
+  }
+
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('print-keepsake-active', 'print-hide-notes', 'print-include-wallet');
+  });
+
+  /* ---------- Delegated Event Listeners for New Controls ---------- */
+  document.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement | null)?.closest('[data-upgrade-action]') as HTMLElement | null;
+    if (!target) return;
+    const action = target.getAttribute('data-upgrade-action');
+
+    if (action === 'open-sync-sheet') {
+      const modal = document.getElementById('sync-sheet-modal');
+      if (modal) {
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        void refreshQrDisplay();
+      }
+      return;
+    }
+
+    if (action === 'close-sync-sheet') {
+      const modal = document.getElementById('sync-sheet-modal');
+      if (modal) {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+      return;
+    }
+
+    if (action === 'cloud-sign-in') {
+      void cloudSync.signIn();
+      return;
+    }
+
+    if (action === 'cloud-sign-out') {
+      void cloudSync.signOutUser();
+      return;
+    }
+
+    if (action === 'cloud-create-space') {
+      void cloudSync.createTripSpace();
+      return;
+    }
+
+    if (action === 'cloud-leave-space') {
+      void cloudSync.leaveTripSpace();
+      return;
+    }
+
+    if (action === 'cloud-copy-code') {
+      const code = cloudSync.getCurrentTripCode();
+      if (!code) {
+        bridge.showToast('Sign in first to get your Couple Code.');
+        return;
+      }
+      bridge.copyToClipboard(code, `Couple Code ${code} copied!`);
+      return;
+    }
+
+    if (action === 'cloud-copy-invite') {
+      const code = cloudSync.getCurrentTripCode();
+      if (!code) {
+        bridge.showToast('Sign in first to copy your invite link.');
+        return;
+      }
+      const inviteUrl = `${getBaseShareUrl()}?join=${encodeURIComponent(code)}`;
+      bridge.copyToClipboard(inviteUrl, 'Cloud Invite link copied — send to your partner!');
+      return;
+    }
+
+    if (action === 'set-qr-mode') {
+      activeQrMode = target.getAttribute('data-mode') === 'offline' ? 'offline' : 'cloud';
+      void refreshQrDisplay();
+      return;
+    }
+
+    if (action === 'set-itinerary-view') {
+      const mode = target.getAttribute('data-view') === 'map' ? 'map' : 'schedule';
+      setItineraryViewMode(mode);
+      return;
+    }
+
+    if (action === 'map-scope') {
+      currentMapScope = target.getAttribute('data-scope') || 'goa';
+      const drawer = document.getElementById('route-stop-drawer');
+      if (drawer) drawer.classList.remove('is-open');
+      void renderCurrentMapScope();
+      return;
+    }
+
+    if (action === 'map-focus-stop') {
+      const stopId = target.getAttribute('data-stop-id') || '';
+      const stops = bridge.getStopsForMap(currentMapScope);
+      const found = stops.find((s) => s.id === stopId);
+      if (found) {
+        if (routeMap) {
+          routeMap.focusStop(found);
+        } else {
+          renderMapStopDrawer(found);
+        }
+      }
+      return;
+    }
+
+    if (action === 'close-map-drawer') {
+      const drawer = document.getElementById('route-stop-drawer');
+      if (drawer) drawer.classList.remove('is-open');
+      return;
+    }
+
+    if (action === 'map-toggle-check') {
+      const stopId = target.getAttribute('data-stop-id') || '';
+      if (stopId) {
+        bridge.toggleStopChecked(stopId);
+        const stops = bridge.getStopsForMap(currentMapScope);
+        const updated = stops.find((s) => s.id === stopId);
+        if (updated) renderMapStopDrawer(updated);
+        void renderCurrentMapScope();
+      }
+      return;
+    }
+
+    if (action === 'voice-expense') {
+      handleVoiceToggle('ai-expense-note', 'ai-expense-status', target);
+      return;
+    }
+
+    if (action === 'voice-concierge') {
+      handleVoiceToggle('ai-concierge-input', 'ai-concierge-status', target);
+      return;
+    }
+
+    if (action === 'open-print-modal') {
+      openPrintModal();
+      return;
+    }
+
+    if (action === 'close-print-modal') {
+      closePrintModal();
+      return;
+    }
+
+    if (action === 'run-keepsake-print') {
+      executeKeepsakePrint();
+      return;
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    const form = e.target as HTMLFormElement | null;
+    if (!form) return;
+    if (form.hasAttribute('data-cloud-join-form')) {
+      e.preventDefault();
+      const input = document.getElementById('cloud-join-input') as HTMLInputElement | null;
+      const code = input ? input.value.trim() : '';
+      if (!code) {
+        bridge.showToast('Enter a Couple Code first.');
+        input?.focus();
+        return;
+      }
+      void cloudSync.joinTripSpace(code);
+      if (input) input.value = '';
+    }
+  });
+
+  /* Close modals on dark backdrop click or Escape key */
+  ['sync-sheet-modal', 'print-keepsake-modal'].forEach((modalId) => {
+    const el = document.getElementById(modalId);
+    if (el) {
+      el.addEventListener('click', (ev) => {
+        if (ev.target === el) {
+          el.classList.remove('is-open');
+          el.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      ['sync-sheet-modal', 'print-keepsake-modal'].forEach((modalId) => {
+        const el = document.getElementById(modalId);
+        if (el && el.classList.contains('is-open')) {
+          el.classList.remove('is-open');
+          el.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+  });
+
+  window.__HONEYMOON_UPGRADES__ = {
+    openRouteMap: (scope?: string) => {
+      if (scope) currentMapScope = scope;
+      setItineraryViewMode('map');
+    },
+    refreshRouteMapIfVisible: () => {
+      if (mapViewActive) void renderCurrentMapScope();
+    },
+    refreshQrCard: () => {
+      void refreshQrDisplay();
+    },
+    getCloudTripCode: () => latestCloudStatus?.tripCode || '',
+  };
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initUpgrades);
+} else {
+  initUpgrades();
+}

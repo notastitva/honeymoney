@@ -1,12 +1,15 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
 const MODEL_NAME = 'gemini-4-hydrogen';
-const ALLOWED_MODES = new Set(['expense', 'concierge', 'recap']);
+const TRANSCRIBE_MODEL = 'gemini-3.5-transcribe';
+const ALLOWED_MODES = new Set(['expense', 'concierge', 'recap', 'transcribe']);
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_AUDIO_MIME_TYPES = new Set(['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg']);
 const ALLOWED_PAY_MODES = new Set(['prepaid', 'goa_upi', 'island_cash']);
 const ALLOWED_SLOTS = new Set(['Morning', 'Afternoon', 'Evening', 'Night']);
 const ALLOWED_TAGS = new Set(['cafes', 'sunset', 'nightlife', 'scuba', 'bioluminescence']);
 const MAX_IMAGE_BASE64_CHARS = 3_600_000;
+const MAX_AUDIO_BASE64_CHARS = 2_800_000;
 
 export interface AiHandlerResult {
   status: number;
@@ -145,10 +148,60 @@ export async function handleAiRequest(payload: unknown): Promise<AiHandlerResult
     if (mode === 'concierge') {
       return await runConcierge(ai, reqObj);
     }
+    if (mode === 'transcribe') {
+      return await runTranscribe(ai, reqObj);
+    }
     return await runRecap(ai, reqObj);
   } catch (err) {
     return formatGeminiError(err);
   }
+}
+
+async function runTranscribe(ai: GoogleGenAI, reqObj: Record<string, unknown>): Promise<AiHandlerResult> {
+  const rawAudio = reqObj.audio as { mimeType?: unknown; data?: unknown } | undefined;
+  if (!rawAudio || typeof rawAudio !== 'object') {
+    return { status: 400, body: { error: 'No audio recording was received. Please try speaking again.' } };
+  }
+
+  const rawMime = clampText(rawAudio.mimeType, 60).toLowerCase().split(';')[0].trim();
+  const mimeType = rawMime === 'audio/x-m4a' ? 'audio/mp4' : rawMime;
+  const base64Data = String(rawAudio.data || '').trim();
+
+  if (!ALLOWED_AUDIO_MIME_TYPES.has(mimeType)) {
+    return { status: 400, body: { error: 'Unsupported audio format. Please try typing or use Chrome/Safari microphone.' } };
+  }
+  if (!base64Data || base64Data.length > MAX_AUDIO_BASE64_CHARS || !/^[A-Za-z0-9+/=]+$/.test(base64Data)) {
+    return { status: 400, body: { error: 'Voice clip is empty or too long (keep clips under 20 seconds).' } };
+  }
+
+  const response = await generateWithRetry(() =>
+    ai.models.generateContent({
+      model: TRANSCRIBE_MODEL,
+      contents: {
+        parts: [
+          {
+            inlineData: {
+              mimeType,
+              data: base64Data,
+            },
+          },
+          {
+            text: 'Transcribe this short travel voice note (Goa or Lakshadweep expense or travel question) into clean plain text in English. Output only the spoken words without commentary.',
+          },
+        ],
+      },
+    })
+  );
+
+  const transcript = clampText(response.text || '', 500);
+  if (!transcript) {
+    return { status: 422, body: { error: 'Could not hear speech clearly. Please speak closer to the mic and try again.' } };
+  }
+
+  return {
+    status: 200,
+    body: { transcript },
+  };
 }
 
 async function runExpenseLogger(ai: GoogleGenAI, reqObj: Record<string, unknown>): Promise<AiHandlerResult> {

@@ -3020,6 +3020,494 @@
       display: none;
     }
 
+    /* ---------- Upgrades: Quota Banner, Route Map, Voice Mic, Sync & Print Modals ---------- */
+    .gmp-quota-banner {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 95;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      color: #78350f;
+      padding: 10px 16px;
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .gmp-quota-banner.is-visible {
+      display: block;
+    }
+
+    .gmp-quota-banner a {
+      color: #451a03;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .itinerary-view-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .itinerary-view-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: calc(var(--radius-sm) - 2px);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .itinerary-view-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .route-map-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .route-map-panel.is-active {
+      display: flex;
+    }
+
+    .route-map-scope-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .route-scope-btn {
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .route-scope-btn:hover {
+      border-color: var(--teal);
+      color: var(--ink);
+    }
+
+    .route-scope-btn.is-active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .route-map-meta {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal-dark);
+      margin: 0;
+    }
+
+    .route-map-status {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .route-map-stage {
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--surface-soft);
+    }
+
+    #route-map-canvas {
+      width: 100%;
+      height: 460px;
+      min-height: 360px;
+    }
+
+    @media (max-width: 680px) {
+      #route-map-canvas {
+        height: 56vh;
+        min-height: 320px;
+      }
+    }
+
+    .map-stop-drawer {
+      display: none;
+      padding: 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .map-stop-drawer.is-open {
+      display: block;
+    }
+
+    .map-drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .map-drawer-kicker {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .map-drawer-title {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .map-drawer-addr {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      color: var(--teal-dark);
+    }
+
+    .map-drawer-desc {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .map-drawer-meta {
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .map-drawer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .map-stop-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .map-stop-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .map-stop-row:last-child {
+      border-bottom: none;
+    }
+
+    .map-stop-row.is-done {
+      background: var(--done-bg);
+    }
+
+    .map-stop-row-main {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 4px 0;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .map-stop-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .map-stop-row.is-done .map-stop-num {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .map-stop-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .map-stop-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-stop-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .map-list-empty {
+      margin: 0;
+      padding: 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Voice Input Controls */
+    .ai-voice-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .ai-voice-input-group .text-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ai-mic-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .ai-mic-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .ai-mic-btn.is-listening {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ai-mic-btn.is-listening {
+        box-shadow: none;
+      }
+    }
+
+    /* Unified Sync & Print Modals */
+    .upgrade-modal-sheet {
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .upgrade-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .upgrade-modal-section {
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .upgrade-modal-section:first-of-type {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .cloud-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    .cloud-code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .cloud-status-msg {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--teal-dark);
+    }
+
+    .cloud-status-msg.is-error {
+      color: #b91c1c;
+    }
+
+    html[data-theme="dark"] .cloud-status-msg.is-error {
+      color: #fca5a5;
+    }
+
+    .cloud-join-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cloud-join-row .text-input {
+      flex: 1;
+      text-transform: uppercase;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.05em;
+    }
+
+    .qr-panel-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      text-align: center;
+    }
+
+    .qr-svg-wrap {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #e7e2d9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 220px;
+      min-height: 220px;
+    }
+
+    .qr-svg-wrap svg {
+      display: block;
+      width: 200px;
+      height: 200px;
+    }
+
+    .qr-placeholder-note {
+      max-width: 220px;
+      font-size: 13px;
+      color: #44403c;
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    .print-opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .print-opt-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+    }
+
+    .print-opt-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .print-opt-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+    }
+
+    .print-opt-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .print-recap-keepsake {
+      display: none;
+    }
+
     /* Offline Print / PDF Mode */
     @media print {
       @page {
@@ -3054,7 +3542,7 @@
         background: #ffffff !important;
         color: #1c1917 !important;
         font-size: 10.5pt;
-        line-height: 1.42;
+        line-height: 1.45;
       }
 
       .app-shell {
@@ -3066,11 +3554,13 @@
       .header-actions,
       .sync-banner,
       .status-notice-bar,
+      .gmp-quota-banner,
       .ios-install-backdrop,
       .packing-add-form,
       .packing-remove-btn,
       .main-tabs,
       .controls-block,
+      .route-map-panel,
       .day-nav-footer,
       .maps-group,
       .add-stop-wrap,
@@ -3085,37 +3575,62 @@
       .tier-grid,
       .toast,
       .site-footer,
+      .ai-mic-btn,
       [data-action="copy-wallet"],
       .no-print {
         display: none !important;
       }
 
       .site-header {
-        margin-bottom: 14px;
-        padding-bottom: 10px;
-        border-bottom: 1.5px solid #1c1917;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #1c1917;
       }
 
       .tab-panel {
         display: block !important;
       }
 
-      /* Order for Offline Pocket Guide: Wallet & Logistics, then Budget Summary & Master Checklist, then All 8 Days */
       .print-order-root {
         display: flex;
         flex-direction: column;
       }
 
-      #panel-logistics {
-        order: 1;
+      .print-recap-keepsake.is-populated {
+        display: block !important;
+        order: 0;
+        margin: 0 0 18px;
+        padding: 14px 16px;
+        border: 1px solid #d5cdc0;
+        border-radius: 8px;
+        background: #faf8f5;
+        break-inside: avoid;
+      }
+
+      .print-recap-keepsake h2 {
+        margin: 0 0 6px;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 16pt;
+        color: #1c1917;
+      }
+
+      .print-recap-keepsake p {
+        margin: 0;
+        white-space: pre-line;
+        font-size: 10pt;
+        color: #292524;
       }
 
       #panel-itinerary {
+        order: 1;
+      }
+
+      #panel-budget {
         order: 2;
         page-break-before: always;
       }
 
-      #panel-budget {
+      #panel-logistics {
         order: 3;
         page-break-before: always;
       }
@@ -3124,14 +3639,33 @@
         display: none !important;
       }
 
+      body.print-hide-notes .stop-note-preview {
+        display: none !important;
+      }
+
+      .print-wallet-card {
+        display: none !important;
+      }
+
+      body.print-include-wallet .print-wallet-card {
+        display: block !important;
+        page-break-before: always;
+        break-inside: avoid;
+      }
+
       .print-section-heading {
         display: block;
-        font-size: 13pt;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 15pt;
         font-weight: 700;
         margin: 0 0 10px;
         padding-bottom: 4px;
         border-bottom: 1px solid #d5cdc0;
         color: #1c1917;
+      }
+
+      #itinerary-days-root {
+        display: block !important;
       }
 
       .day-section,
@@ -3158,6 +3692,12 @@
       .day-section {
         page-break-inside: auto;
         margin-bottom: 18px;
+      }
+
+      .stop-card,
+      .section-card,
+      .day-checklist-card {
+        break-inside: avoid;
       }
 
       .day-header-card,
@@ -3297,17 +3837,42 @@
             </svg>
             <span id="install-app-label">Install App</span>
           </button>
-          <button type="button" class="btn btn-primary" data-action="print-guide">
+          <button
+            type="button"
+            class="btn"
+            id="btn-cloud-sync"
+            data-upgrade-action="open-sync-sheet"
+            title="Live two-phone cloud sync & QR code pairing"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+            </svg>
+            <span id="cloud-sync-btn-label">Cloud Sync</span>
+          </button>
+          <button type="button" class="btn btn-primary" data-upgrade-action="open-print-modal">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 6 2 18 2 18 9"></polyline>
               <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
               <rect x="6" y="14" width="12" height="8"></rect>
             </svg>
-            <span>Save Offline PDF / Print</span>
+            <span>Keepsake PDF / Print</span>
           </button>
         </div>
       </div>
     </header>
+
+    <!-- Google Maps Demo Quota Notice (Visible only if Maps quota is reached) -->
+    <div class="gmp-quota-banner no-print" id="gmp-quota-banner" role="alert">
+      <span>
+        Google Maps Platform quota reached. If you are the app owner, visit
+        <a
+          href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+          target="_blank"
+          rel="noopener noreferrer"
+        >maps developer site</a>
+        for instructions to update your account.
+      </span>
+    </div>
 
     <!-- Offline Mode Notice (Visible only when navigator.onLine is false) -->
     <div class="status-notice-bar is-offline no-print" id="offline-status-bar" role="status" aria-live="polite">
@@ -3390,13 +3955,22 @@
     </nav>
 
     <main class="print-order-root">
+      <!-- Print-Only Memory Keepsake Chapter (Populated when included in Print Options) -->
+      <section id="print-recap-keepsake" class="print-recap-keepsake" aria-hidden="true">
+        <h2 id="print-recap-title">Our Honeymoon Memory Keepsake</h2>
+        <p id="print-recap-body"></p>
+      </section>
+
       <!-- TAB 1: DAY-BY-DAY PLAN -->
       <section id="panel-itinerary" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-btn-itinerary">
         <h2 class="print-section-heading">8-Day Itinerary &amp; Daily Checklists</h2>
 
         <div class="controls-block">
           <div class="controls-header-row">
-            <p class="controls-label">Choose a Day</p>
+            <div class="itinerary-view-switch" role="group" aria-label="Itinerary view mode">
+              <button type="button" class="itinerary-view-btn is-active" id="btn-view-schedule" data-upgrade-action="set-itinerary-view" data-view="schedule" aria-pressed="true">Day Schedule</button>
+              <button type="button" class="itinerary-view-btn" id="btn-view-map" data-upgrade-action="set-itinerary-view" data-view="map" aria-pressed="false">Route Map</button>
+            </div>
             <div class="controls-utility-group">
               <button type="button" class="utility-toggle jump-today-btn" id="btn-jump-today" data-action="jump-today" style="display:none;">
                 Today
@@ -3412,7 +3986,7 @@
 
           <div class="day-strip" id="day-strip" role="navigation" aria-label="Select itinerary day"></div>
 
-          <div class="search-row">
+          <div class="search-row" id="itinerary-search-bar">
             <div class="search-input-wrap">
               <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"></circle>
@@ -3435,6 +4009,30 @@
           </div>
 
           <div class="filter-row" id="filter-row" role="group" aria-label="Filter stops by experience"></div>
+        </div>
+
+        <!-- Interactive Google Maps Route Explorer (Goa & Lakshadweep) -->
+        <div id="itinerary-route-map-panel" class="route-map-panel no-print" aria-label="Interactive Goa and Lakshadweep Route Map">
+          <div class="route-map-scope-row" role="group" aria-label="Filter map by region or day">
+            <button type="button" class="route-scope-btn is-active" data-upgrade-action="map-scope" data-scope="goa" aria-pressed="true">Goa · Days 1–3</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="lakshadweep" aria-pressed="false">Islands · Days 4–8</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="all" aria-pressed="false">All 8 Days</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="1" aria-pressed="false">Day 1</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="2" aria-pressed="false">Day 2</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="3" aria-pressed="false">Day 3</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="4" aria-pressed="false">Day 4</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="5" aria-pressed="false">Day 5</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="6" aria-pressed="false">Day 6</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="7" aria-pressed="false">Day 7</button>
+            <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="8" aria-pressed="false">Day 8</button>
+          </div>
+          <p class="route-map-meta tabular" id="route-map-meta" style="display:none;"></p>
+          <p class="route-map-status" id="route-map-status" role="status" aria-live="polite" style="display:none;"></p>
+          <div class="route-map-stage">
+            <div id="route-map-canvas" role="region" aria-label="Google Map of honeymoon stops"></div>
+            <div id="route-stop-drawer" class="map-stop-drawer" aria-live="polite"></div>
+          </div>
+          <div id="route-map-stop-list" class="map-stop-list" aria-label="Mapped stops quick list"></div>
         </div>
 
         <div class="filter-empty-note" id="search-empty-state">
@@ -3499,10 +4097,10 @@
         </article>
 
         <!-- Live Booking & Permit Wallet -->
-        <article class="section-card">
+        <article class="section-card print-wallet-card">
           <div class="section-head">
             <h2 class="section-title">Live Booking &amp; Permit Wallet</h2>
-            <p class="section-subtitle">Auto-saves offline on this device · Included in Print PDF</p>
+            <p class="section-subtitle">Auto-saves offline &amp; optional tear-off page in Keepsake PDF</p>
           </div>
           <div class="wallet-grid" id="wallet-grid"></div>
         </article>
@@ -3867,13 +4465,31 @@
             <form id="ai-expense-form" data-ai-expense-form novalidate>
               <div class="ai-input-row">
                 <label for="ai-expense-note" class="sr-only">Describe an expense</label>
-                <input
-                  type="text"
-                  id="ai-expense-note"
-                  class="text-input"
-                  maxlength="400"
-                  placeholder="e.g., Dinner at Thalassa 3400 paid via UPI · or Agatti kayak tip 600 cash"
-                />
+                <div class="ai-voice-input-group">
+                  <input
+                    type="text"
+                    id="ai-expense-note"
+                    class="text-input"
+                    maxlength="400"
+                    placeholder="e.g., Dinner at Thalassa 3400 paid via UPI · or Agatti kayak tip 600 cash"
+                  />
+                  <button
+                    type="button"
+                    class="ai-mic-btn"
+                    data-upgrade-action="voice-expense"
+                    aria-pressed="false"
+                    aria-label="Speak expense using microphone"
+                    title="Dictate expense hands-free"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                      <line x1="12" y1="19" x2="12" y2="23"></line>
+                      <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                    <span class="mic-btn-label">Speak</span>
+                  </button>
+                </div>
                 <div class="ai-upload-row">
                   <label class="ai-file-label" for="ai-receipt-input">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3954,13 +4570,31 @@
             <form id="ai-concierge-form" data-ai-concierge-form novalidate>
               <div class="ai-input-row is-inline">
                 <label for="ai-concierge-input" class="sr-only">Ask your trip concierge</label>
-                <input
-                  type="text"
-                  id="ai-concierge-input"
-                  class="text-input"
-                  maxlength="400"
-                  placeholder="Ask anything about your Goa & Lakshadweep plan, swaps, cash, or packing…"
-                />
+                <div class="ai-voice-input-group">
+                  <input
+                    type="text"
+                    id="ai-concierge-input"
+                    class="text-input"
+                    maxlength="400"
+                    placeholder="Ask anything about your Goa & Lakshadweep plan, swaps, cash, or packing…"
+                  />
+                  <button
+                    type="button"
+                    class="ai-mic-btn"
+                    data-upgrade-action="voice-concierge"
+                    aria-pressed="false"
+                    aria-label="Speak question using microphone"
+                    title="Ask Concierge by voice"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                      <line x1="12" y1="19" x2="12" y2="23"></line>
+                      <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                    <span class="mic-btn-label">Speak</span>
+                  </button>
+                </div>
                 <button type="submit" class="btn btn-teal" id="btn-ai-concierge" data-ai-submit>Ask Concierge</button>
               </div>
             </form>
@@ -4015,6 +4649,119 @@
       <span>Astitva &amp; Irya · March 6–13, 2027 · North Goa &amp; Lakshadweep</span>
       <span>100% offline-ready · All entries saved locally on this device</span>
     </footer>
+  </div>
+
+  <!-- Unified Cloud Sync & QR Phone Pairing Sheet -->
+  <div class="ios-install-backdrop no-print" id="sync-sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sync-sheet-title" aria-hidden="true">
+    <div class="ios-install-sheet upgrade-modal-sheet">
+      <div class="upgrade-modal-head">
+        <div>
+          <h2 class="ios-install-title" id="sync-sheet-title" style="margin-bottom:2px;">Couple Cloud Sync &amp; QR Pairing</h2>
+          <p class="ios-install-desc" style="margin:0;">Keep Astitva &amp; Irya's phones automatically in sync online, or scan an offline QR code in Airplane Mode.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-upgrade-action="close-sync-sheet">Close</button>
+      </div>
+
+      <div class="upgrade-modal-section">
+        <p class="cloud-status-msg" id="cloud-pending-join-banner" style="display:none;font-weight:600;margin-bottom:8px;"></p>
+
+        <div id="cloud-signed-out-pane">
+          <button type="button" class="btn btn-teal" data-upgrade-action="cloud-sign-in" style="width:100%;">
+            Sign in with Google for Live Two-Phone Sync
+          </button>
+          <p class="ios-install-desc" style="margin:8px 0 0;font-size:12.5px;">Free tier · Works offline on islands &amp; auto-syncs when signal returns.</p>
+        </div>
+
+        <div id="cloud-signed-in-pane" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong id="cloud-user-label" style="font-size:13.5px;color:var(--ink);">Signed in with Google</strong>
+            <button type="button" class="btn btn-sm" data-upgrade-action="cloud-sign-out">Sign Out</button>
+          </div>
+
+          <div class="cloud-code-box">
+            <div>
+              <div style="font-size:11.5px;color:var(--muted);">Couple Trip Space Code</div>
+              <div class="cloud-code-value" id="cloud-trip-code-display">—</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-teal" data-upgrade-action="cloud-copy-code">Copy Code</button>
+              <button type="button" class="btn btn-sm" data-upgrade-action="cloud-copy-invite">Copy Invite Link</button>
+            </div>
+          </div>
+
+          <form data-cloud-join-form novalidate class="cloud-join-row">
+            <label for="cloud-join-input" class="sr-only">Enter partner Couple Code</label>
+            <input type="text" id="cloud-join-input" class="text-input" maxlength="32" placeholder="Partner code (e.g. GOA-XXXXXX)" />
+            <button type="submit" class="btn btn-teal">Join Space</button>
+          </form>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn btn-sm" data-upgrade-action="cloud-create-space">New Trip Space</button>
+            <button type="button" class="btn btn-sm" data-upgrade-action="cloud-leave-space">Disconnect</button>
+          </div>
+        </div>
+
+        <p class="cloud-status-msg" id="cloud-status-text" role="status" aria-live="polite">Sign in with Google to sync automatically between both phones.</p>
+      </div>
+
+      <div class="upgrade-modal-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14px;color:var(--ink);">Phone-to-Phone QR Code</strong>
+          <div class="ai-segmented" role="group" aria-label="QR sync mode">
+            <button type="button" class="ai-seg-btn is-active" id="btn-qr-mode-cloud" data-upgrade-action="set-qr-mode" data-mode="cloud" aria-pressed="true">Live Cloud QR</button>
+            <button type="button" class="ai-seg-btn" id="btn-qr-mode-offline" data-upgrade-action="set-qr-mode" data-mode="offline" aria-pressed="false">Offline Snapshot QR</button>
+          </div>
+        </div>
+        <div class="qr-panel-box">
+          <div class="qr-svg-wrap" id="sync-qr-svg-box">
+            <div class="qr-placeholder-note">Loading QR code…</div>
+          </div>
+          <p class="ios-install-desc" id="sync-qr-caption" style="margin:0;font-size:12.5px;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Polished Printable Honeymoon Keepsake PDF Modal -->
+  <div class="ios-install-backdrop no-print" id="print-keepsake-modal" role="dialog" aria-modal="true" aria-labelledby="print-keepsake-title" aria-hidden="true">
+    <div class="ios-install-sheet upgrade-modal-sheet">
+      <div class="upgrade-modal-head">
+        <div>
+          <h2 class="ios-install-title" id="print-keepsake-title" style="margin-bottom:2px;">Honeymoon Keepsake PDF</h2>
+          <p class="ios-install-desc" style="margin:0;">Choose what to include before saving as PDF or printing your clean A4 travel booklet.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-upgrade-action="close-print-modal">Close</button>
+      </div>
+
+      <div class="print-opt-list">
+        <label class="print-opt-row">
+          <input type="checkbox" id="print-opt-notes" checked />
+          <span>
+            <span class="print-opt-title">Include Personal Stop Notes &amp; Custom Stops</span>
+            <span class="print-opt-sub">Prints your saved cafe tips, seating notes, and spontaneous stops alongside each day.</span>
+          </span>
+        </label>
+        <label class="print-opt-row">
+          <input type="checkbox" id="print-opt-recap" checked />
+          <span>
+            <span class="print-opt-title">Include Honeymoon Memory Recap Chapter</span>
+            <span class="print-opt-sub" id="print-recap-availability">Generate a Memory Recap in Trip Assistant first to include it here.</span>
+          </span>
+        </label>
+        <label class="print-opt-row">
+          <input type="checkbox" id="print-opt-wallet" />
+          <span>
+            <span class="print-opt-title">Include Booking Wallet &amp; Permit PNRs (Private Tear-Off Page)</span>
+            <span class="print-opt-sub">Leave unchecked if sharing the keepsake PDF with family; check on for your private travel binder.</span>
+          </span>
+        </label>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button type="button" class="btn" data-upgrade-action="close-print-modal">Cancel</button>
+        <button type="button" class="btn btn-primary" data-upgrade-action="run-keepsake-print">Print / Save Keepsake PDF</button>
+      </div>
+    </div>
   </div>
 
   <!-- iOS Safari Add-to-Home-Screen Guide Sheet -->
@@ -4737,7 +5484,8 @@
           paymentModes: {},
           stopNotes: {},
           customStops: [],
-          customPacking: []
+          customPacking: [],
+          savedRecap: null
         };
       }
 
@@ -4871,7 +5619,14 @@
             paymentModes: sanitizePaymentModes(parsed.paymentModes),
             stopNotes: sanitizeStopNotes(parsed.stopNotes),
             customStops: customList,
-            customPacking: customPackList
+            customPacking: customPackList,
+            savedRecap: parsed.savedRecap && typeof parsed.savedRecap === 'object' && typeof parsed.savedRecap.body === 'string'
+              ? {
+                  headline: String(parsed.savedRecap.headline || '').slice(0, 120),
+                  body: String(parsed.savedRecap.body || '').slice(0, 3500),
+                  style: parsed.savedRecap.style === 'whatsapp' ? 'whatsapp' : 'journal'
+                }
+              : null
           };
         } catch (_) {
           return base;
@@ -4888,6 +5643,9 @@
       function saveState() {
         try {
           SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+          if (window.__HONEYMOON_BRIDGE__ && typeof window.__HONEYMOON_BRIDGE__.onLocalStateSaved === 'function') {
+            window.__HONEYMOON_BRIDGE__.onLocalStateSaved();
+          }
         } catch (_) {
           /* Ignore serialization failures */
         }
@@ -7164,8 +7922,8 @@
             if (!res.ok) {
               var errMsg = (data && data.error)
                 ? String(data.error)
-                : (res.status === 404
-                  ? 'Trip Assistant backend (/api/ai) is not available on a static-only host. Deploy on Vercel ($0 Hobby plan) to enable AI features.'
+                : ((res.status === 404 || res.status === 405)
+                  ? 'GitHub Pages only serves static files, so Trip Assistant cannot run there. Open your Vercel URL ($0 Hobby plan) to use AI features.'
                   : 'Trip Assistant could not complete that request right now (HTTP ' + res.status + ').');
               throw new Error(errMsg);
             }
@@ -7538,6 +8296,12 @@
             if (headlineEl) headlineEl.textContent = recap.headline || '';
             if (bodyEl) bodyEl.textContent = recap.body || '';
             aiLastRecapText = (recap.headline ? (recap.headline + '\n\n') : '') + (recap.body || '');
+            state.savedRecap = {
+              headline: String(recap.headline || '').slice(0, 120),
+              body: String(recap.body || '').slice(0, 3500),
+              style: recap.style === 'whatsapp' ? 'whatsapp' : 'journal'
+            };
+            saveState();
 
             if (resultCard) resultCard.classList.add('is-visible');
             setAiStatus('ai-recap-status', '', false);
@@ -8605,10 +9369,111 @@
       syncStorageWarningUI();
       initPWA();
 
+      /* Expose clean bridge for modular upgrades (Cloud Sync, QR, Google Maps, Voice, Keepsake PDF) */
+      window.__HONEYMOON_BRIDGE__ = {
+        getState: function () {
+          return state;
+        },
+        applyCloudState: function (remotePayload) {
+          if (!remotePayload || typeof remotePayload !== 'object') return;
+          var merged = parseStateFromRaw(JSON.stringify({
+            version: remotePayload.version !== undefined ? remotePayload.version : state.version,
+            activeTab: state.activeTab,
+            activeDay: state.activeDay,
+            showAllDays: state.showAllDays,
+            activeFilter: state.activeFilter,
+            climateRegion: state.climateRegion,
+            protocolOpen: state.protocolOpen,
+            packingOpen: state.packingOpen,
+            lastAutoOpenedDate: state.lastAutoOpenedDate,
+            atollTier: remotePayload.atollTier !== undefined ? remotePayload.atollTier : state.atollTier,
+            budgetCap: remotePayload.budgetCap !== undefined ? remotePayload.budgetCap : state.budgetCap,
+            islandCashBuffer: remotePayload.islandCashBuffer !== undefined ? remotePayload.islandCashBuffer : state.islandCashBuffer,
+            checkedStops: remotePayload.checkedStops !== undefined ? remotePayload.checkedStops : state.checkedStops,
+            checkedDayItems: remotePayload.checkedDayItems !== undefined ? remotePayload.checkedDayItems : state.checkedDayItems,
+            checkedMaster: remotePayload.checkedMaster !== undefined ? remotePayload.checkedMaster : state.checkedMaster,
+            checkedPacking: remotePayload.checkedPacking !== undefined ? remotePayload.checkedPacking : state.checkedPacking,
+            actuals: remotePayload.actuals !== undefined ? remotePayload.actuals : state.actuals,
+            wallet: remotePayload.wallet !== undefined ? remotePayload.wallet : state.wallet,
+            paymentModes: remotePayload.paymentModes !== undefined ? remotePayload.paymentModes : state.paymentModes,
+            stopNotes: remotePayload.stopNotes !== undefined ? remotePayload.stopNotes : state.stopNotes,
+            customStops: remotePayload.customStops !== undefined ? remotePayload.customStops : state.customStops,
+            customPacking: remotePayload.customPacking !== undefined ? remotePayload.customPacking : state.customPacking,
+            savedRecap: remotePayload.savedRecap !== undefined ? remotePayload.savedRecap : state.savedRecap
+          }));
+          state = merged;
+          try {
+            SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+          } catch (_) {
+            /* Ignore */
+          }
+          refreshEntireUIFromState(true);
+        },
+        getStopsForMap: function (scope) {
+          var out = [];
+          var minDay = 1;
+          var maxDay = 8;
+          if (scope === 'goa') {
+            minDay = 1;
+            maxDay = 3;
+          } else if (scope === 'lakshadweep') {
+            minDay = 4;
+            maxDay = 8;
+          } else if (scope !== 'all') {
+            var num = Number(scope);
+            if (num >= 1 && num <= 8) {
+              minDay = num;
+              maxDay = num;
+            }
+          }
+          for (var dIdx = 0; dIdx < DAYS.length; dIdx++) {
+            var d = DAYS[dIdx];
+            if (d.day < minDay || d.day > maxDay) continue;
+            var dayStops = getStopsForDay(d.day);
+            for (var sIdx = 0; sIdx < dayStops.length; sIdx++) {
+              var s = dayStops[sIdx];
+              out.push({
+                id: s.id,
+                day: d.day,
+                dayDate: d.shortDate,
+                region: d.region,
+                slot: s.slot,
+                time: s.time || 'Flexible',
+                title: s.title,
+                desc: s.desc || '',
+                highlights: Array.isArray(s.highlights) ? s.highlights : [],
+                mapQuery: s.mapQuery || (s.title + (d.day <= 3 ? ' North Goa' : ' Lakshadweep')),
+                est: Number(s.est) || 0,
+                actual: parseActualValue(state.actuals[s.id]),
+                checked: Boolean(state.checkedStops[s.id]),
+                note: (state.stopNotes && state.stopNotes[s.id]) || '',
+                isCustom: Boolean(s.isCustom)
+              });
+            }
+          }
+          return out;
+        },
+        getOfflineShareUrl: function () {
+          return encodeSyncCode().then(function (code) {
+            return window.location.origin + window.location.pathname + '#sync=' + encodeURIComponent(code);
+          });
+        },
+        toggleStopChecked: function (stopId) {
+          state.checkedStops[stopId] = !state.checkedStops[stopId];
+          saveState();
+          syncAllCheckboxesUI();
+        },
+        formatINR: formatINR,
+        escapeHtml: escapeHtml,
+        showToast: showToast,
+        copyToClipboard: copyToClipboard
+      };
+
       /* Non-blocking background tasks after synchronous offline render */
       checkIncomingHashSync();
       fetchAllLiveWeatherNonBlocking();
     })();
   </script>
+  <script type="module" src="/src/upgrades.ts"></script>
 </body>
 </html>

@@ -1,0 +1,206 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTripCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 32 && code.matches('^[A-Z0-9\\-]+$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'activeTripCode', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'activeTripCode', 'displayName', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && (data.activeTripCode == '' || isValidTripCode(data.activeTripCode))
+        && data.displayName is string
+        && data.displayName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTripStatePayload(payload) {
+      return payload is map
+        && payload.keys().hasOnly([
+          'version',
+          'activeDay',
+          'atollTier',
+          'budgetCap',
+          'islandCashBuffer',
+          'checkedStops',
+          'checkedDayItems',
+          'checkedMaster',
+          'checkedPacking',
+          'actuals',
+          'wallet',
+          'paymentModes',
+          'stopNotes',
+          'customStops',
+          'customPacking',
+          'savedRecap'
+        ])
+        && (!('version' in payload) || (payload.version is int && payload.version >= 1 && payload.version <= 10))
+        && (!('activeDay' in payload) || (payload.activeDay is int && payload.activeDay >= 1 && payload.activeDay <= 8))
+        && (!('atollTier' in payload) || (payload.atollTier is string && payload.atollTier in ['bangaram', 'thinnakara']))
+        && (!('budgetCap' in payload) || (payload.budgetCap is int && payload.budgetCap >= 10000 && payload.budgetCap <= 5000000))
+        && (!('islandCashBuffer' in payload) || (payload.islandCashBuffer is string && payload.islandCashBuffer.size() <= 16))
+        && (!('checkedStops' in payload) || (payload.checkedStops is map && payload.checkedStops.size() <= 120))
+        && (!('checkedDayItems' in payload) || (payload.checkedDayItems is map && payload.checkedDayItems.size() <= 80))
+        && (!('checkedMaster' in payload) || (payload.checkedMaster is map && payload.checkedMaster.size() <= 40))
+        && (!('checkedPacking' in payload) || (payload.checkedPacking is map && payload.checkedPacking.size() <= 80))
+        && (!('actuals' in payload) || (payload.actuals is map && payload.actuals.size() <= 120))
+        && (!('wallet' in payload) || (payload.wallet is map && payload.wallet.size() <= 30))
+        && (!('paymentModes' in payload) || (payload.paymentModes is map && payload.paymentModes.size() <= 120))
+        && (!('stopNotes' in payload) || (payload.stopNotes is map && payload.stopNotes.size() <= 120))
+        && (!('customStops' in payload) || (
+          payload.customStops is list
+          && payload.customStops.size() <= 40
+          && (payload.customStops.size() == 0 || payload.customStops[0] is map)
+        ))
+        && (!('customPacking' in payload) || (
+          payload.customPacking is list
+          && payload.customPacking.size() <= 40
+          && (payload.customPacking.size() == 0 || payload.customPacking[0] is map)
+        ))
+        && (!('savedRecap' in payload) || (
+          payload.savedRecap is map
+          && payload.savedRecap.keys().hasOnly(['headline', 'body', 'style'])
+          && (!('headline' in payload.savedRecap) || (payload.savedRecap.headline is string && payload.savedRecap.headline.size() <= 120))
+          && (!('body' in payload.savedRecap) || (payload.savedRecap.body is string && payload.savedRecap.body.size() <= 3500))
+          && (!('style' in payload.savedRecap) || (payload.savedRecap.style is string && payload.savedRecap.style in ['journal', 'whatsapp']))
+        ));
+    }
+
+    function isValidSharedTrip(data, tripId) {
+      return data.keys().hasAll(['ownerUid', 'memberUids', 'inviteCode', 'statePayload', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'memberUids', 'inviteCode', 'statePayload', 'updatedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerUid)
+        && data.memberUids is list
+        && data.memberUids.size() >= 1
+        && data.memberUids.size() <= 4
+        && data.memberUids[0] is string
+        && data.ownerUid in data.memberUids
+        && isValidTripCode(data.inviteCode)
+        && data.inviteCode == tripId
+        && isValidTripStatePayload(data.statePayload)
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Private per-user profile pointer
+    match /users/{userId} {
+      allow list: if false;
+
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['activeTripCode', 'displayName', 'updatedAt']);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId;
+    }
+
+    // Shared Couple Trip Space (strictly bounded to 1..4 authenticated partners)
+    match /trips/{tripId} {
+      allow list: if false;
+
+      allow get: if isSignedIn()
+        && isValidTripCode(tripId)
+        && request.auth.uid in existing().memberUids;
+
+      allow create: if isVerifiedUser()
+        && isValidTripCode(tripId)
+        && isValidSharedTrip(incoming(), tripId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().updatedBy == request.auth.uid
+        && incoming().memberUids.size() == 1
+        && incoming().memberUids[0] == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidTripCode(tripId)
+        && isValidSharedTrip(incoming(), tripId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().inviteCode == existing().inviteCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().updatedBy == request.auth.uid
+        && (
+          // Action 1: Existing member updates synced trip state
+          (
+            request.auth.uid in existing().memberUids
+            && incoming().diff(existing()).affectedKeys().hasOnly(['statePayload', 'updatedBy', 'updatedAt'])
+          )
+          ||
+          // Action 2: Partner joins using exact tripId invite code (strict cap <= 4)
+          (
+            !(request.auth.uid in existing().memberUids)
+            && existing().memberUids.size() < 4
+            && incoming().memberUids.size() == existing().memberUids.size() + 1
+            && incoming().memberUids.hasAll(existing().memberUids)
+            && request.auth.uid in incoming().memberUids
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedBy', 'updatedAt'])
+          )
+          ||
+          // Action 3: Non-owner partner leaves the trip space
+          (
+            existing().ownerUid != request.auth.uid
+            && request.auth.uid in existing().memberUids
+            && !(request.auth.uid in incoming().memberUids)
+            && incoming().memberUids.size() == existing().memberUids.size() - 1
+            && existing().memberUids.hasAll(incoming().memberUids)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedBy', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidTripCode(tripId)
+        && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

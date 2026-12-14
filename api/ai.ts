@@ -1,4 +1,4 @@
-import { handleAiRequest } from '../server/geminiService.ts';
+import { handleAiRequest } from '../server/geminiService';
 
 interface VercelLikeRequest {
   method?: string;
