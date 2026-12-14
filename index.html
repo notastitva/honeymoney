@@ -8,33 +8,103 @@
   <meta property="og:title" content="Astitva &amp; Irya — Goa &amp; Lakshadweep Honeymoon" />
   <meta property="og:description" content="Offline-ready 7-Night / 8-Day March 6–13, 2027 honeymoon itinerary, flight logistics, booking wallet, and budget tracker for North Goa and Lakshadweep." />
   <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0d9488" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Goa &amp; Atolls" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <script>
+    (function () {
+      try {
+        var t = window.localStorage.getItem('honeymoon_2027_theme_v1');
+        if (t === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          var m = document.getElementById('meta-theme-color');
+          if (m) m.setAttribute('content', '#161412');
+        }
+      } catch (_) {}
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #faf8f5;
       --surface: #ffffff;
       --surface-soft: #f4efe8;
       --surface-warm: #f7f4ee;
+      --done-bg: #fcfbf9;
       --border: #e6e0d6;
       --border-strong: #d5cdc0;
       --ink: #1c1917;
+      --ink-inverse: #ffffff;
+      --btn-primary-hover: #292524;
       --muted: #57534e;
       --subtle: #78716c;
+      --placeholder: #a8a29e;
       --teal: #0d9488;
       --teal-dark: #0f766e;
       --teal-soft: #f0fdfa;
+      --teal-hover: #e1f4f2;
       --teal-border: #99f6e4;
+      --on-teal: #ffffff;
       --amber: #d97706;
       --amber-dark: #b45309;
       --amber-soft: #fffbeb;
+      --amber-hover: #fef3c7;
       --amber-border: #fde68a;
       --danger: #b91c1c;
       --danger-soft: #fef2f2;
       --danger-border: #fecaca;
+      --focus-ring: rgba(13, 148, 136, 0.14);
+      --toast-bg: #1c1917;
+      --toast-ink: #ffffff;
       --radius-lg: 14px;
       --radius-md: 10px;
       --radius-sm: 7px;
       --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04);
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161412;
+      --surface: #1f1c19;
+      --surface-soft: #292521;
+      --surface-warm: #24201c;
+      --done-bg: #1b1815;
+      --border: #36312b;
+      --border-strong: #4a433b;
+      --ink: #f5f2ec;
+      --ink-inverse: #161412;
+      --btn-primary-hover: #e7e1d7;
+      --muted: #c7bfb4;
+      --subtle: #a39a8e;
+      --placeholder: #7a7268;
+      --teal: #2dd4bf;
+      --teal-dark: #5eead4;
+      --teal-soft: #132927;
+      --teal-hover: #183633;
+      --teal-border: #1f5c55;
+      --on-teal: #0b1918;
+      --amber: #f59e0b;
+      --amber-dark: #fbbf24;
+      --amber-soft: #2b2112;
+      --amber-hover: #382a16;
+      --amber-border: #63461a;
+      --danger: #f87171;
+      --danger-soft: #2d1616;
+      --danger-border: #7f2b2b;
+      --focus-ring: rgba(45, 212, 191, 0.22);
+      --toast-bg: #f5f2ec;
+      --toast-ink: #161412;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+
+    html[data-theme="dark"] body {
+      letter-spacing: 0.01em;
     }
 
     *, *::before, *::after {
@@ -186,25 +256,25 @@
     .btn-primary {
       background: var(--ink);
       border-color: var(--ink);
-      color: #ffffff;
+      color: var(--ink-inverse);
     }
 
     .btn-primary:hover {
-      background: #292524;
-      border-color: #292524;
-      color: #ffffff;
+      background: var(--btn-primary-hover);
+      border-color: var(--btn-primary-hover);
+      color: var(--ink-inverse);
     }
 
     .btn-teal {
       background: var(--teal);
       border-color: var(--teal);
-      color: #ffffff;
+      color: var(--on-teal);
     }
 
     .btn-teal:hover {
       background: var(--teal-dark);
       border-color: var(--teal-dark);
-      color: #ffffff;
+      color: var(--on-teal);
     }
 
     .btn-climate {
@@ -313,13 +383,24 @@
 
     @keyframes checkPop {
       0% {
-        transform: scale(0.88);
+        transform: scale(0.84);
       }
-      55% {
-        transform: scale(1.08);
+      50% {
+        transform: scale(1.12);
       }
       100% {
         transform: scale(1);
+      }
+    }
+
+    @keyframes checkRing {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.55;
+      }
+      100% {
+        transform: scale(1.9);
+        opacity: 0;
       }
     }
 
@@ -365,7 +446,7 @@
     }
 
     .jump-today-btn:hover {
-      background: #e1f4f2;
+      background: var(--teal-hover);
       border-color: var(--teal);
     }
 
@@ -431,7 +512,7 @@
     .utility-toggle.is-active {
       background: var(--ink);
       border-color: var(--ink);
-      color: #ffffff;
+      color: var(--ink-inverse);
     }
 
     .jump-checklist-btn {
@@ -441,7 +522,7 @@
     }
 
     .jump-checklist-btn:hover {
-      background: #ccfbf1;
+      background: var(--teal-hover);
       border-color: var(--teal);
       color: var(--teal-dark);
     }
@@ -485,7 +566,7 @@
     .day-pill.is-active {
       background: var(--teal);
       border-color: var(--teal);
-      color: #ffffff;
+      color: var(--on-teal);
     }
 
     .day-pill-date {
@@ -831,7 +912,7 @@
     }
 
     .stop-card.is-done {
-      background: #fcfbf9;
+      background: var(--done-bg);
     }
 
     .stop-layout {
@@ -840,8 +921,9 @@
       gap: 14px;
     }
 
-    /* Accessible 44x44 custom checkbox touch target */
+    /* Accessible 44x44 custom checkbox touch target with smooth SVG stroke-draw */
     .check-hit {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -853,37 +935,89 @@
     }
 
     .check-hit input[type="checkbox"] {
-      appearance: none;
-      -webkit-appearance: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .check-box {
+      position: relative;
       width: 22px;
       height: 22px;
       border-radius: 6px;
       border: 1.5px solid var(--border-strong);
       background: var(--surface);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      margin: 0;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .check-hit input[type="checkbox"]:hover {
+    .check-box::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 8px;
+      border: 2px solid var(--teal);
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+    }
+
+    .check-hit:hover .check-box {
       border-color: var(--teal);
     }
 
-    .check-hit input[type="checkbox"]:checked {
+    .check-hit:active .check-box {
+      transform: scale(0.9);
+    }
+
+    .check-hit input[type="checkbox"]:focus-visible + .check-box {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    .check-hit input[type="checkbox"]:checked + .check-box {
       background: var(--teal);
       border-color: var(--teal);
-      animation: checkPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .check-hit input[type="checkbox"]:checked::after {
-      content: "";
-      width: 6px;
-      height: 11px;
-      border: solid #ffffff;
-      border-width: 0 2.2px 2.2px 0;
-      transform: rotate(45deg) translate(-1px, -1px);
+    .check-hit.is-animating .check-box {
+      animation: checkPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .check-hit.is-animating .check-box::after {
+      animation: checkRing 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .check-svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      overflow: visible;
+    }
+
+    .check-path {
+      fill: none;
+      stroke: var(--on-teal);
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      opacity: 0;
+      transition: stroke-dashoffset 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.04s, opacity 0.12s ease;
+    }
+
+    .check-hit input[type="checkbox"]:checked + .check-box .check-path {
+      stroke-dashoffset: 0;
+      opacity: 1;
     }
 
     .stop-body {
@@ -917,6 +1051,7 @@
       letter-spacing: -0.015em;
       color: var(--ink);
       line-height: 1.35;
+      transition: color 0.22s ease;
     }
 
     .stop-card.is-done .stop-title {
@@ -929,6 +1064,7 @@
       color: var(--muted);
       font-size: 14.5px;
       max-width: 72ch;
+      transition: opacity 0.22s ease;
     }
 
     .stop-card.is-done .stop-desc {
@@ -1167,7 +1303,7 @@
     }
 
     .checklist-reset-btn.is-confirming {
-      color: #ffffff;
+      color: var(--ink-inverse);
       background: var(--danger);
       border-color: var(--danger);
     }
@@ -1193,6 +1329,7 @@
       padding: 6px 4px;
       border-radius: var(--radius-sm);
       cursor: pointer;
+      transition: background-color 0.18s ease;
     }
 
     .checklist-item:hover {
@@ -1203,6 +1340,7 @@
       font-size: 14.5px;
       color: var(--ink);
       line-height: 1.45;
+      transition: color 0.22s ease;
     }
 
     .checklist-item.is-done .checklist-item-text {
@@ -1414,7 +1552,7 @@
     }
 
     .protocol-toggle-btn:hover {
-      background: #fef3c7;
+      background: var(--amber-hover);
       border-color: var(--amber);
     }
 
@@ -1452,7 +1590,7 @@
     }
 
     .packing-toggle-btn:hover {
-      background: #e1f4f2;
+      background: var(--teal-hover);
     }
 
     .packing-toggle-right {
@@ -1704,7 +1842,7 @@
     }
 
     .cat-bar-fill.is-stone {
-      background: #78716c;
+      background: var(--subtle);
     }
 
     .kpi-value {
@@ -1869,15 +2007,15 @@
       padding: 13px 12px;
     }
 
-    /* Non-intrusive Toast */
+    /* Non-intrusive Toast with optional 1-tap Undo */
     .toast {
       position: fixed;
       left: 50%;
       bottom: 22px;
       transform: translateX(-50%) translateY(16px);
-      background: var(--ink);
-      color: #ffffff;
-      padding: 11px 18px;
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      padding: 10px 14px 10px 18px;
       border-radius: var(--radius-md);
       font-size: 13.5px;
       font-weight: 500;
@@ -1885,13 +2023,530 @@
       pointer-events: none;
       z-index: 1000;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: calc(100vw - 32px);
-      text-align: center;
+      max-width: calc(100vw - 28px);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     }
 
     .toast.is-visible {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-text {
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .toast-undo-btn {
+      display: none;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .toast-undo-btn:hover {
+      opacity: 0.82;
+    }
+
+    .toast-undo-btn:active {
+      transform: translateY(1px);
+    }
+
+    .toast.has-undo .toast-undo-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Offline & Storage Health Notices */
+    .status-notice-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .status-notice-bar.is-visible {
+      display: flex;
+      animation: editorialFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .status-notice-bar.is-offline {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+
+    .status-notice-bar.is-warning {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--ink);
+    }
+
+    .status-notice-lead {
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .status-notice-bar.is-warning .status-notice-lead {
+      color: var(--amber-dark);
+    }
+
+    .status-notice-dismiss {
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-notice-dismiss:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    /* Header Theme & Install Utility Buttons */
+    .btn-install-app {
+      display: none;
+      border-color: var(--teal-border);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .btn-install-app.is-visible {
+      display: inline-flex;
+    }
+
+    .btn-install-app:hover {
+      background: var(--teal-hover);
+      border-color: var(--teal);
+    }
+
+    .btn-theme-toggle {
+      padding: 0 13px;
+    }
+
+    /* Custom Packing Checklist Add Row & Remove Button */
+    .packing-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .packing-item-row .checklist-item {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .packing-remove-btn {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--subtle);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .packing-remove-btn:hover {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    .packing-add-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .packing-add-form .text-input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    /* iOS Safari Add-to-Home-Screen Sheet */
+    .ios-install-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 17, 15, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1100;
+    }
+
+    .ios-install-backdrop.is-open {
+      display: flex;
+      animation: editorialFadeIn 0.18s ease;
+    }
+
+    .ios-install-sheet {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      color: var(--ink);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+    }
+
+    .ios-install-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ios-install-desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .ios-install-steps {
+      margin: 0 0 18px;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    .ios-install-steps li {
+      margin-bottom: 6px;
+    }
+
+    /* Tab 4: Trip Assistant (Editorial AI Workspace) */
+    .ai-offline-banner {
+      display: none;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .ai-offline-banner.is-visible {
+      display: block;
+    }
+
+    .ai-grid-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ai-input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .ai-input-row.is-inline {
+        flex-direction: row;
+        align-items: center;
+      }
+      .ai-input-row.is-inline .text-input {
+        flex: 1 1 auto;
+      }
+    }
+
+    .ai-upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ai-file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-warm);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .ai-file-label:hover {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .ai-file-meta {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .ai-file-meta.is-visible {
+      display: inline-flex;
+    }
+
+    .ai-receipt-thumb {
+      width: 38px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .ai-status-msg {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .ai-status-msg.is-error {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .ai-status-msg.is-loading {
+      color: var(--teal-dark);
+      font-weight: 600;
+    }
+
+    .ai-result-card {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+    }
+
+    .ai-result-card.is-visible {
+      display: block;
+      animation: editorialFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ai-result-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ai-result-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ai-confidence-note {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .ai-review-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .ai-review-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .ai-review-grid .span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .ai-starter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ai-starter-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .ai-starter-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+    }
+
+    .ai-starter-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .ai-answer-body {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      white-space: pre-line;
+      max-width: 72ch;
+    }
+
+    .ai-suggestions-list {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-suggestion-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (min-width: 640px) {
+      .ai-suggestion-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+    }
+
+    .ai-suggestion-title {
+      margin: 0 0 3px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ai-suggestion-meta {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .ai-segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      gap: 4px;
+    }
+
+    .ai-seg-btn {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ai-seg-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .ai-recap-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ai-recap-controls .form-select {
+      width: auto;
+      min-width: 200px;
+    }
+
+    .ai-recap-headline {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .ai-recap-body {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: var(--ink);
+      white-space: pre-line;
+      max-width: 68ch;
     }
 
     /* Quiet Editorial Footer */
@@ -2372,6 +3027,29 @@
         size: A4 portrait;
       }
 
+      :root,
+      html[data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-soft: #faf8f5;
+        --surface-warm: #faf8f5;
+        --done-bg: #ffffff;
+        --border: #d5cdc0;
+        --border-strong: #c7bfb2;
+        --ink: #1c1917;
+        --ink-inverse: #ffffff;
+        --muted: #44403c;
+        --subtle: #57534e;
+        --teal: #0d9488;
+        --teal-dark: #0f766e;
+        --teal-soft: #faf8f5;
+        --teal-border: #d5cdc0;
+        --amber: #b45309;
+        --amber-dark: #92400e;
+        --amber-soft: #faf8f5;
+        --amber-border: #d5cdc0;
+      }
+
       body {
         background: #ffffff !important;
         color: #1c1917 !important;
@@ -2387,6 +3065,10 @@
 
       .header-actions,
       .sync-banner,
+      .status-notice-bar,
+      .ios-install-backdrop,
+      .packing-add-form,
+      .packing-remove-btn,
       .main-tabs,
       .controls-block,
       .day-nav-footer,
@@ -2436,6 +3118,10 @@
       #panel-budget {
         order: 3;
         page-break-before: always;
+      }
+
+      #panel-assistant {
+        display: none !important;
       }
 
       .print-section-heading {
@@ -2577,6 +3263,40 @@
             </svg>
             <span id="climate-pill-text">Mar Avg · North Goa 31°C (Sunny, Dry)</span>
           </button>
+          <button
+            type="button"
+            class="btn btn-theme-toggle"
+            id="btn-theme-toggle"
+            data-action="toggle-theme"
+            aria-pressed="false"
+            title="Toggle warm dark mode for night reading"
+          >
+            <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path><path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path><path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span id="theme-toggle-label">Night</span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-install-app"
+            id="btn-install-app"
+            data-action="install-pwa"
+            title="Install on your phone Home Screen for offline island access"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="install-app-label">Install App</span>
+          </button>
           <button type="button" class="btn btn-primary" data-action="print-guide">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -2588,6 +3308,17 @@
         </div>
       </div>
     </header>
+
+    <!-- Offline Mode Notice (Visible only when navigator.onLine is false) -->
+    <div class="status-notice-bar is-offline no-print" id="offline-status-bar" role="status" aria-live="polite">
+      <div><span class="status-notice-lead">Offline Mode</span>Using your saved pocket guide &amp; cached weather. All edits save locally on this phone.</div>
+    </div>
+
+    <!-- Storage Health Warning (Visible only if localStorage is blocked or full) -->
+    <div class="status-notice-bar is-warning no-print" id="storage-warning-bar" role="alert">
+      <div id="storage-warning-text"><span class="status-notice-lead">Temporary Session</span>Private browsing or full storage detected — copy a Sync Code before closing so your edits are not lost.</div>
+      <button type="button" class="status-notice-dismiss" data-action="dismiss-storage-warning">Dismiss</button>
+    </div>
 
     <!-- Incoming Phone Sync Banner (Hidden until #sync= link or pasted code is previewed) -->
     <div class="sync-banner" id="sync-incoming-banner" role="region" aria-label="Incoming phone sync update">
@@ -2642,6 +3373,19 @@
       >
         <span>Budget &amp; Checklist</span>
         <span class="tab-count tabular" id="tab-budget-badge">₹1.6L Cap</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-btn-assistant"
+        aria-selected="false"
+        aria-controls="panel-assistant"
+        class="main-tab-btn"
+        data-action="switch-tab"
+        data-tab="assistant"
+      >
+        <span>Trip Assistant</span>
+        <span class="tab-count" id="tab-assistant-status">AI</span>
       </button>
     </nav>
 
@@ -2822,6 +3566,17 @@
                   <div class="packing-progress-fill" id="packing-bar-fill"></div>
                 </div>
                 <ul class="checklist-items" id="packing-checklist-list"></ul>
+                <form class="packing-add-form no-print" data-add-packing-form novalidate>
+                  <label for="packing-add-input" class="sr-only">Add custom packing item</label>
+                  <input
+                    type="text"
+                    id="packing-add-input"
+                    class="text-input"
+                    placeholder="Add personal item (e.g., GoPro batteries, motion sickness tabs)…"
+                    maxlength="120"
+                  />
+                  <button type="submit" class="btn btn-sm btn-teal">Add Item</button>
+                </form>
               </div>
             </div>
           </div>
@@ -3093,6 +3848,167 @@
           </div>
         </article>
       </section>
+
+      <!-- TAB 4: TRIP ASSISTANT (AI EXPENSE LOGGER, CONCIERGE & MEMORY RECAP) -->
+      <section id="panel-assistant" class="tab-panel no-print" role="tabpanel" aria-labelledby="tab-btn-assistant">
+        <div class="ai-offline-banner" id="ai-offline-banner" role="status" aria-live="polite">
+          <strong>Offline Mode:</strong> Trip Assistant pauses when you have no mobile signal on Agatti or Bangaram. Your itinerary, booking wallet, packing list, and budget tracker remain 100% available offline.
+        </div>
+
+        <div class="ai-grid-stack">
+          <!-- Tool 1: Quick Expense & Receipt Photo Logger -->
+          <article class="section-card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Quick Expense &amp; Receipt Logger</h2>
+                <p class="section-subtitle">Type a quick bill note or upload a receipt photo — review before logging to your budget</p>
+              </div>
+            </div>
+            <form id="ai-expense-form" data-ai-expense-form novalidate>
+              <div class="ai-input-row">
+                <label for="ai-expense-note" class="sr-only">Describe an expense</label>
+                <input
+                  type="text"
+                  id="ai-expense-note"
+                  class="text-input"
+                  maxlength="400"
+                  placeholder="e.g., Dinner at Thalassa 3400 paid via UPI · or Agatti kayak tip 600 cash"
+                />
+                <div class="ai-upload-row">
+                  <label class="ai-file-label" for="ai-receipt-input">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                    <span>Attach Receipt Photo</span>
+                  </label>
+                  <input type="file" id="ai-receipt-input" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+                  <div class="ai-file-meta" id="ai-receipt-meta">
+                    <img id="ai-receipt-thumb" class="ai-receipt-thumb" alt="Receipt preview" />
+                    <span id="ai-receipt-name"></span>
+                    <button type="button" class="btn btn-sm" data-action="clear-ai-receipt">Remove</button>
+                  </div>
+                  <button type="submit" class="btn btn-teal" id="btn-ai-expense" data-ai-submit>Scan &amp; Extract</button>
+                </div>
+              </div>
+            </form>
+            <p class="ai-status-msg" id="ai-expense-status" role="status" aria-live="polite"></p>
+
+            <div class="ai-result-card" id="ai-expense-review" aria-live="polite">
+              <div class="ai-result-head">
+                <h3 class="ai-result-title">Review Extracted Expense</h3>
+                <button type="button" class="btn btn-sm" data-action="dismiss-ai-expense">Dismiss</button>
+              </div>
+              <p class="ai-confidence-note" id="ai-expense-confidence"></p>
+              <div class="ai-review-grid">
+                <div class="form-field">
+                  <label for="ai-rev-amount">Amount (₹)</label>
+                  <input type="text" inputmode="numeric" id="ai-rev-amount" class="text-input tabular" />
+                </div>
+                <div class="form-field">
+                  <label for="ai-rev-paymode">Payment Mode</label>
+                  <select id="ai-rev-paymode" class="form-select">
+                    <option value="prepaid">Pre-Paid (Online)</option>
+                    <option value="goa_upi">Goa UPI / Card</option>
+                    <option value="island_cash">Island Cash</option>
+                  </select>
+                </div>
+                <div class="form-field span-2">
+                  <label for="ai-rev-target">Where to Log</label>
+                  <select id="ai-rev-target" class="form-select"></select>
+                </div>
+                <div class="form-field" id="ai-rev-day-wrap">
+                  <label for="ai-rev-day">Day (for New Custom Stop)</label>
+                  <select id="ai-rev-day" class="form-select"></select>
+                </div>
+                <div class="form-field" id="ai-rev-title-wrap">
+                  <label for="ai-rev-title">Stop / Vendor Name</label>
+                  <input type="text" id="ai-rev-title" class="text-input" maxlength="100" />
+                </div>
+                <div class="form-field span-2">
+                  <label for="ai-rev-note">Optional Note</label>
+                  <input type="text" id="ai-rev-note" class="text-input" maxlength="200" placeholder="Bill note or items ordered" />
+                </div>
+              </div>
+              <div class="add-stop-actions" style="margin-top:14px;">
+                <button type="button" class="btn btn-teal" data-action="apply-ai-expense">Apply to Budget</button>
+                <button type="button" class="btn" data-action="dismiss-ai-expense">Cancel</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tool 2: Trip Concierge & Weather Backup Planner -->
+          <article class="section-card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Trip Concierge &amp; Weather Backup Planner</h2>
+                <p class="section-subtitle">Grounded in your 8-day Goa &amp; Lakshadweep plan, live weather, budget cap &amp; ATR-72 rules (wallet PNRs stay private)</p>
+              </div>
+            </div>
+            <div class="ai-starter-row">
+              <button type="button" class="ai-starter-btn" data-action="ai-quick-prompt" data-ai-submit data-prompt="Agatti sea winds look choppy — give us a safe Day 6–8 boat and island backup plan.">Agatti sea choppy — Day 6–8 backup</button>
+              <button type="button" class="ai-starter-btn" data-action="ai-quick-prompt" data-ai-submit data-prompt="It might rain one afternoon in North Goa — suggest cozy indoor cafe or cultural swap ideas near Assagao/Panjim.">Rainy afternoon in North Goa</button>
+              <button type="button" class="ai-starter-btn" data-action="ai-quick-prompt" data-ai-submit data-prompt="Review our current budget pacing, remaining buffer, and Lakshadweep Island Cash readiness.">Budget &amp; Island Cash pacing</button>
+              <button type="button" class="ai-starter-btn" data-action="ai-quick-prompt" data-ai-submit data-prompt="Based on our current day and remaining stops, what should we double-check for tomorrow?">What to prep for tomorrow</button>
+            </div>
+            <form id="ai-concierge-form" data-ai-concierge-form novalidate>
+              <div class="ai-input-row is-inline">
+                <label for="ai-concierge-input" class="sr-only">Ask your trip concierge</label>
+                <input
+                  type="text"
+                  id="ai-concierge-input"
+                  class="text-input"
+                  maxlength="400"
+                  placeholder="Ask anything about your Goa & Lakshadweep plan, swaps, cash, or packing…"
+                />
+                <button type="submit" class="btn btn-teal" id="btn-ai-concierge" data-ai-submit>Ask Concierge</button>
+              </div>
+            </form>
+            <p class="ai-status-msg" id="ai-concierge-status" role="status" aria-live="polite"></p>
+
+            <div class="ai-result-card" id="ai-concierge-result" aria-live="polite">
+              <div class="ai-result-head">
+                <h3 class="ai-result-title">Concierge Recommendation</h3>
+              </div>
+              <p class="ai-answer-body" id="ai-concierge-answer"></p>
+              <div class="ai-suggestions-list" id="ai-concierge-suggestions" style="display:none;"></div>
+            </div>
+          </article>
+
+          <!-- Tool 3: Honeymoon Memory Recap -->
+          <article class="section-card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Honeymoon Memory Recap</h2>
+                <p class="section-subtitle">Turn your completed stops and personal notes into a keepsake journal entry or short WhatsApp update</p>
+              </div>
+            </div>
+            <div class="ai-recap-controls">
+              <div class="ai-segmented" role="group" aria-label="Recap style">
+                <button type="button" class="ai-seg-btn is-active" id="btn-recap-journal" data-action="set-recap-style" data-style="journal" aria-pressed="true">Romantic Journal</button>
+                <button type="button" class="ai-seg-btn" id="btn-recap-whatsapp" data-action="set-recap-style" data-style="whatsapp" aria-pressed="false">WhatsApp Recap</button>
+              </div>
+              <label for="ai-recap-scope" class="sr-only">Recap trip leg</label>
+              <select id="ai-recap-scope" class="form-select">
+                <option value="all">Full Trip So Far (Days 1–8)</option>
+                <option value="goa">North Goa Leg (Days 1–3)</option>
+                <option value="lakshadweep">Lakshadweep Leg (Days 4–8)</option>
+              </select>
+              <button type="button" class="btn btn-teal" id="btn-ai-recap" data-action="generate-ai-recap" data-ai-submit>Generate Recap</button>
+            </div>
+            <p class="ai-status-msg" id="ai-recap-status" role="status" aria-live="polite"></p>
+
+            <div class="ai-result-card" id="ai-recap-result" aria-live="polite">
+              <div class="ai-result-head">
+                <h3 class="ai-result-title" id="ai-recap-style-badge">Romantic Journal Draft</h3>
+                <button type="button" class="btn btn-sm btn-teal" data-action="copy-ai-recap">Copy Text</button>
+              </div>
+              <h4 class="ai-recap-headline" id="ai-recap-headline"></h4>
+              <p class="ai-recap-body" id="ai-recap-body"></p>
+            </div>
+          </article>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
@@ -3101,24 +4017,48 @@
     </footer>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- iOS Safari Add-to-Home-Screen Guide Sheet -->
+  <div class="ios-install-backdrop no-print" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="ios-install-title" aria-hidden="true">
+    <div class="ios-install-sheet">
+      <h2 class="ios-install-title" id="ios-install-title">Add to iPhone / iPad Home Screen</h2>
+      <p class="ios-install-desc">Install this pocket guide so it opens full-screen and loads offline during your ATR-72 flight and Lakshadweep island days.</p>
+      <ol class="ios-install-steps">
+        <li>Tap the <strong>Share</strong> icon in Safari's bottom toolbar.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong> in the top-right corner.</li>
+      </ol>
+      <button type="button" class="btn btn-primary" data-action="close-ios-install" style="width:100%;">Got It</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-text" id="toast-text"></span>
+    <button type="button" class="toast-undo-btn" id="btn-toast-undo" data-action="undo-last">Undo</button>
+  </div>
 
   <script>
     (function () {
       'use strict';
 
       var STORAGE_KEY = 'honeymoon_2027_stable_v1';
+      var THEME_KEY = 'honeymoon_2027_theme_v1';
+      var WEATHER_CACHE_KEY = 'honeymoon_2027_weather_cache_v1';
       var DEFAULT_BUDGET_CAP = 160000;
       var searchQuery = '';
+      var storageWarningDismissed = false;
+      var lastUndoSnapshot = null;
+      var deferredInstallPrompt = null;
 
-      /* ---------- SafeStorage Adapter ---------- */
+      /* ---------- SafeStorage Adapter with Health Detection ---------- */
       var SafeStorage = {
         memory: {},
+        status: 'ok',
         get: function (key) {
           try {
             var val = window.localStorage.getItem(key);
             return val !== null ? val : (this.memory[key] || null);
           } catch (_) {
+            this.status = 'memory-only';
             return this.memory[key] || null;
           }
         },
@@ -3126,11 +4066,33 @@
           this.memory[key] = value;
           try {
             window.localStorage.setItem(key, value);
-          } catch (_) {
-            /* Sandboxed iframe or private mode fallback */
+            if (this.status !== 'ok') {
+              this.status = 'ok';
+              syncStorageWarningUI();
+            }
+          } catch (err) {
+            var isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
+            this.status = isQuota ? 'quota-exceeded' : 'memory-only';
+            syncStorageWarningUI();
           }
         }
       };
+
+      function syncStorageWarningUI() {
+        var bar = document.getElementById('storage-warning-bar');
+        var text = document.getElementById('storage-warning-text');
+        if (!bar || !text) return;
+        if (SafeStorage.status === 'ok' || storageWarningDismissed) {
+          bar.classList.remove('is-visible');
+          return;
+        }
+        if (SafeStorage.status === 'quota-exceeded') {
+          text.innerHTML = '<span class="status-notice-lead">Device Storage Full</span>Your browser storage is full — copy a Sync Code to back up recent edits.';
+        } else {
+          text.innerHTML = '<span class="status-notice-lead">Temporary Session</span>Private browsing or restricted storage detected — copy a Sync Code before closing so edits are not lost.';
+        }
+        bar.classList.add('is-visible');
+      }
 
       /* ---------- Trip Data ---------- */
       var EXPERIENCE_FILTERS = [
@@ -3774,8 +4736,33 @@
           wallet: {},
           paymentModes: {},
           stopNotes: {},
-          customStops: []
+          customStops: [],
+          customPacking: []
         };
+      }
+
+      function sanitizeCustomPacking(list) {
+        if (!Array.isArray(list)) return [];
+        var seen = {};
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          if (!item || typeof item !== 'object') continue;
+          var text = String(item.text || '').trim().slice(0, 120);
+          if (!text) continue;
+          var id = String(item.id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
+          if (!id || id.indexOf('cp_') !== 0) {
+            id = 'cp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+          }
+          if (seen[id]) continue;
+          seen[id] = true;
+          out.push({ id: id, text: text });
+        }
+        return out.slice(0, 60);
+      }
+
+      function getAllPackingItems() {
+        return PACKING_CHECKLIST.concat(state.customPacking || []);
       }
 
       function sanitizeBudgetCap(raw) {
@@ -3849,9 +4836,8 @@
         return out;
       }
 
-      function loadState() {
+      function parseStateFromRaw(raw) {
         var base = getDefaultState();
-        var raw = SafeStorage.get(STORAGE_KEY);
         if (!raw) return base;
         try {
           var parsed = JSON.parse(raw);
@@ -3859,12 +4845,13 @@
           var customList = Array.isArray(parsed.customStops)
             ? parsed.customStops.map(sanitizeCustomStop).filter(Boolean)
             : [];
+          var customPackList = sanitizeCustomPacking(parsed.customPacking);
           var bufferVal = parsed.islandCashBuffer !== undefined && parsed.islandCashBuffer !== null
             ? String(parsed.islandCashBuffer).replace(/[^0-9]/g, '')
             : base.islandCashBuffer;
           return {
             version: 2,
-            activeTab: ['itinerary', 'logistics', 'budget'].indexOf(parsed.activeTab) !== -1 ? parsed.activeTab : base.activeTab,
+            activeTab: ['itinerary', 'logistics', 'budget', 'assistant'].indexOf(parsed.activeTab) !== -1 ? parsed.activeTab : base.activeTab,
             activeDay: Number(parsed.activeDay) >= 1 && Number(parsed.activeDay) <= 8 ? Number(parsed.activeDay) : 1,
             showAllDays: Boolean(parsed.showAllDays),
             activeFilter: typeof parsed.activeFilter === 'string' ? parsed.activeFilter : 'all',
@@ -3883,11 +4870,16 @@
             wallet: parsed.wallet && typeof parsed.wallet === 'object' ? parsed.wallet : {},
             paymentModes: sanitizePaymentModes(parsed.paymentModes),
             stopNotes: sanitizeStopNotes(parsed.stopNotes),
-            customStops: customList
+            customStops: customList,
+            customPacking: customPackList
           };
         } catch (_) {
           return base;
         }
+      }
+
+      function loadState() {
+        return parseStateFromRaw(SafeStorage.get(STORAGE_KEY));
       }
 
       var state = loadState();
@@ -4026,34 +5018,91 @@
       }
 
       var toastTimer = null;
-      function showToast(msg) {
+      function showToast(msg, opts) {
         var el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
+        var textEl = document.getElementById('toast-text');
+        if (!el || !textEl) return;
+        var canUndo = Boolean(opts && opts.undoable && lastUndoSnapshot);
+        textEl.textContent = msg;
+        el.classList.toggle('has-undo', canUndo);
         el.classList.add('is-visible');
         if (toastTimer) clearTimeout(toastTimer);
+        var duration = canUndo ? 8000 : ((opts && opts.duration) || 3200);
         toastTimer = setTimeout(function () {
           el.classList.remove('is-visible');
-        }, 2800);
+          el.classList.remove('has-undo');
+        }, duration);
       }
 
-      function copyToClipboard(text, successMsg) {
+      function captureUndoSnapshot(label) {
+        try {
+          lastUndoSnapshot = {
+            json: JSON.stringify(state),
+            label: label || 'previous state'
+          };
+        } catch (_) {
+          lastUndoSnapshot = null;
+        }
+      }
+
+      function refreshEntireUIFromState(preserveActiveInput) {
+        var activeEl = preserveActiveInput ? document.activeElement : null;
+        var activeId = activeEl && activeEl.id ? activeEl.id : '';
+        var activeTag = activeEl && activeEl.tagName ? activeEl.tagName.toLowerCase() : '';
+        var isTyping = activeTag === 'input' || activeTag === 'textarea';
+        var activeVal = isTyping ? activeEl.value : '';
+
+        for (var dayNum = 1; dayNum <= 8; dayNum++) {
+          renderDayStopsFlow(dayNum);
+        }
+        renderPackingChecklist();
+        renderBudgetRollupTable();
+        syncTabsUI();
+        syncClimateUI();
+        syncProtocolUI();
+        syncPackingUI();
+        syncAtollTierUI();
+        syncAllInputsFromState();
+        syncAllCheckboxesUI();
+        syncDayAndFilterUI(false);
+        syncTotalsInPlace();
+
+        if (isTyping && activeId) {
+          var restoredEl = document.getElementById(activeId);
+          if (restoredEl) {
+            restoredEl.value = activeVal;
+            restoredEl.focus();
+          }
+        }
+      }
+
+      function restoreUndoSnapshot() {
+        if (!lastUndoSnapshot || !lastUndoSnapshot.json) return;
+        var snapJson = lastUndoSnapshot.json;
+        lastUndoSnapshot = null;
+        state = parseStateFromRaw(snapJson);
+        saveState();
+        refreshEntireUIFromState(false);
+        showToast('Restored previous state.');
+      }
+
+      function copyToClipboard(text, successMsg, toastOpts) {
         if (!text) {
           showToast('Nothing to copy yet — fill in the field first.');
           return;
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
-            showToast(successMsg || 'Copied to clipboard.');
+            showToast(successMsg || 'Copied to clipboard.', toastOpts);
           }).catch(function () {
-            fallbackCopy(text, successMsg);
+            fallbackCopy(text, successMsg, toastOpts);
           });
         } else {
-          fallbackCopy(text, successMsg);
+          fallbackCopy(text, successMsg, toastOpts);
         }
       }
 
-      function fallbackCopy(text, successMsg) {
+      function fallbackCopy(text, successMsg, toastOpts) {
         var ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
@@ -4063,16 +5112,67 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast(successMsg || 'Copied to clipboard.');
+          showToast(successMsg || 'Copied to clipboard.', toastOpts);
         } catch (_) {
           showToast('Copy failed — please select and copy manually.');
         }
         document.body.removeChild(ta);
       }
 
-      /* ---------- Safe Non-Blocking Live Weather + Sea-Wind (3s Timeout) ---------- */
+      /* ---------- Safe Non-Blocking Live Weather + Offline Cache (3s Timeout) ---------- */
+      function loadCachedWeather() {
+        var raw = SafeStorage.get(WEATHER_CACHE_KEY);
+        if (!raw) return;
+        try {
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          ['goa', 'agatti'].forEach(function (rk) {
+            var entry = parsed[rk];
+            if (entry && isFinite(Number(entry.temp)) && isFinite(Number(entry.wind))) {
+              liveWeather[rk] = {
+                temp: Math.round(Number(entry.temp)),
+                wind: Math.round(Number(entry.wind)),
+                cachedAt: Number(entry.cachedAt) || Date.now(),
+                fromCache: true
+              };
+            }
+          });
+        } catch (_) {
+          /* Ignore malformed weather cache */
+        }
+      }
+
+      function saveCachedWeather() {
+        try {
+          var out = {};
+          ['goa', 'agatti'].forEach(function (rk) {
+            if (liveWeather[rk]) {
+              out[rk] = {
+                temp: liveWeather[rk].temp,
+                wind: liveWeather[rk].wind,
+                cachedAt: liveWeather[rk].cachedAt || Date.now()
+              };
+            }
+          });
+          SafeStorage.set(WEATHER_CACHE_KEY, JSON.stringify(out));
+        } catch (_) {
+          /* Non-fatal */
+        }
+      }
+
+      function formatWeatherAge(ts) {
+        if (!ts) return 'cached';
+        var mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+        if (mins < 2) return 'just now';
+        if (mins < 60) return mins + 'm ago';
+        var hrs = Math.round(mins / 60);
+        if (hrs < 48) return hrs + 'h ago';
+        return Math.round(hrs / 24) + 'd ago';
+      }
+
       function fetchRegionWeather(regionKey) {
         if (typeof window.fetch !== 'function') return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
         var cfg = LIVE_WEATHER_COORDS[regionKey];
         if (!cfg) return;
         var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + cfg.lat + '&longitude=' + cfg.lon + '&current=temperature_2m,wind_speed_10m';
@@ -4093,13 +5193,16 @@
             if (!isFinite(temp) || !isFinite(wind)) return;
             liveWeather[regionKey] = {
               temp: Math.round(temp),
-              wind: Math.round(wind)
+              wind: Math.round(wind),
+              cachedAt: Date.now(),
+              fromCache: false
             };
+            saveCachedWeather();
             syncClimateUI();
           })
           .catch(function () {
             if (timeoutId) clearTimeout(timeoutId);
-            /* Silently keep instant offline March climate average */
+            /* Silently keep cached weather or instant offline March climate average */
           });
       }
 
@@ -4171,7 +5274,8 @@
           w: w,
           p: state.paymentModes,
           n: n,
-          u: state.customStops
+          u: state.customStops,
+          pk: state.customPacking || []
         };
       }
 
@@ -4233,12 +5337,13 @@
           });
         }
         var u = Array.isArray(obj.u) ? obj.u.map(sanitizeCustomStop).filter(Boolean) : [];
+        var pk = sanitizeCustomPacking(obj.pk);
         var p = sanitizePaymentModes(obj.p);
         var n = sanitizeStopNotes(obj.n);
         var tier = obj.t === 'thinnakara' ? 'thinnakara' : 'bangaram';
         var cap = obj.cap !== undefined ? sanitizeBudgetCap(obj.cap) : DEFAULT_BUDGET_CAP;
         var buf = obj.b !== undefined && obj.b !== null ? String(obj.b).replace(/[^0-9]/g, '') : '3500';
-        return { v: 2, t: tier, cap: cap, b: buf, cs: cs, cd: cd, cm: cm, cp: cp, a: a, w: w, p: p, n: n, u: u };
+        return { v: 2, t: tier, cap: cap, b: buf, cs: cs, cd: cd, cm: cm, cp: cp, a: a, w: w, p: p, n: n, u: u, pk: pk };
       }
 
       function decodeSyncCode(rawInput) {
@@ -4284,12 +5389,14 @@
         var walletCount = Object.keys(payload.w).length;
         var notesCount = Object.keys(payload.n || {}).length;
         var customCount = payload.u.length;
+        var customPackCount = (payload.pk || []).length;
 
         summary.textContent =
           checkedTotal + ' checked · ' +
           actualCount + ' Actual ₹ · ' +
           walletCount + ' wallet · ' +
           (notesCount ? notesCount + ' notes · ' : '') +
+          (customPackCount ? customPackCount + ' custom packing · ' : '') +
           customCount + ' custom stops · ' +
           (payload.t === 'thinnakara' ? 'Thinnakara Tent' : 'Bangaram Cottage');
 
@@ -4316,6 +5423,7 @@
 
       function applyPendingSync(mode) {
         if (!pendingSyncPayload) return;
+        captureUndoSnapshot(mode === 'replace' ? 'replace sync' : 'merge sync');
         var p = pendingSyncPayload;
 
         if (mode === 'replace') {
@@ -4335,8 +5443,9 @@
           state.paymentModes = Object.assign({}, p.p);
           state.stopNotes = Object.assign({}, p.n);
           state.customStops = p.u.slice();
+          state.customPacking = (p.pk || []).slice();
         } else {
-          /* Merge (Recommended): union checks, adopt non-empty wallet/actuals/notes/payment overrides, merge custom stops by id */
+          /* Merge (Recommended): union checks, adopt non-empty wallet/actuals/notes/payment overrides, merge custom stops & packing by id */
           state.atollTier = p.t;
           if (p.cap && p.cap !== DEFAULT_BUDGET_CAP) state.budgetCap = p.cap;
           if (p.b !== '') state.islandCashBuffer = p.b;
@@ -4361,6 +5470,17 @@
               state.customStops.push(incomingStop);
             }
           }
+
+          var existingPackIds = {};
+          for (var pi = 0; pi < (state.customPacking || []).length; pi++) {
+            existingPackIds[state.customPacking[pi].id] = true;
+          }
+          for (var pj = 0; pj < (p.pk || []).length; pj++) {
+            if (!existingPackIds[p.pk[pj].id]) {
+              state.customPacking.push(p.pk[pj]);
+              existingPackIds[p.pk[pj].id] = true;
+            }
+          }
         }
 
         saveState();
@@ -4378,17 +5498,12 @@
         if (codeBox) codeBox.value = '';
 
         /* Refresh dynamic containers & sync all UI */
-        for (var dayNum = 1; dayNum <= 8; dayNum++) {
-          renderDayStopsFlow(dayNum);
-        }
-        renderBudgetRollupTable();
-        syncAtollTierUI();
-        syncAllInputsFromState();
-        syncAllCheckboxesUI();
-        syncDayAndFilterUI(false);
-        syncTotalsInPlace();
+        refreshEntireUIFromState(false);
 
-        showToast(mode === 'replace' ? 'Replaced trip data from sync update.' : 'Merged partner updates seamlessly.');
+        showToast(
+          mode === 'replace' ? 'Replaced trip data from sync update.' : 'Merged partner updates seamlessly.',
+          { undoable: true }
+        );
       }
 
       function checkIncomingHashSync() {
@@ -4440,11 +5555,14 @@
           ? [{ label: 'Open in Maps', query: s.mapQuery }]
           : s.maps;
 
+        var checkBoxSvg = '<span class="check-box" aria-hidden="true"><svg class="check-svg" viewBox="0 0 24 24"><path class="check-path" d="M5 12.5L10 17.2L19 7.2"></path></svg></span>';
+
         var html =
           '<article class="stop-card" data-stop-card="' + s.id + '" data-day="' + dayNum + '" data-tags="' + escapeHtml(s.tags.join(',')) + '">' +
             '<div class="stop-layout">' +
               '<label class="check-hit" title="Mark stop completed">' +
                 '<input type="checkbox" data-check-type="stop" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-label="Mark ' + escapeHtml(s.title) + ' completed" />' +
+                checkBoxSvg +
               '</label>' +
               '<div class="stop-body">' +
                 '<div class="stop-top-meta">' +
@@ -4577,6 +5695,14 @@
                       '<div class="form-field">' +
                         '<label for="ec-est-' + s.id + '">Est. ₹</label>' +
                         '<input type="text" inputmode="numeric" id="ec-est-' + s.id + '" name="est" class="text-input tabular" value="' + escapeHtml(String(s.est || 0)) + '" />' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="ec-day-' + s.id + '">Move to Day</label>' +
+                        '<select id="ec-day-' + s.id + '" name="targetDay" class="form-select">' +
+                          DAYS.map(function (dOpt) {
+                            return '<option value="' + dOpt.day + '"' + (dOpt.day === dayNum ? ' selected' : '') + '>Day ' + dOpt.day + ' · ' + escapeHtml(dOpt.shortDate) + '</option>';
+                          }).join('') +
+                        '</select>' +
                       '</div>' +
                     '</div>' +
                     '<div class="add-stop-actions">' +
@@ -4775,6 +5901,7 @@
               '</div>' +
               '<ul class="checklist-items">';
 
+          var dayCheckBoxSvg = '<span class="check-box" aria-hidden="true"><svg class="check-svg" viewBox="0 0 24 24"><path class="check-path" d="M5 12.5L10 17.2L19 7.2"></path></svg></span>';
           for (var c = 0; c < d.checklist.length; c++) {
             var ci = d.checklist[c];
             html +=
@@ -4782,6 +5909,7 @@
                 '<label class="checklist-item" data-checklist-row="' + ci.id + '">' +
                   '<span class="check-hit">' +
                     '<input type="checkbox" data-check-type="day-item" data-item-id="' + ci.id + '" data-day="' + d.day + '" />' +
+                    dayCheckBoxSvg +
                   '</span>' +
                   '<span class="checklist-item-text">' + escapeHtml(ci.text) + '</span>' +
                 '</label>' +
@@ -4858,6 +5986,8 @@
         }
       }
 
+      var CHECK_BOX_SVG = '<span class="check-box" aria-hidden="true"><svg class="check-svg" viewBox="0 0 24 24"><path class="check-path" d="M5 12.5L10 17.2L19 7.2"></path></svg></span>';
+
       function renderMasterChecklist() {
         var container = document.getElementById('master-checklist-list');
         var html = '';
@@ -4868,6 +5998,7 @@
               '<label class="checklist-item" data-master-row="' + item.id + '">' +
                 '<span class="check-hit">' +
                   '<input type="checkbox" data-check-type="master" data-item-id="' + item.id + '" />' +
+                  CHECK_BOX_SVG +
                 '</span>' +
                 '<span class="checklist-item-text">' + escapeHtml(item.text) + '</span>' +
               '</label>' +
@@ -4887,9 +6018,25 @@
               '<label class="checklist-item" data-packing-row="' + item.id + '">' +
                 '<span class="check-hit">' +
                   '<input type="checkbox" data-check-type="packing" data-item-id="' + item.id + '" />' +
+                  CHECK_BOX_SVG +
                 '</span>' +
                 '<span class="checklist-item-text">' + escapeHtml(item.text) + '</span>' +
               '</label>' +
+            '</li>';
+        }
+        var customItems = state.customPacking || [];
+        for (var j = 0; j < customItems.length; j++) {
+          var cItem = customItems[j];
+          html +=
+            '<li class="packing-item-row">' +
+              '<label class="checklist-item" data-packing-row="' + cItem.id + '">' +
+                '<span class="check-hit">' +
+                  '<input type="checkbox" data-check-type="packing" data-item-id="' + cItem.id + '" />' +
+                  CHECK_BOX_SVG +
+                '</span>' +
+                '<span class="checklist-item-text">' + escapeHtml(cItem.text) + '</span>' +
+              '</label>' +
+              '<button type="button" class="packing-remove-btn no-print" data-action="remove-custom-packing" data-item-id="' + cItem.id + '" aria-label="Remove ' + escapeHtml(cItem.text) + '">Remove</button>' +
             '</li>';
         }
         container.innerHTML = html;
@@ -4995,14 +6142,17 @@
 
         var live = liveWeather[region];
         if (live) {
+          var isOfflineOrCached = (typeof navigator !== 'undefined' && navigator.onLine === false) || Boolean(live.fromCache);
+          var prefix = isOfflineOrCached ? 'Cached' : 'Live';
+          var ageSuffix = isOfflineOrCached && live.cachedAt ? ' · ' + formatWeatherAge(live.cachedAt) : '';
           btn.classList.add('is-live');
           if (region === 'agatti') {
             var windTag = live.wind > 30 ? 'Choppy · Check Boat' : (live.wind >= 20 ? 'Breezy' : 'Calm');
             btn.classList.toggle('is-wind-choppy', live.wind > 30);
-            text.textContent = 'Live · Agatti ' + live.temp + '°C · ' + live.wind + ' km/h wind (' + windTag + ')';
+            text.textContent = prefix + ' · Agatti ' + live.temp + '°C · ' + live.wind + ' km/h (' + windTag + ageSuffix + ')';
           } else {
             btn.classList.remove('is-wind-choppy');
-            text.textContent = 'Live · North Goa ' + live.temp + '°C · ' + live.wind + ' km/h wind';
+            text.textContent = prefix + ' · North Goa ' + live.temp + '°C · ' + live.wind + ' km/h' + (ageSuffix ? ' (' + formatWeatherAge(live.cachedAt) + ')' : ' wind');
           }
         } else {
           btn.classList.remove('is-live');
@@ -5012,7 +6162,7 @@
       }
 
       function syncTabsUI() {
-        var tabs = ['itinerary', 'logistics', 'budget'];
+        var tabs = ['itinerary', 'logistics', 'budget', 'assistant'];
         for (var i = 0; i < tabs.length; i++) {
           var t = tabs[i];
           var isActive = state.activeTab === t;
@@ -5373,9 +6523,10 @@
           if (masterDone === 0) disarmResetButton(masterResetBtn);
         }
 
+        var allPacking = getAllPackingItems();
         var packingDone = 0;
-        for (var pk = 0; pk < PACKING_CHECKLIST.length; pk++) {
-          var pki = PACKING_CHECKLIST[pk];
+        for (var pk = 0; pk < allPacking.length; pk++) {
+          var pki = allPacking[pk];
           var pkChecked = Boolean(state.checkedPacking[pki.id]);
           if (pkChecked) packingDone++;
           var pkRow = document.querySelector('[data-packing-row="' + pki.id + '"]');
@@ -5386,10 +6537,10 @@
           }
         }
         var packingCountEl = document.getElementById('packing-count-pill');
-        if (packingCountEl) packingCountEl.textContent = packingDone + '/' + PACKING_CHECKLIST.length + ' packed';
+        if (packingCountEl) packingCountEl.textContent = packingDone + '/' + allPacking.length + ' packed';
         var packingBarEl = document.getElementById('packing-bar-fill');
         if (packingBarEl) {
-          var pkRatio = PACKING_CHECKLIST.length > 0 ? Math.min(1, Math.max(0, packingDone / PACKING_CHECKLIST.length)) : 0;
+          var pkRatio = allPacking.length > 0 ? Math.min(1, Math.max(0, packingDone / allPacking.length)) : 0;
           packingBarEl.style.transform = 'scaleX(' + pkRatio.toFixed(4) + ')';
         }
         var packingResetBtn = document.getElementById('btn-reset-packing');
@@ -5778,6 +6929,629 @@
         }, 1000);
       }
 
+      /* ---------- Trip Assistant (Zero-Cost Gemini Backend) ---------- */
+      var aiReceiptData = null;
+      var aiPendingExpense = null;
+      var aiConciergeSuggestions = [];
+      var aiRecapStyle = 'journal';
+      var aiLastRecapText = '';
+      var aiBusy = { expense: false, concierge: false, recap: false };
+
+      function setAiStatus(elId, msg, isError) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = msg || '';
+        el.classList.toggle('is-error', Boolean(isError));
+      }
+
+      function syncAiOfflineControls() {
+        var isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        var banner = document.getElementById('ai-offline-banner');
+        if (banner) banner.classList.toggle('is-visible', isOffline);
+
+        var tabBadge = document.getElementById('tab-assistant-status');
+        if (tabBadge) tabBadge.textContent = isOffline ? 'Offline' : 'AI';
+
+        var controls = document.querySelectorAll('[data-ai-submit]');
+        for (var i = 0; i < controls.length; i++) {
+          var btn = controls[i];
+          var isBtnBusy =
+            (btn.id === 'btn-ai-expense' && aiBusy.expense) ||
+            ((btn.id === 'btn-ai-concierge' || btn.getAttribute('data-action') === 'ai-quick-prompt') && aiBusy.concierge) ||
+            (btn.id === 'btn-ai-recap' && aiBusy.recap);
+          btn.disabled = isOffline || isBtnBusy;
+        }
+      }
+
+      function clearAiReceipt() {
+        aiReceiptData = null;
+        var input = document.getElementById('ai-receipt-input');
+        if (input) input.value = '';
+        var meta = document.getElementById('ai-receipt-meta');
+        if (meta) meta.classList.remove('is-visible');
+        var thumb = document.getElementById('ai-receipt-thumb');
+        if (thumb) thumb.removeAttribute('src');
+        var nameEl = document.getElementById('ai-receipt-name');
+        if (nameEl) nameEl.textContent = '';
+      }
+
+      function compressReceiptImage(file) {
+        if (!file) return;
+        var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        if (allowed.indexOf(file.type) === -1) {
+          clearAiReceipt();
+          setAiStatus('ai-expense-status', 'Please attach a JPG, PNG, or WebP receipt photo.', true);
+          return;
+        }
+        setAiStatus('ai-expense-status', 'Preparing receipt photo…', false);
+
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var srcDataUrl = ev && ev.target ? ev.target.result : '';
+          if (typeof srcDataUrl !== 'string' || !srcDataUrl) {
+            clearAiReceipt();
+            setAiStatus('ai-expense-status', 'Could not read that photo. Please try again.', true);
+            return;
+          }
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var maxDim = 1280;
+              var w = img.naturalWidth || img.width || 1;
+              var h = img.naturalHeight || img.height || 1;
+              var scale = Math.min(1, maxDim / Math.max(w, h));
+              var outW = Math.max(1, Math.round(w * scale));
+              var outH = Math.max(1, Math.round(h * scale));
+
+              var canvas = document.createElement('canvas');
+              canvas.width = outW;
+              canvas.height = outH;
+              var ctx = canvas.getContext('2d');
+              if (!ctx) throw new Error('Canvas unavailable');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, outW, outH);
+              ctx.drawImage(img, 0, 0, outW, outH);
+
+              var compressedUrl = canvas.toDataURL('image/jpeg', 0.82);
+              var commaIdx = compressedUrl.indexOf(',');
+              var base64 = commaIdx !== -1 ? compressedUrl.slice(commaIdx + 1) : '';
+              if (!base64 || base64.length > 3500000) {
+                clearAiReceipt();
+                setAiStatus('ai-expense-status', 'Receipt image is still too large. Please crop or pick a smaller photo.', true);
+                return;
+              }
+
+              aiReceiptData = {
+                mimeType: 'image/jpeg',
+                data: base64,
+                name: String(file.name || 'Receipt photo').slice(0, 48),
+                previewUrl: compressedUrl
+              };
+
+              var thumb = document.getElementById('ai-receipt-thumb');
+              var nameEl = document.getElementById('ai-receipt-name');
+              var meta = document.getElementById('ai-receipt-meta');
+              if (thumb) thumb.src = compressedUrl;
+              if (nameEl) nameEl.textContent = aiReceiptData.name;
+              if (meta) meta.classList.add('is-visible');
+              setAiStatus('ai-expense-status', 'Receipt ready. Tap "Scan & Extract" to read the bill.', false);
+            } catch (_) {
+              clearAiReceipt();
+              setAiStatus('ai-expense-status', 'Could not compress that image. Try a standard JPG or PNG photo.', true);
+            }
+          };
+          img.onerror = function () {
+            clearAiReceipt();
+            setAiStatus('ai-expense-status', 'Could not decode that photo. Please choose another image.', true);
+          };
+          img.src = srcDataUrl;
+        };
+        reader.onerror = function () {
+          clearAiReceipt();
+          setAiStatus('ai-expense-status', 'Could not read that file. Please try again.', true);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function buildAiBudgetSnapshot() {
+        var items = getAllBudgetItems();
+        var cap = getBudgetCap();
+        var estTotal = 0;
+        var actualLogged = 0;
+        var projectedTotal = 0;
+        var islandCashBase = 0;
+
+        for (var i = 0; i < items.length; i++) {
+          var item = items[i];
+          var actualVal = parseActualValue(state.actuals[item.id]);
+          var activeAmt = actualVal !== null ? actualVal : item.est;
+          estTotal += item.est;
+          if (actualVal !== null) actualLogged += actualVal;
+          projectedTotal += activeAmt;
+          if (getItemPaymentMode(item.id, item.day) === 'island_cash') {
+            islandCashBase += activeAmt;
+          }
+        }
+        var cashBuf = parseActualValue(state.islandCashBuffer);
+        return {
+          budgetCap: cap,
+          estimatedTotal: estTotal,
+          actualLogged: actualLogged,
+          projectedTotal: projectedTotal,
+          remainingBuffer: cap - projectedTotal,
+          islandCashNeeded: islandCashBase + (cashBuf !== null ? cashBuf : 0)
+        };
+      }
+
+      function buildAiTripContext(scopeFilter) {
+        /* Privacy rule: state.wallet (PNRs, permit numbers, emergency contacts) is intentionally omitted */
+        var budget = buildAiBudgetSnapshot();
+        var completedStops = [];
+        var remainingStops = [];
+        var notes = [];
+        var customStopsSummary = [];
+        var minDay = scopeFilter === 'lakshadweep' ? 4 : 1;
+        var maxDay = scopeFilter === 'goa' ? 3 : 8;
+
+        for (var dIdx = 0; dIdx < DAYS.length; dIdx++) {
+          var d = DAYS[dIdx];
+          if (d.day < minDay || d.day > maxDay) continue;
+          var dayStops = getStopsForDay(d.day);
+          for (var sIdx = 0; sIdx < dayStops.length; sIdx++) {
+            var s = dayStops[sIdx];
+            var actualVal = parseActualValue(state.actuals[s.id]);
+            var stopSummary = 'Day ' + d.day + ' (' + s.slot + '): ' + s.title + (actualVal !== null ? ' [Actual ₹' + actualVal + ']' : '');
+            if (state.checkedStops[s.id]) {
+              completedStops.push(stopSummary);
+            } else {
+              remainingStops.push(stopSummary);
+            }
+            if (state.stopNotes && state.stopNotes[s.id]) {
+              notes.push('Day ' + d.day + ' ' + s.title + ': ' + state.stopNotes[s.id]);
+            }
+            if (s.isCustom) {
+              customStopsSummary.push('Day ' + d.day + ': ' + s.title + ' (' + s.slot + ')');
+            }
+          }
+        }
+
+        var allPack = getAllPackingItems();
+        var packedCount = 0;
+        for (var p = 0; p < allPack.length; p++) {
+          if (state.checkedPacking[allPack[p].id]) packedCount++;
+        }
+
+        return {
+          activeDay: state.activeDay,
+          todayPhase: getTripClockInfo().label.replace(/^\s*·\s*/, ''),
+          atollTier: state.atollTier,
+          budgetCap: budget.budgetCap,
+          estimatedTotal: budget.estimatedTotal,
+          actualLogged: budget.actualLogged,
+          projectedTotal: budget.projectedTotal,
+          remainingBuffer: budget.remainingBuffer,
+          islandCashNeeded: budget.islandCashNeeded,
+          goaWeather: liveWeather.goa
+            ? ('North Goa ' + liveWeather.goa.temp + '°C, wind ' + liveWeather.goa.wind + ' km/h')
+            : CLIMATE_MODES.goa,
+          agattiWeather: liveWeather.agatti
+            ? ('Agatti ' + liveWeather.agatti.temp + '°C, wind ' + liveWeather.agatti.wind + ' km/h')
+            : CLIMATE_MODES.agatti,
+          completedStops: completedStops.slice(0, 40),
+          remainingStops: remainingStops.slice(0, 40),
+          notes: notes.slice(0, 25),
+          customStops: customStopsSummary.slice(0, 20),
+          packingSummary: packedCount + '/' + allPack.length + ' ATR-72 packing items checked'
+        };
+      }
+
+      function postAiEndpoint(payload) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          return Promise.reject(new Error('You are currently offline. Trip Assistant will resume as soon as you reconnect.'));
+        }
+        return fetch('./api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          return res.text().then(function (txt) {
+            var data = null;
+            try {
+              data = txt ? JSON.parse(txt) : null;
+            } catch (_) {
+              data = null;
+            }
+            if (!res.ok) {
+              var errMsg = (data && data.error)
+                ? String(data.error)
+                : (res.status === 404
+                  ? 'Trip Assistant backend (/api/ai) is not available on a static-only host. Deploy on Vercel ($0 Hobby plan) to enable AI features.'
+                  : 'Trip Assistant could not complete that request right now (HTTP ' + res.status + ').');
+              throw new Error(errMsg);
+            }
+            return data || {};
+          });
+        });
+      }
+
+      function syncExpenseTargetFields() {
+        var targetSel = document.getElementById('ai-rev-target');
+        var dayWrap = document.getElementById('ai-rev-day-wrap');
+        var titleWrap = document.getElementById('ai-rev-title-wrap');
+        if (!targetSel) return;
+        var isNew = targetSel.value === '__new__';
+        if (dayWrap) dayWrap.style.display = isNew ? '' : 'none';
+        if (titleWrap) titleWrap.style.display = isNew ? '' : 'none';
+      }
+
+      function populateExpenseReviewCard(expense) {
+        var reviewCard = document.getElementById('ai-expense-review');
+        var confEl = document.getElementById('ai-expense-confidence');
+        var amountEl = document.getElementById('ai-rev-amount');
+        var payEl = document.getElementById('ai-rev-paymode');
+        var targetSel = document.getElementById('ai-rev-target');
+        var daySel = document.getElementById('ai-rev-day');
+        var titleEl = document.getElementById('ai-rev-title');
+        var noteEl = document.getElementById('ai-rev-note');
+        if (!reviewCard || !targetSel || !daySel) return;
+
+        var items = getAllBudgetItems();
+        var targetHtml = '<option value="__new__">+ Add as New Custom Stop</option>';
+        targetHtml += '<optgroup label="Fixed Accommodation">';
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].day === 0) {
+            targetHtml += '<option value="' + escapeHtml(items[i].id) + '">' + escapeHtml(items[i].title) + '</option>';
+          }
+        }
+        targetHtml += '</optgroup>';
+
+        for (var dIdx = 0; dIdx < DAYS.length; dIdx++) {
+          var d = DAYS[dIdx];
+          targetHtml += '<optgroup label="Day ' + d.day + ' · ' + escapeHtml(d.shortDate) + '">';
+          for (var j = 0; j < items.length; j++) {
+            if (items[j].day === d.day) {
+              targetHtml += '<option value="' + escapeHtml(items[j].id) + '">Day ' + d.day + ' · ' + escapeHtml(items[j].title) + '</option>';
+            }
+          }
+          targetHtml += '</optgroup>';
+        }
+        targetSel.innerHTML = targetHtml;
+
+        var dayHtml = '';
+        for (var k = 0; k < DAYS.length; k++) {
+          dayHtml += '<option value="' + DAYS[k].day + '">Day ' + DAYS[k].day + ' · ' + escapeHtml(DAYS[k].shortDate) + ' (' + escapeHtml(DAYS[k].region) + ')</option>';
+        }
+        daySel.innerHTML = dayHtml;
+
+        var matchedId = expense.matchedItemId || '';
+        var hasMatch = false;
+        if (matchedId) {
+          for (var m = 0; m < items.length; m++) {
+            if (items[m].id === matchedId) {
+              hasMatch = true;
+              break;
+            }
+          }
+        }
+
+        if (confEl) confEl.textContent = expense.confidenceNote || 'Review the details below before applying to your budget.';
+        if (amountEl) amountEl.value = String(Math.max(0, Math.round(Number(expense.amount) || 0)));
+        if (payEl) payEl.value = PAYMENT_MODE_ORDER.indexOf(expense.paymentMode) !== -1 ? expense.paymentMode : 'goa_upi';
+        targetSel.value = hasMatch ? matchedId : '__new__';
+        var sugDay = Number(expense.suggestedDay);
+        daySel.value = String(sugDay >= 1 && sugDay <= 8 ? sugDay : state.activeDay);
+        if (titleEl) titleEl.value = expense.title || 'Honeymoon Expense';
+        if (noteEl) noteEl.value = expense.note || '';
+
+        syncExpenseTargetFields();
+        reviewCard.classList.add('is-visible');
+      }
+
+      function runAiExpenseScan() {
+        if (aiBusy.expense) return;
+        var noteInput = document.getElementById('ai-expense-note');
+        var noteText = noteInput ? noteInput.value.trim() : '';
+        if (!noteText && !aiReceiptData) {
+          setAiStatus('ai-expense-status', 'Type an expense note or attach a receipt photo first.', true);
+          if (noteInput) noteInput.focus();
+          return;
+        }
+
+        var btn = document.getElementById('btn-ai-expense');
+        aiBusy.expense = true;
+        if (btn) btn.textContent = 'Scanning…';
+        syncAiOfflineControls();
+        setAiStatus('ai-expense-status', aiReceiptData ? 'Reading receipt photo with Gemini…' : 'Extracting expense details…', false);
+
+        var catalog = getAllBudgetItems().map(function (it) {
+          return { id: it.id, day: it.day, title: it.title, est: it.est };
+        });
+
+        var payload = {
+          mode: 'expense',
+          note: noteText,
+          activeDay: state.activeDay,
+          catalog: catalog
+        };
+        if (aiReceiptData) {
+          payload.image = {
+            mimeType: aiReceiptData.mimeType,
+            data: aiReceiptData.data
+          };
+        }
+
+        postAiEndpoint(payload)
+          .then(function (data) {
+            if (!data || !data.expense) {
+              throw new Error('Could not parse expense details from the response.');
+            }
+            aiPendingExpense = data.expense;
+            populateExpenseReviewCard(data.expense);
+            setAiStatus('ai-expense-status', 'Expense extracted — review below and tap "Apply to Budget".', false);
+          })
+          .catch(function (err) {
+            setAiStatus('ai-expense-status', (err && err.message) ? err.message : 'Expense scan failed. Please try again.', true);
+          })
+          .finally(function () {
+            aiBusy.expense = false;
+            if (btn) btn.textContent = 'Scan & Extract';
+            syncAiOfflineControls();
+          });
+      }
+
+      function applyExtractedExpense() {
+        var amountEl = document.getElementById('ai-rev-amount');
+        var payEl = document.getElementById('ai-rev-paymode');
+        var targetSel = document.getElementById('ai-rev-target');
+        var daySel = document.getElementById('ai-rev-day');
+        var titleEl = document.getElementById('ai-rev-title');
+        var noteEl = document.getElementById('ai-rev-note');
+        if (!amountEl || !payEl || !targetSel) return;
+
+        var cleanAmt = String(amountEl.value || '').replace(/[^0-9]/g, '');
+        if (cleanAmt === '') {
+          setAiStatus('ai-expense-status', 'Enter a valid amount in ₹ before applying.', true);
+          amountEl.focus();
+          return;
+        }
+        var amountNum = parseInt(cleanAmt, 10);
+        if (!isFinite(amountNum) || amountNum < 0) {
+          setAiStatus('ai-expense-status', 'Enter a valid whole rupee amount.', true);
+          amountEl.focus();
+          return;
+        }
+
+        var payMode = PAYMENT_MODE_ORDER.indexOf(payEl.value) !== -1 ? payEl.value : 'goa_upi';
+        var targetVal = targetSel.value || '__new__';
+        var noteText = noteEl ? noteEl.value.trim().slice(0, 400) : '';
+
+        captureUndoSnapshot('logged AI expense');
+
+        if (targetVal === '__new__') {
+          var dayNum = Number(daySel ? daySel.value : state.activeDay);
+          if (!(dayNum >= 1 && dayNum <= 8)) dayNum = state.activeDay;
+          var titleText = titleEl ? titleEl.value.trim() : '';
+          if (!titleText) {
+            setAiStatus('ai-expense-status', 'Enter a stop or vendor name for the new custom stop.', true);
+            if (titleEl) titleEl.focus();
+            return;
+          }
+
+          var newStop = sanitizeCustomStop({
+            id: 'cs_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+            day: dayNum,
+            slot: (aiPendingExpense && aiPendingExpense.slot) || 'Afternoon',
+            time: 'Flexible',
+            title: titleText,
+            desc: noteText ? ('Logged via Trip Assistant · ' + noteText) : ('Expense logged via Trip Assistant on Day ' + dayNum + '.'),
+            highlights: noteText ? [noteText.slice(0, 60)] : ['Logged via Trip Assistant'],
+            mapQuery: titleText + (dayNum <= 3 ? ' North Goa' : ' Lakshadweep'),
+            est: amountNum,
+            tags: [(aiPendingExpense && aiPendingExpense.tag) || 'cafes']
+          });
+
+          if (!newStop) return;
+          state.customStops.push(newStop);
+          state.actuals[newStop.id] = String(amountNum);
+          state.paymentModes[newStop.id] = payMode;
+          if (noteText) state.stopNotes[newStop.id] = noteText;
+          saveState();
+
+          renderDayStopsFlow(dayNum);
+          renderBudgetRollupTable();
+          syncAtollTierUI();
+          syncAllCheckboxesUI();
+          syncDayAndFilterUI(false);
+          syncTotalsInPlace();
+          showToast('Logged ' + formatINR(amountNum) + ' as "' + newStop.title + '" on Day ' + dayNum + '.', { undoable: true });
+        } else {
+          state.actuals[targetVal] = String(amountNum);
+          state.paymentModes[targetVal] = payMode;
+          if (noteText) {
+            var existingNote = state.stopNotes[targetVal] ? (state.stopNotes[targetVal] + ' · ') : '';
+            state.stopNotes[targetVal] = (existingNote + noteText).slice(0, 400);
+          }
+          saveState();
+          refreshEntireUIFromState(false);
+
+          var matchedLabel = targetSel.options[targetSel.selectedIndex]
+            ? targetSel.options[targetSel.selectedIndex].textContent
+            : 'selected stop';
+          showToast('Logged ' + formatINR(amountNum) + ' to ' + matchedLabel + '.', { undoable: true });
+        }
+
+        aiPendingExpense = null;
+        var reviewCard = document.getElementById('ai-expense-review');
+        if (reviewCard) reviewCard.classList.remove('is-visible');
+        var noteInput = document.getElementById('ai-expense-note');
+        if (noteInput) noteInput.value = '';
+        clearAiReceipt();
+        setAiStatus('ai-expense-status', 'Saved to your trip budget.', false);
+      }
+
+      function renderConciergeSuggestions(list) {
+        var box = document.getElementById('ai-concierge-suggestions');
+        if (!box) return;
+        if (!Array.isArray(list) || list.length === 0) {
+          box.innerHTML = '';
+          box.style.display = 'none';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          var metaParts = [
+            'Day ' + s.day,
+            s.slot,
+            s.time || 'Flexible',
+            s.est > 0 ? ('Est. ' + formatINR(s.est)) : 'Free / Pay-as-you-go'
+          ];
+          html +=
+            '<div class="ai-suggestion-item">' +
+              '<div class="ai-suggestion-copy">' +
+                '<div class="ai-suggestion-title">' + escapeHtml(s.title) + '</div>' +
+                '<div class="ai-suggestion-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' +
+                (s.reason ? '<div class="ai-suggestion-reason">' + escapeHtml(s.reason) + '</div>' : '') +
+              '</div>' +
+              '<button type="button" class="btn btn-sm btn-teal" data-action="add-ai-suggestion" data-suggestion-idx="' + i + '">+ Add to Day ' + s.day + '</button>' +
+            '</div>';
+        }
+        box.innerHTML = html;
+        box.style.display = 'flex';
+      }
+
+      function runAiConciergeQuery(questionText) {
+        if (aiBusy.concierge) return;
+        var q = String(questionText || '').trim();
+        var inputEl = document.getElementById('ai-concierge-input');
+        if (!q) {
+          setAiStatus('ai-concierge-status', 'Ask a question or pick one of the starter prompts above.', true);
+          if (inputEl) inputEl.focus();
+          return;
+        }
+        if (inputEl) inputEl.value = q;
+
+        var btn = document.getElementById('btn-ai-concierge');
+        aiBusy.concierge = true;
+        if (btn) btn.textContent = 'Thinking…';
+        syncAiOfflineControls();
+        setAiStatus('ai-concierge-status', 'Checking your itinerary, weather, and budget…', false);
+
+        postAiEndpoint({
+          mode: 'concierge',
+          question: q,
+          tripContext: buildAiTripContext('all')
+        })
+          .then(function (data) {
+            var answerEl = document.getElementById('ai-concierge-answer');
+            var resultCard = document.getElementById('ai-concierge-result');
+            if (answerEl) answerEl.textContent = (data && data.answer) ? String(data.answer) : 'No advice returned.';
+            aiConciergeSuggestions = (data && Array.isArray(data.suggestions)) ? data.suggestions : [];
+            renderConciergeSuggestions(aiConciergeSuggestions);
+            if (resultCard) resultCard.classList.add('is-visible');
+            setAiStatus('ai-concierge-status', '', false);
+          })
+          .catch(function (err) {
+            setAiStatus('ai-concierge-status', (err && err.message) ? err.message : 'Concierge request failed. Please try again.', true);
+          })
+          .finally(function () {
+            aiBusy.concierge = false;
+            if (btn) btn.textContent = 'Ask Concierge';
+            syncAiOfflineControls();
+          });
+      }
+
+      function addConciergeSuggestion(idx, btnEl) {
+        var s = aiConciergeSuggestions[idx];
+        if (!s) return;
+        var dayNum = Number(s.day);
+        if (!(dayNum >= 1 && dayNum <= 8)) dayNum = state.activeDay;
+
+        var highlights = String(s.highlights || '')
+          .split(',')
+          .map(function (x) { return x.trim(); })
+          .filter(Boolean);
+        if (highlights.length === 0) highlights = ['Concierge backup stop'];
+
+        var newStop = sanitizeCustomStop({
+          id: 'cs_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+          day: dayNum,
+          slot: s.slot || 'Afternoon',
+          time: s.time || 'Flexible',
+          title: s.title,
+          desc: s.reason || ('Added from Trip Concierge to Day ' + dayNum + '.'),
+          highlights: highlights,
+          mapQuery: s.mapQuery || (s.title + (dayNum <= 3 ? ' North Goa' : ' Lakshadweep')),
+          est: Number(s.est) || 0,
+          tags: [s.tag || 'cafes']
+        });
+        if (!newStop) return;
+
+        captureUndoSnapshot('added concierge stop');
+        state.customStops.push(newStop);
+        saveState();
+
+        renderDayStopsFlow(dayNum);
+        renderBudgetRollupTable();
+        syncAtollTierUI();
+        syncAllCheckboxesUI();
+        syncDayAndFilterUI(false);
+        syncTotalsInPlace();
+
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.textContent = 'Added to Day ' + dayNum + ' ✓';
+        }
+        showToast('Added "' + newStop.title + '" to Day ' + dayNum + '.', { undoable: true });
+      }
+
+      function runAiRecapGeneration() {
+        if (aiBusy.recap) return;
+        var scopeSel = document.getElementById('ai-recap-scope');
+        var scopeVal = scopeSel ? scopeSel.value : 'all';
+        var btn = document.getElementById('btn-ai-recap');
+
+        aiBusy.recap = true;
+        if (btn) btn.textContent = 'Writing…';
+        syncAiOfflineControls();
+        setAiStatus('ai-recap-status', aiRecapStyle === 'whatsapp' ? 'Drafting your WhatsApp update…' : 'Writing your romantic honeymoon journal…', false);
+
+        postAiEndpoint({
+          mode: 'recap',
+          style: aiRecapStyle,
+          scope: scopeVal,
+          tripContext: buildAiTripContext(scopeVal)
+        })
+          .then(function (data) {
+            var recap = data && data.recap ? data.recap : null;
+            if (!recap || !recap.body) {
+              throw new Error('Could not draft a recap right now. Please try again.');
+            }
+            var badgeEl = document.getElementById('ai-recap-style-badge');
+            var headlineEl = document.getElementById('ai-recap-headline');
+            var bodyEl = document.getElementById('ai-recap-body');
+            var resultCard = document.getElementById('ai-recap-result');
+
+            if (badgeEl) {
+              badgeEl.textContent = recap.style === 'whatsapp' ? 'WhatsApp Recap Draft' : 'Romantic Journal Draft';
+            }
+            if (headlineEl) headlineEl.textContent = recap.headline || '';
+            if (bodyEl) bodyEl.textContent = recap.body || '';
+            aiLastRecapText = (recap.headline ? (recap.headline + '\n\n') : '') + (recap.body || '');
+
+            if (resultCard) resultCard.classList.add('is-visible');
+            setAiStatus('ai-recap-status', '', false);
+          })
+          .catch(function (err) {
+            setAiStatus('ai-recap-status', (err && err.message) ? err.message : 'Recap generation failed. Please try again.', true);
+          })
+          .finally(function () {
+            aiBusy.recap = false;
+            if (btn) btn.textContent = 'Generate Recap';
+            syncAiOfflineControls();
+          });
+      }
+
       /* ---------- Centralized Document Event Delegation ---------- */
       document.addEventListener('click', function (e) {
         var target = e.target.closest('[data-action]');
@@ -5911,13 +7685,16 @@
 
         if (action === 'clear-stop-note') {
           var clearNoteId = target.getAttribute('data-item-id');
+          if (state.stopNotes[clearNoteId]) {
+            captureUndoSnapshot('clear stop note');
+          }
           delete state.stopNotes[clearNoteId];
           saveState();
           var clearTa = document.getElementById('stop-note-input-' + clearNoteId);
           if (clearTa) clearTa.value = '';
           syncStopNoteUI(clearNoteId);
           if (searchQuery.trim()) syncDayAndFilterUI(false);
-          showToast('Stop note cleared.');
+          showToast('Stop note cleared.', { undoable: true });
           return;
         }
 
@@ -5941,6 +7718,7 @@
         if (action === 'delete-custom-stop') {
           var delId = target.getAttribute('data-item-id');
           var delDay = Number(target.getAttribute('data-day'));
+          captureUndoSnapshot('remove custom stop');
           state.customStops = state.customStops.filter(function (s) { return s.id !== delId; });
           delete state.checkedStops[delId];
           delete state.actuals[delId];
@@ -5953,7 +7731,46 @@
           syncAllCheckboxesUI();
           syncDayAndFilterUI(false);
           syncTotalsInPlace();
-          showToast('Custom stop removed.');
+          showToast('Custom stop removed.', { undoable: true });
+          return;
+        }
+
+        if (action === 'remove-custom-packing') {
+          var rmPackId = target.getAttribute('data-item-id');
+          captureUndoSnapshot('remove packing item');
+          state.customPacking = (state.customPacking || []).filter(function (item) { return item.id !== rmPackId; });
+          delete state.checkedPacking[rmPackId];
+          saveState();
+          renderPackingChecklist();
+          syncAllCheckboxesUI();
+          showToast('Packing item removed.', { undoable: true });
+          return;
+        }
+
+        if (action === 'undo-last') {
+          restoreUndoSnapshot();
+          return;
+        }
+
+        if (action === 'toggle-theme') {
+          var isDarkNow = document.documentElement.getAttribute('data-theme') === 'dark';
+          applyTheme(isDarkNow ? 'light' : 'dark', true);
+          return;
+        }
+
+        if (action === 'install-pwa') {
+          handleInstallPWAClick();
+          return;
+        }
+
+        if (action === 'close-ios-install') {
+          setIOSInstallModalOpen(false);
+          return;
+        }
+
+        if (action === 'dismiss-storage-warning') {
+          storageWarningDismissed = true;
+          syncStorageWarningUI();
           return;
         }
 
@@ -6007,7 +7824,16 @@
           encodeSyncCode().then(function (code) {
             var baseUrl = window.location.href.split('#')[0];
             var shareUrl = baseUrl + '#sync=' + encodeURIComponent(code);
-            copyToClipboard(shareUrl, 'Share Link copied — paste in WhatsApp for Irya.');
+            var linkMsg = 'Share Link copied — paste in WhatsApp for Irya.';
+            var linkDuration = 3200;
+            if (shareUrl.length > 4000) {
+              linkMsg = 'Share Link copied (' + shareUrl.length + ' chars — very long; use Copy Sync Code if WhatsApp trims it).';
+              linkDuration = 5500;
+            } else if (shareUrl.length > 2000) {
+              linkMsg = 'Share Link copied (' + shareUrl.length + ' chars — tip: Copy Sync Code is shorter for WhatsApp).';
+              linkDuration = 4500;
+            }
+            copyToClipboard(shareUrl, linkMsg, { duration: linkDuration });
           }).catch(function () {
             showToast('Could not build sync link.');
           });
@@ -6068,13 +7894,14 @@
           var rsDay = Number(target.getAttribute('data-day'));
           if (!(rsDay >= 1 && rsDay <= 8)) return;
           armOrRunReset(target, function () {
+            captureUndoSnapshot('Day ' + rsDay + ' stops reset');
             var dayStops = getStopsForDay(rsDay);
             for (var s = 0; s < dayStops.length; s++) {
               delete state.checkedStops[dayStops[s].id];
             }
             saveState();
             syncAllCheckboxesUI();
-            showToast('Day ' + rsDay + ' stops reset.');
+            showToast('Day ' + rsDay + ' stops reset.', { undoable: true });
           });
           return;
         }
@@ -6083,6 +7910,7 @@
           var raDay = Number(target.getAttribute('data-day'));
           if (!(raDay >= 1 && raDay <= 8)) return;
           armOrRunReset(target, function () {
+            captureUndoSnapshot('Day ' + raDay + ' amounts reset');
             var dayStops = getStopsForDay(raDay);
             for (var s = 0; s < dayStops.length; s++) {
               var sid = dayStops[s].id;
@@ -6094,7 +7922,7 @@
             }
             saveState();
             syncTotalsInPlace();
-            showToast('Day ' + raDay + ' amounts reset.');
+            showToast('Day ' + raDay + ' amounts reset.', { undoable: true });
           });
           return;
         }
@@ -6104,32 +7932,35 @@
           var dayObj = DAYS[rDay - 1];
           if (!dayObj) return;
           armOrRunReset(target, function () {
+            captureUndoSnapshot('Day ' + rDay + ' checklist reset');
             for (var c = 0; c < dayObj.checklist.length; c++) {
               delete state.checkedDayItems[dayObj.checklist[c].id];
             }
             saveState();
             syncAllCheckboxesUI();
-            showToast('Day ' + rDay + ' checklist reset.');
+            showToast('Day ' + rDay + ' checklist reset.', { undoable: true });
           });
           return;
         }
 
         if (action === 'reset-master-checklist') {
           armOrRunReset(target, function () {
+            captureUndoSnapshot('Pre-trip checklist reset');
             state.checkedMaster = {};
             saveState();
             syncAllCheckboxesUI();
-            showToast('Pre-trip checklist reset.');
+            showToast('Pre-trip checklist reset.', { undoable: true });
           });
           return;
         }
 
         if (action === 'reset-packing-checklist') {
           armOrRunReset(target, function () {
+            captureUndoSnapshot('ATR-72 packing checklist reset');
             state.checkedPacking = {};
             saveState();
             syncAllCheckboxesUI();
-            showToast('ATR-72 packing checklist reset.');
+            showToast('ATR-72 packing checklist reset.', { undoable: true });
           });
           return;
         }
@@ -6194,6 +8025,7 @@
 
         if (action === 'reset-all-amounts') {
           armOrRunReset(target, function () {
+            captureUndoSnapshot('all amounts reset');
             state.actuals = {};
             saveState();
             var allActualInputs = document.querySelectorAll('input[data-input="actual"]');
@@ -6201,7 +8033,7 @@
               allActualInputs[ai].value = '';
             }
             syncTotalsInPlace();
-            showToast('All logged Actual ₹ amounts reset.');
+            showToast('All logged Actual ₹ amounts reset.', { undoable: true });
           });
           return;
         }
@@ -6215,12 +8047,122 @@
           copyBudgetSummary();
           return;
         }
+
+        if (action === 'clear-ai-receipt') {
+          clearAiReceipt();
+          setAiStatus('ai-expense-status', '', false);
+          return;
+        }
+
+        if (action === 'dismiss-ai-expense') {
+          aiPendingExpense = null;
+          var expReview = document.getElementById('ai-expense-review');
+          if (expReview) expReview.classList.remove('is-visible');
+          setAiStatus('ai-expense-status', '', false);
+          return;
+        }
+
+        if (action === 'apply-ai-expense') {
+          applyExtractedExpense();
+          return;
+        }
+
+        if (action === 'ai-quick-prompt') {
+          var qPrompt = target.getAttribute('data-prompt') || '';
+          runAiConciergeQuery(qPrompt);
+          return;
+        }
+
+        if (action === 'add-ai-suggestion') {
+          var sugIdx = Number(target.getAttribute('data-suggestion-idx'));
+          if (!isNaN(sugIdx)) {
+            addConciergeSuggestion(sugIdx, target);
+          }
+          return;
+        }
+
+        if (action === 'set-recap-style') {
+          var nextStyle = target.getAttribute('data-style') === 'whatsapp' ? 'whatsapp' : 'journal';
+          aiRecapStyle = nextStyle;
+          var btnJournal = document.getElementById('btn-recap-journal');
+          var btnWa = document.getElementById('btn-recap-whatsapp');
+          if (btnJournal) {
+            btnJournal.classList.toggle('is-active', nextStyle === 'journal');
+            btnJournal.setAttribute('aria-pressed', nextStyle === 'journal' ? 'true' : 'false');
+          }
+          if (btnWa) {
+            btnWa.classList.toggle('is-active', nextStyle === 'whatsapp');
+            btnWa.setAttribute('aria-pressed', nextStyle === 'whatsapp' ? 'true' : 'false');
+          }
+          return;
+        }
+
+        if (action === 'generate-ai-recap') {
+          runAiRecapGeneration();
+          return;
+        }
+
+        if (action === 'copy-ai-recap') {
+          if (!aiLastRecapText) {
+            showToast('Generate a recap draft first.');
+            return;
+          }
+          copyToClipboard(aiLastRecapText, 'Memory recap copied to clipboard!');
+          return;
+        }
       });
 
-      /* Submit Handler for Inline "+ Add Custom Stop" and "Edit Custom Stop" Forms */
+      /* Close iOS install guide sheet when clicking dark backdrop */
+      var iosModalEl = document.getElementById('ios-install-modal');
+      if (iosModalEl) {
+        iosModalEl.addEventListener('click', function (e) {
+          if (e.target === iosModalEl) setIOSInstallModalOpen(false);
+        });
+      }
+
+      /* Submit Handler for Inline "+ Add Custom Stop", "Edit Custom Stop", and "+ Add Packing Item" Forms */
       document.addEventListener('submit', function (e) {
         var form = e.target;
         if (!form) return;
+
+        if (form.hasAttribute('data-ai-expense-form')) {
+          e.preventDefault();
+          runAiExpenseScan();
+          return;
+        }
+
+        if (form.hasAttribute('data-ai-concierge-form')) {
+          e.preventDefault();
+          var cInput = document.getElementById('ai-concierge-input');
+          runAiConciergeQuery(cInput ? cInput.value : '');
+          return;
+        }
+
+        if (form.hasAttribute('data-add-packing-form')) {
+          e.preventDefault();
+          var pkInput = document.getElementById('packing-add-input');
+          var pkText = pkInput ? pkInput.value.trim().slice(0, 120) : '';
+          if (!pkText) {
+            showToast('Type a packing item first.');
+            if (pkInput) pkInput.focus();
+            return;
+          }
+          var newPack = {
+            id: 'cp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+            text: pkText
+          };
+          if (!Array.isArray(state.customPacking)) state.customPacking = [];
+          state.customPacking.push(newPack);
+          saveState();
+          renderPackingChecklist();
+          syncAllCheckboxesUI();
+          if (pkInput) {
+            pkInput.value = '';
+            pkInput.focus();
+          }
+          showToast('Added "' + pkText + '" to packing checklist.');
+          return;
+        }
 
         if (form.hasAttribute('data-edit-custom-form')) {
           e.preventDefault();
@@ -6249,6 +8191,9 @@
           var eMapQuery = ((form.querySelector('input[name="mapQuery"]') || {}).value || '').trim();
           var eTryRaw = ((form.querySelector('input[name="highlights"]') || {}).value || '').trim();
           var eEstRaw = ((form.querySelector('input[name="est"]') || {}).value || '').replace(/[^0-9]/g, '');
+          var targetDayRaw = Number((form.querySelector('select[name="targetDay"]') || {}).value);
+          var targetDay = (targetDayRaw >= 1 && targetDayRaw <= 8) ? targetDayRaw : editDay;
+          var movedDays = targetDay !== editDay;
 
           var eHighlights = eTryRaw
             ? eTryRaw.split(',').map(function (x) { return x.trim(); }).filter(Boolean)
@@ -6256,27 +8201,31 @@
 
           var updated = sanitizeCustomStop({
             id: editId,
-            day: editDay,
+            day: targetDay,
             slot: eSlot,
             time: eTime || 'Flexible',
             title: eTitle,
-            desc: eTryRaw ? ('Added to Day ' + editDay + ' · ' + eTryRaw) : ('Spontaneous custom stop added to Day ' + editDay + '.'),
+            desc: eTryRaw ? ('Added to Day ' + targetDay + ' · ' + eTryRaw) : ('Spontaneous custom stop added to Day ' + targetDay + '.'),
             highlights: eHighlights,
-            mapQuery: eMapQuery || (eTitle + (editDay <= 3 ? ' North Goa' : ' Lakshadweep')),
+            mapQuery: eMapQuery || (eTitle + (targetDay <= 3 ? ' North Goa' : ' Lakshadweep')),
             est: eEstRaw ? Number(eEstRaw) : 0,
             tags: [eTag]
           });
           if (!updated) return;
 
           state.customStops[idx] = updated;
+          if (movedDays && !state.showAllDays && !searchQuery.trim()) {
+            state.activeDay = targetDay;
+          }
           saveState();
           renderDayStopsFlow(editDay);
+          if (movedDays) renderDayStopsFlow(targetDay);
           renderBudgetRollupTable();
           syncAtollTierUI();
           syncAllCheckboxesUI();
           syncDayAndFilterUI(false);
           syncTotalsInPlace();
-          showToast('Updated "' + updated.title + '".');
+          showToast(movedDays ? ('Moved "' + updated.title + '" to Day ' + targetDay + '.') : ('Updated "' + updated.title + '".'));
           return;
         }
 
@@ -6346,6 +8295,13 @@
       document.addEventListener('input', function (e) {
         var el = e.target;
         if (!el || !el.getAttribute) return;
+
+        if (el.id === 'ai-rev-amount') {
+          var cleanRev = el.value.replace(/[^0-9]/g, '');
+          if (el.value !== cleanRev) el.value = cleanRev;
+          return;
+        }
+
         var inputType = el.getAttribute('data-input');
 
         if (inputType === 'actual') {
@@ -6412,6 +8368,13 @@
       });
 
       document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          var iosModal = document.getElementById('ios-install-modal');
+          if (iosModal && iosModal.classList.contains('is-open')) {
+            setIOSInstallModalOpen(false);
+            return;
+          }
+        }
         var el = e.target;
         if (!el) return;
         if (el.id === 'itinerary-search-input' && e.key === 'Escape' && searchQuery) {
@@ -6437,6 +8400,21 @@
         var el = e.target;
         if (!el || !el.getAttribute) return;
 
+        if (el.id === 'ai-receipt-input') {
+          var file = el.files && el.files[0] ? el.files[0] : null;
+          if (file) {
+            compressReceiptImage(file);
+          } else {
+            clearAiReceipt();
+          }
+          return;
+        }
+
+        if (el.id === 'ai-rev-target') {
+          syncExpenseTargetFields();
+          return;
+        }
+
         var checkType = el.getAttribute('data-check-type');
         if (checkType) {
           var id = el.getAttribute('data-item-id');
@@ -6452,15 +8430,155 @@
             state.checkedPacking[id] = isChecked;
           }
 
+          if (isChecked && el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('check-hit')) {
+            var hitEl = el.parentNode;
+            hitEl.classList.remove('is-animating');
+            void hitEl.offsetWidth;
+            hitEl.classList.add('is-animating');
+            if (hitEl._checkAnimTimer) clearTimeout(hitEl._checkAnimTimer);
+            hitEl._checkAnimTimer = setTimeout(function () {
+              hitEl.classList.remove('is-animating');
+            }, 440);
+          }
+
           saveState();
           syncAllCheckboxesUI();
           return;
         }
       });
 
+      /* ---------- Warm Dark Mode, Offline Indicator, Multi-Tab Sync & PWA Controller ---------- */
+      function applyTheme(theme, persist) {
+        var isDark = theme === 'dark';
+        if (isDark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        var metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#161412' : '#0d9488');
+        var btn = document.getElementById('btn-theme-toggle');
+        var label = document.getElementById('theme-toggle-label');
+        var moon = document.getElementById('theme-icon-moon');
+        var sun = document.getElementById('theme-icon-sun');
+        if (btn) btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        if (label) label.textContent = isDark ? 'Light' : 'Night';
+        if (moon) moon.style.display = isDark ? 'none' : '';
+        if (sun) sun.style.display = isDark ? '' : 'none';
+        if (persist) {
+          SafeStorage.set(THEME_KEY, isDark ? 'dark' : 'light');
+        }
+      }
+
+      function syncOnlineStatusUI() {
+        var bar = document.getElementById('offline-status-bar');
+        var isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        if (bar) bar.classList.toggle('is-visible', isOffline);
+        syncClimateUI();
+        syncAiOfflineControls();
+      }
+
+      function isRunningStandalone() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true;
+      }
+
+      function isIOSDevice() {
+        var ua = (window.navigator.userAgent || '').toLowerCase();
+        return /iphone|ipad|ipod/.test(ua) || (ua.indexOf('macintosh') !== -1 && 'ontouchend' in document);
+      }
+
+      function syncPWAInstallButtonUI() {
+        var btn = document.getElementById('btn-install-app');
+        var label = document.getElementById('install-app-label');
+        if (!btn) return;
+        if (isRunningStandalone()) {
+          btn.classList.remove('is-visible');
+          return;
+        }
+        if (deferredInstallPrompt) {
+          if (label) label.textContent = 'Install App';
+          btn.classList.add('is-visible');
+        } else if (isIOSDevice()) {
+          if (label) label.textContent = 'Add to Home';
+          btn.classList.add('is-visible');
+        } else {
+          btn.classList.remove('is-visible');
+        }
+      }
+
+      function setIOSInstallModalOpen(open) {
+        var modal = document.getElementById('ios-install-modal');
+        if (!modal) return;
+        modal.classList.toggle('is-open', open);
+        modal.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
+
+      function handleInstallPWAClick() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then(function (choice) {
+            if (choice && choice.outcome === 'accepted') {
+              deferredInstallPrompt = null;
+              syncPWAInstallButtonUI();
+              showToast('Installed! Your pocket guide now works offline from your Home Screen.');
+            }
+          }).catch(function () {});
+          return;
+        }
+        if (isIOSDevice()) {
+          setIOSInstallModalOpen(true);
+        }
+      }
+
+      function initPWA() {
+        syncPWAInstallButtonUI();
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          syncPWAInstallButtonUI();
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferredInstallPrompt = null;
+          syncPWAInstallButtonUI();
+        });
+
+        /* Register relative-path Service Worker (GitHub Pages subpath safe) */
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
+              /* Silently ignore if SW registration is unavailable in sandboxed previews */
+            });
+          });
+        }
+      }
+
+      window.addEventListener('online', function () {
+        syncOnlineStatusUI();
+        fetchAllLiveWeatherNonBlocking();
+      });
+      window.addEventListener('offline', syncOnlineStatusUI);
+
+      /* Multi-Tab Live State & Theme Sync */
+      window.addEventListener('storage', function (e) {
+        if (!e) return;
+        if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) {
+          applyTheme(e.newValue, false);
+          return;
+        }
+        if (e.key === STORAGE_KEY && e.newValue) {
+          state = parseStateFromRaw(e.newValue);
+          refreshEntireUIFromState(true);
+        }
+      });
+
       window.addEventListener('hashchange', checkIncomingHashSync);
 
       /* ---------- Boot ---------- */
+      applyTheme(SafeStorage.get(THEME_KEY) === 'dark' ? 'dark' : 'light', false);
+      loadCachedWeather();
       applyTripAutoOpenIfNeeded();
 
       renderDayStrip();
@@ -6483,6 +8601,9 @@
       syncDayAndFilterUI(false);
       syncTripClockUI();
       syncTotalsInPlace();
+      syncOnlineStatusUI();
+      syncStorageWarningUI();
+      initPWA();
 
       /* Non-blocking background tasks after synchronous offline render */
       checkIncomingHashSync();
