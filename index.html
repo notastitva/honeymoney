@@ -299,6 +299,30 @@
       font-weight: 600;
     }
 
+    /* Motion Keyframes (Restraint-First, <=200ms, Compositor-Only) */
+    @keyframes editorialFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes checkPop {
+      0% {
+        transform: scale(0.88);
+      }
+      55% {
+        transform: scale(1.08);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
     /* Tab Panels */
     .tab-panel {
       display: none;
@@ -306,6 +330,43 @@
 
     .tab-panel.is-active {
       display: block;
+      animation: editorialFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Smooth Grid-Row Collapsible Drawers */
+    .collapsible-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+      transition: grid-template-rows 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+    }
+
+    .collapsible-grid.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .collapsible-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .trip-countdown-text {
+      color: var(--teal-dark);
+      font-weight: 600;
+    }
+
+    .jump-today-btn {
+      border-color: var(--teal-border);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .jump-today-btn:hover {
+      background: #e1f4f2;
+      border-color: var(--teal);
     }
 
     /* Itinerary Controls Bar */
@@ -482,15 +543,40 @@
       display: none;
     }
 
+    .day-section.is-entering {
+      animation: editorialFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
     .day-header-card {
+      position: relative;
+      overflow: hidden;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 18px 20px;
+      padding: 18px 20px 22px;
       margin-bottom: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .day-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .day-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--teal);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     @media (min-width: 768px) {
@@ -498,7 +584,7 @@
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        padding: 20px 24px;
+        padding: 20px 24px 24px;
       }
     }
 
@@ -684,6 +770,7 @@
     .check-hit input[type="checkbox"]:checked {
       background: var(--teal);
       border-color: var(--teal);
+      animation: checkPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .check-hit input[type="checkbox"]:checked::after {
@@ -1237,13 +1324,91 @@
       transform: rotate(180deg);
     }
 
-    .protocol-body {
-      display: none;
+    .protocol-body-pad {
       padding-top: 18px;
     }
 
-    .protocol-body.is-open {
-      display: block;
+    /* Collapsible ATR-72 Smart Packing Checklist */
+    .packing-toggle-btn {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--teal-border);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-size: 14.5px;
+      font-weight: 700;
+      text-align: left;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .packing-toggle-btn:hover {
+      background: #e1f4f2;
+    }
+
+    .packing-toggle-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .packing-count-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--teal-dark);
+    }
+
+    .packing-chevron {
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+      color: var(--teal-dark);
+    }
+
+    .packing-toggle-btn[aria-expanded="true"] .packing-chevron {
+      transform: rotate(180deg);
+    }
+
+    .packing-body-pad {
+      padding-top: 16px;
+    }
+
+    .packing-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .packing-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .packing-progress-track {
+      height: 5px;
+      width: 100%;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .packing-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--teal);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .protocol-steps {
@@ -1609,16 +1774,12 @@
     }
 
     .add-stop-form {
-      display: none;
+      display: block;
       margin-top: 12px;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 18px 20px;
-    }
-
-    .add-stop-form.is-open {
-      display: block;
     }
 
     .add-stop-form-title {
@@ -1832,15 +1993,10 @@
     }
 
     /* Sync with Irya Inline Import Drawer */
-    .sync-import-drawer {
-      display: none;
+    .sync-import-inner {
       margin-top: 14px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
-    }
-
-    .sync-import-drawer.is-open {
-      display: block;
     }
 
     .sync-textarea {
@@ -1957,8 +2113,17 @@
       .day-section.screen-hidden,
       .stop-card.is-filtered-out,
       .transit-connector.is-filtered-out,
-      .protocol-body {
+      .protocol-body,
+      .packing-body {
         display: block !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        grid-template-rows: 1fr !important;
+      }
+
+      .protocol-body .collapsible-inner,
+      .packing-body .collapsible-inner {
+        overflow: visible !important;
       }
 
       .filter-empty-note {
@@ -2016,14 +2181,19 @@
         padding: 6px 8px !important;
       }
 
-      .protocol-toggle-btn {
+      .protocol-toggle-btn,
+      .packing-toggle-btn {
         background: #faf8f5 !important;
         border: 1px solid #d5cdc0 !important;
+        color: #1c1917 !important;
         padding: 8px 12px !important;
         min-height: auto !important;
       }
 
-      .protocol-chevron {
+      .protocol-chevron,
+      .packing-chevron,
+      .day-progress-track,
+      .packing-progress-track {
         display: none !important;
       }
     }
@@ -2034,6 +2204,8 @@
       }
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
       }
     }
   </style>
@@ -2046,7 +2218,7 @@
         <div>
           <p class="brand-kicker">Offline Honeymoon Pocket Guide</p>
           <h1 class="site-title">Astitva &amp; Irya — Goa &amp; Lakshadweep Honeymoon</h1>
-          <p class="site-subtitle">March 6–13, 2027 · 7 Nights / 8 Days · Ex-Delhi NCR</p>
+          <p class="site-subtitle">March 6–13, 2027 · 7 Nights / 8 Days · Ex-Delhi NCR<span id="trip-countdown-text" class="trip-countdown-text tabular"></span></p>
         </div>
         <div class="header-actions">
           <button
@@ -2143,6 +2315,9 @@
           <div class="controls-header-row">
             <p class="controls-label">Choose a Day</p>
             <div class="controls-utility-group">
+              <button type="button" class="utility-toggle jump-today-btn" id="btn-jump-today" data-action="jump-today" style="display:none;">
+                Today
+              </button>
               <button type="button" class="utility-toggle" id="btn-show-all-days" data-action="toggle-all-days" aria-pressed="false">
                 Show All 8 Days
               </button>
@@ -2234,14 +2409,52 @@
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
-          <div class="protocol-body" id="protocol-body">
-            <ol class="protocol-steps">
-              <li><strong>24-Hour Sea-Swell Check (Fri, Mar 12 Morning):</strong> Confirm Saturday lagoon wind &amp; swell conditions directly with the Agatti/Bangaram boat coordinator 24 hours before Day 8's <code>14:55</code> FLY91 departure.</li>
-              <li><strong>Shift to Earlier Morning Boat if Choppy:</strong> If moderate chop is forecast for midday Saturday, request the first morning speedboat (<code>07:30–08:00</code>) instead of <code>09:30</code>. If a rare squall warning is issued, reposition to Agatti Island on Friday evening after sunset.</li>
-              <li><strong>How the 4h 55m Mopa Layover Protects You:</strong> Because <code>FLY91 IC 1703</code> lands at <code>17:05</code> and <code>IndiGo 6E 2413</code> departs at <code>22:00</code>, even a 2.5–3 hour ATR-72 weather or island crosswind delay still leaves time to collect bags and check in cleanly without forfeiting the Delhi leg.</li>
-              <li><strong>Offline Quick-Dial Contacts:</strong> Save local desk numbers below before losing cellular data on the uninhabited atoll.</li>
-            </ol>
-            <div class="wallet-grid" id="emergency-wallet-grid"></div>
+          <div class="protocol-body collapsible-grid" id="protocol-body" aria-hidden="true">
+            <div class="collapsible-inner">
+              <div class="protocol-body-pad">
+                <ol class="protocol-steps">
+                  <li><strong>24-Hour Sea-Swell Check (Fri, Mar 12 Morning):</strong> Confirm Saturday lagoon wind &amp; swell conditions directly with the Agatti/Bangaram boat coordinator 24 hours before Day 8's <code>14:55</code> FLY91 departure.</li>
+                  <li><strong>Shift to Earlier Morning Boat if Choppy:</strong> If moderate chop is forecast for midday Saturday, request the first morning speedboat (<code>07:30–08:00</code>) instead of <code>09:30</code>. If a rare squall warning is issued, reposition to Agatti Island on Friday evening after sunset.</li>
+                  <li><strong>How the 4h 55m Mopa Layover Protects You:</strong> Because <code>FLY91 IC 1703</code> lands at <code>17:05</code> and <code>IndiGo 6E 2413</code> departs at <code>22:00</code>, even a 2.5–3 hour ATR-72 weather or island crosswind delay still leaves time to collect bags and check in cleanly without forfeiting the Delhi leg.</li>
+                  <li><strong>Offline Quick-Dial Contacts:</strong> Save local desk numbers below before losing cellular data on the uninhabited atoll.</li>
+                </ol>
+                <div class="wallet-grid" id="emergency-wallet-grid"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Collapsible ATR-72 Smart Packing Checklist -->
+        <article class="section-card">
+          <button
+            type="button"
+            class="packing-toggle-btn"
+            id="packing-toggle"
+            data-action="toggle-packing"
+            aria-expanded="false"
+            aria-controls="packing-body"
+          >
+            <span>ATR-72 Smart Packing Checklist (15 kg + 7 kg Limit)</span>
+            <span class="packing-toggle-right">
+              <span class="packing-count-label tabular" id="packing-count-pill">0/12 packed</span>
+              <svg class="packing-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </button>
+          <div class="packing-body collapsible-grid" id="packing-body" aria-hidden="true">
+            <div class="collapsible-inner">
+              <div class="packing-body-pad">
+                <div class="packing-subbar">
+                  <p class="packing-note">Tailored for FLY91 ATR-72 turboprop weight caps, Goa casino rules &amp; Lakshadweep reefs · Included in Sync &amp; Print PDF</p>
+                  <button type="button" class="checklist-reset-btn no-print" id="btn-reset-packing" data-action="reset-packing-checklist" disabled>Reset</button>
+                </div>
+                <div class="packing-progress-track" aria-hidden="true">
+                  <div class="packing-progress-fill" id="packing-bar-fill"></div>
+                </div>
+                <ul class="checklist-items" id="packing-checklist-list"></ul>
+              </div>
+            </div>
           </div>
         </article>
 
@@ -2423,12 +2636,16 @@
               <span>Copy Summary</span>
             </button>
           </div>
-          <div class="sync-import-drawer" id="sync-import-drawer">
-            <label for="sync-code-input" style="display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;">Paste Sync Code (HONEYMOON27-...) or Share Link from WhatsApp</label>
-            <textarea id="sync-code-input" class="sync-textarea" placeholder="Paste HONEYMOON27-... code or full #sync=... link here"></textarea>
-            <div class="sync-import-actions">
-              <button type="button" class="btn btn-sm btn-teal" data-action="preview-pasted-sync">Preview Sync Update</button>
-              <button type="button" class="btn btn-sm" data-action="toggle-import-sync">Cancel</button>
+          <div class="sync-import-drawer collapsible-grid" id="sync-import-drawer" aria-hidden="true">
+            <div class="collapsible-inner">
+              <div class="sync-import-inner">
+                <label for="sync-code-input" style="display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;">Paste Sync Code (HONEYMOON27-...) or Share Link from WhatsApp</label>
+                <textarea id="sync-code-input" class="sync-textarea" placeholder="Paste HONEYMOON27-... code or full #sync=... link here"></textarea>
+                <div class="sync-import-actions">
+                  <button type="button" class="btn btn-sm btn-teal" data-action="preview-pasted-sync">Preview Sync Update</button>
+                  <button type="button" class="btn btn-sm" data-action="toggle-import-sync">Cancel</button>
+                </div>
+              </div>
             </div>
           </div>
         </article>
@@ -2609,6 +2826,21 @@
         { id: 'mc_4', text: 'Book DEL → GOX → AGX → DEL flights' },
         { id: 'mc_5', text: 'Apply for Lakshadweep Entry Permit ≥14 days prior listing Agatti, Bangaram & Thinnakara' },
         { id: 'mc_6', text: 'Pack under ATR-72 15kg+7kg limit & casino smart-casuals' }
+      ];
+
+      var PACKING_CHECKLIST = [
+        { id: 'pk_1', text: 'Original physical Aadhaar / Passport / DL (mandatory for Goa casino & Agatti airport)' },
+        { id: 'pk_2', text: '2 printed copies of Lakshadweep Entry Permit (listing Agatti, Bangaram & Thinnakara)' },
+        { id: 'pk_3', text: 'Weigh bags under ATR-72 limit: ≤15 kg check-in + ≤7 kg cabin per passenger' },
+        { id: 'pk_4', text: 'Goa casino smart-casuals & closed shoes (no shorts or flip-flops after 19:00)' },
+        { id: 'pk_5', text: 'Reef-safe sunscreen (SPF 50+), UV sunglasses & soothing aloe gel' },
+        { id: 'pk_6', text: 'Waterproof phone pouch + 10L dry bag for speedboats & sandbank transfers' },
+        { id: 'pk_7', text: 'Water shoes / strapped sandals for coral edges & lagoon boat landings' },
+        { id: 'pk_8', text: '2 sets quick-dry swimwear, UV rash guard & compact microfiber towel' },
+        { id: 'pk_9', text: 'Light windbreaker or shawl for breezy Goa scooter rides & morning boats' },
+        { id: 'pk_10', text: 'Active BSNL / Airtel SIM, 20,000 mAh power bank & charging cables (cabin bag only)' },
+        { id: 'pk_11', text: 'Motion-sickness tablets (for lagoon boats), ORS sachets & basic first-aid kit' },
+        { id: 'pk_12', text: 'Physical ₹ cash withdrawn in Goa before Day 4 flight (scarce ATMs in Lakshadweep)' }
       ];
 
       var DAYS = [
@@ -3087,11 +3319,14 @@
           activeFilter: 'all',
           climateRegion: 'goa',
           protocolOpen: false,
+          packingOpen: false,
+          lastAutoOpenedDate: '',
           atollTier: 'bangaram',
           islandCashBuffer: '3500',
           checkedStops: {},
           checkedDayItems: {},
           checkedMaster: {},
+          checkedPacking: {},
           actuals: {},
           wallet: {},
           paymentModes: {},
@@ -3172,11 +3407,14 @@
             activeFilter: typeof parsed.activeFilter === 'string' ? parsed.activeFilter : 'all',
             climateRegion: parsed.climateRegion === 'agatti' ? 'agatti' : 'goa',
             protocolOpen: Boolean(parsed.protocolOpen),
+            packingOpen: Boolean(parsed.packingOpen),
+            lastAutoOpenedDate: typeof parsed.lastAutoOpenedDate === 'string' ? parsed.lastAutoOpenedDate : '',
             atollTier: parsed.atollTier === 'thinnakara' ? 'thinnakara' : 'bangaram',
             islandCashBuffer: bufferVal,
             checkedStops: parsed.checkedStops && typeof parsed.checkedStops === 'object' ? parsed.checkedStops : {},
             checkedDayItems: parsed.checkedDayItems && typeof parsed.checkedDayItems === 'object' ? parsed.checkedDayItems : {},
             checkedMaster: parsed.checkedMaster && typeof parsed.checkedMaster === 'object' ? parsed.checkedMaster : {},
+            checkedPacking: parsed.checkedPacking && typeof parsed.checkedPacking === 'object' ? parsed.checkedPacking : {},
             actuals: parsed.actuals && typeof parsed.actuals === 'object' ? parsed.actuals : {},
             wallet: parsed.wallet && typeof parsed.wallet === 'object' ? parsed.wallet : {},
             paymentModes: sanitizePaymentModes(parsed.paymentModes),
@@ -3411,12 +3649,14 @@
         var cs = [];
         var cd = [];
         var cm = [];
+        var cp = [];
         var a = {};
         var w = {};
 
         Object.keys(state.checkedStops).forEach(function (k) { if (state.checkedStops[k]) cs.push(k); });
         Object.keys(state.checkedDayItems).forEach(function (k) { if (state.checkedDayItems[k]) cd.push(k); });
         Object.keys(state.checkedMaster).forEach(function (k) { if (state.checkedMaster[k]) cm.push(k); });
+        Object.keys(state.checkedPacking).forEach(function (k) { if (state.checkedPacking[k]) cp.push(k); });
         Object.keys(state.actuals).forEach(function (k) {
           var v = String(state.actuals[k] || '').trim();
           if (v !== '') a[k] = v;
@@ -3433,6 +3673,7 @@
           cs: cs,
           cd: cd,
           cm: cm,
+          cp: cp,
           a: a,
           w: w,
           p: state.paymentModes,
@@ -3482,6 +3723,7 @@
         var cs = Array.isArray(obj.cs) ? obj.cs.map(String) : [];
         var cd = Array.isArray(obj.cd) ? obj.cd.map(String) : [];
         var cm = Array.isArray(obj.cm) ? obj.cm.map(String) : [];
+        var cp = Array.isArray(obj.cp) ? obj.cp.map(String) : [];
         var a = {};
         if (obj.a && typeof obj.a === 'object') {
           Object.keys(obj.a).forEach(function (k) {
@@ -3500,7 +3742,7 @@
         var p = sanitizePaymentModes(obj.p);
         var tier = obj.t === 'thinnakara' ? 'thinnakara' : 'bangaram';
         var buf = obj.b !== undefined && obj.b !== null ? String(obj.b).replace(/[^0-9]/g, '') : '3500';
-        return { v: 2, t: tier, b: buf, cs: cs, cd: cd, cm: cm, a: a, w: w, p: p, u: u };
+        return { v: 2, t: tier, b: buf, cs: cs, cd: cd, cm: cm, cp: cp, a: a, w: w, p: p, u: u };
       }
 
       function decodeSyncCode(rawInput) {
@@ -3541,7 +3783,7 @@
         var summary = document.getElementById('sync-incoming-summary');
         if (!banner || !summary) return;
 
-        var checkedTotal = payload.cs.length + payload.cd.length + payload.cm.length;
+        var checkedTotal = payload.cs.length + payload.cd.length + payload.cm.length + payload.cp.length;
         var actualCount = Object.keys(payload.a).length;
         var walletCount = Object.keys(payload.w).length;
         var customCount = payload.u.length;
@@ -3584,9 +3826,11 @@
           state.checkedStops = {};
           state.checkedDayItems = {};
           state.checkedMaster = {};
+          state.checkedPacking = {};
           p.cs.forEach(function (id) { state.checkedStops[id] = true; });
           p.cd.forEach(function (id) { state.checkedDayItems[id] = true; });
           p.cm.forEach(function (id) { state.checkedMaster[id] = true; });
+          p.cp.forEach(function (id) { state.checkedPacking[id] = true; });
           state.actuals = Object.assign({}, p.a);
           state.wallet = Object.assign({}, p.w);
           state.paymentModes = Object.assign({}, p.p);
@@ -3598,6 +3842,7 @@
           p.cs.forEach(function (id) { state.checkedStops[id] = true; });
           p.cd.forEach(function (id) { state.checkedDayItems[id] = true; });
           p.cm.forEach(function (id) { state.checkedMaster[id] = true; });
+          p.cp.forEach(function (id) { state.checkedPacking[id] = true; });
           Object.keys(p.a).forEach(function (k) { state.actuals[k] = p.a[k]; });
           Object.keys(p.w).forEach(function (k) { state.wallet[k] = p.w[k]; });
           Object.keys(p.p).forEach(function (k) { state.paymentModes[k] = p.p[k]; });
@@ -3623,7 +3868,10 @@
         var drawer = document.getElementById('sync-import-drawer');
         var drawerBtn = document.getElementById('btn-toggle-import-sync');
         var codeBox = document.getElementById('sync-code-input');
-        if (drawer) drawer.classList.remove('is-open');
+        if (drawer) {
+          drawer.classList.remove('is-open');
+          drawer.setAttribute('aria-hidden', 'true');
+        }
         if (drawerBtn) drawerBtn.setAttribute('aria-expanded', 'false');
         if (codeBox) codeBox.value = '';
 
@@ -3836,6 +4084,9 @@
                   '<span class="day-metric-value tabular is-teal" data-day-actual="' + d.day + '">₹0</span>' +
                 '</div>' +
               '</div>' +
+              '<div class="day-progress-track" aria-hidden="true">' +
+                '<div class="day-progress-fill" data-day-progress-fill="' + d.day + '"></div>' +
+              '</div>' +
             '</div>';
 
           /* Empty Filter Notice for this Day */
@@ -3854,61 +4105,65 @@
           /* Inline "+ Add Custom Stop" inside each day */
           html +=
             '<div class="add-stop-wrap">' +
-              '<button type="button" class="add-stop-trigger" data-action="toggle-add-stop" data-day="' + d.day + '" aria-expanded="false" aria-controls="add-stop-form-' + d.day + '">' +
+              '<button type="button" class="add-stop-trigger" data-action="toggle-add-stop" data-day="' + d.day + '" aria-expanded="false" aria-controls="add-stop-drawer-' + d.day + '">' +
                 '<span>+ Add Custom Stop to Day ' + d.day + '</span>' +
               '</button>' +
-              '<form class="add-stop-form" id="add-stop-form-' + d.day + '" data-add-stop-form="' + d.day + '" novalidate>' +
-                '<h3 class="add-stop-form-title">Add Spontaneous Stop — Day ' + d.day + ' (' + escapeHtml(d.shortDate) + ')</h3>' +
-                '<div class="add-stop-grid">' +
-                  '<div class="form-field span-2">' +
-                    '<label for="cs-title-' + d.day + '">Stop Name *</label>' +
-                    '<input type="text" id="cs-title-' + d.day + '" name="title" class="text-input" placeholder="e.g., Iced latte at Mojigao or Souvenir shopping" required />' +
-                  '</div>' +
-                  '<div class="form-field">' +
-                    '<label for="cs-slot-' + d.day + '">Time Slot</label>' +
-                    '<select id="cs-slot-' + d.day + '" name="slot" class="form-select">' +
-                      '<option value="Morning">Morning</option>' +
-                      '<option value="Afternoon" selected>Afternoon</option>' +
-                      '<option value="Evening">Evening</option>' +
-                      '<option value="Night">Night</option>' +
-                    '</select>' +
-                  '</div>' +
-                  '<div class="form-field">' +
-                    '<label for="cs-time-' + d.day + '">Time Window (optional)</label>' +
-                    '<input type="text" id="cs-time-' + d.day + '" name="time" class="text-input" placeholder="e.g., 16:00 – 17:00" />' +
-                  '</div>' +
-                  '<div class="form-field">' +
-                    '<label for="cs-tag-' + d.day + '">Experience Category</label>' +
-                    '<select id="cs-tag-' + d.day + '" name="tag" class="form-select">' +
-                      '<option value="cafes">Cafes &amp; Food</option>' +
-                      '<option value="sunset">Sunset &amp; Beach</option>' +
-                      '<option value="nightlife">Nightlife &amp; Casino</option>' +
-                      '<option value="scuba">Scuba &amp; Lagoon</option>' +
-                      '<option value="bioluminescence">Bioluminescence</option>' +
-                    '</select>' +
-                  '</div>' +
-                  '<div class="form-field">' +
-                    '<label for="cs-map-' + d.day + '">Maps Location (optional)</label>' +
-                    '<input type="text" id="cs-map-' + d.day + '" name="mapQuery" class="text-input" placeholder="Defaults to stop name + ' + (d.day <= 3 ? 'North Goa' : 'Lakshadweep') + '" />' +
-                  '</div>' +
-                  '<div class="form-field span-2">' +
-                    '<label for="cs-try-' + d.day + '">What to Try / Quick Note (comma-separated for multiple)</label>' +
-                    '<input type="text" id="cs-try-' + d.day + '" name="highlights" class="text-input" placeholder="e.g., Cold brew, coconut tart, sunset seating" />' +
-                  '</div>' +
-                  '<div class="form-field">' +
-                    '<label for="cs-est-' + d.day + '">Est. ₹</label>' +
-                    '<input type="text" inputmode="numeric" id="cs-est-' + d.day + '" name="est" class="text-input tabular" placeholder="0" />' +
-                  '</div>' +
-                  '<div class="form-field">' +
-                    '<label for="cs-actual-' + d.day + '">Actual ₹ (if already spent)</label>' +
-                    '<input type="text" inputmode="numeric" id="cs-actual-' + d.day + '" name="actual" class="text-input tabular" placeholder="0" />' +
-                  '</div>' +
+              '<div class="add-stop-drawer collapsible-grid" id="add-stop-drawer-' + d.day + '" aria-hidden="true">' +
+                '<div class="collapsible-inner">' +
+                  '<form class="add-stop-form" id="add-stop-form-' + d.day + '" data-add-stop-form="' + d.day + '" novalidate>' +
+                    '<h3 class="add-stop-form-title">Add Spontaneous Stop — Day ' + d.day + ' (' + escapeHtml(d.shortDate) + ')</h3>' +
+                    '<div class="add-stop-grid">' +
+                      '<div class="form-field span-2">' +
+                        '<label for="cs-title-' + d.day + '">Stop Name *</label>' +
+                        '<input type="text" id="cs-title-' + d.day + '" name="title" class="text-input" placeholder="e.g., Iced latte at Mojigao or Souvenir shopping" required />' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="cs-slot-' + d.day + '">Time Slot</label>' +
+                        '<select id="cs-slot-' + d.day + '" name="slot" class="form-select">' +
+                          '<option value="Morning">Morning</option>' +
+                          '<option value="Afternoon" selected>Afternoon</option>' +
+                          '<option value="Evening">Evening</option>' +
+                          '<option value="Night">Night</option>' +
+                        '</select>' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="cs-time-' + d.day + '">Time Window (optional)</label>' +
+                        '<input type="text" id="cs-time-' + d.day + '" name="time" class="text-input" placeholder="e.g., 16:00 – 17:00" />' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="cs-tag-' + d.day + '">Experience Category</label>' +
+                        '<select id="cs-tag-' + d.day + '" name="tag" class="form-select">' +
+                          '<option value="cafes">Cafes &amp; Food</option>' +
+                          '<option value="sunset">Sunset &amp; Beach</option>' +
+                          '<option value="nightlife">Nightlife &amp; Casino</option>' +
+                          '<option value="scuba">Scuba &amp; Lagoon</option>' +
+                          '<option value="bioluminescence">Bioluminescence</option>' +
+                        '</select>' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="cs-map-' + d.day + '">Maps Location (optional)</label>' +
+                        '<input type="text" id="cs-map-' + d.day + '" name="mapQuery" class="text-input" placeholder="Defaults to stop name + ' + (d.day <= 3 ? 'North Goa' : 'Lakshadweep') + '" />' +
+                      '</div>' +
+                      '<div class="form-field span-2">' +
+                        '<label for="cs-try-' + d.day + '">What to Try / Quick Note (comma-separated for multiple)</label>' +
+                        '<input type="text" id="cs-try-' + d.day + '" name="highlights" class="text-input" placeholder="e.g., Cold brew, coconut tart, sunset seating" />' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="cs-est-' + d.day + '">Est. ₹</label>' +
+                        '<input type="text" inputmode="numeric" id="cs-est-' + d.day + '" name="est" class="text-input tabular" placeholder="0" />' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="cs-actual-' + d.day + '">Actual ₹ (if already spent)</label>' +
+                        '<input type="text" inputmode="numeric" id="cs-actual-' + d.day + '" name="actual" class="text-input tabular" placeholder="0" />' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="add-stop-actions">' +
+                      '<button type="submit" class="btn btn-sm btn-teal">Save Stop to Day ' + d.day + '</button>' +
+                      '<button type="button" class="btn btn-sm" data-action="toggle-add-stop" data-day="' + d.day + '">Cancel</button>' +
+                    '</div>' +
+                  '</form>' +
                 '</div>' +
-                '<div class="add-stop-actions">' +
-                  '<button type="submit" class="btn btn-sm btn-teal">Save Stop to Day ' + d.day + '</button>' +
-                  '<button type="button" class="btn btn-sm" data-action="toggle-add-stop" data-day="' + d.day + '">Cancel</button>' +
-                '</div>' +
-              '</form>' +
+              '</div>' +
             '</div>';
 
           /* Dedicated Checklist for Day X */
@@ -4016,6 +4271,25 @@
               '<label class="checklist-item" data-master-row="' + item.id + '">' +
                 '<span class="check-hit">' +
                   '<input type="checkbox" data-check-type="master" data-item-id="' + item.id + '" />' +
+                '</span>' +
+                '<span class="checklist-item-text">' + escapeHtml(item.text) + '</span>' +
+              '</label>' +
+            '</li>';
+        }
+        container.innerHTML = html;
+      }
+
+      function renderPackingChecklist() {
+        var container = document.getElementById('packing-checklist-list');
+        if (!container) return;
+        var html = '';
+        for (var i = 0; i < PACKING_CHECKLIST.length; i++) {
+          var item = PACKING_CHECKLIST[i];
+          html +=
+            '<li>' +
+              '<label class="checklist-item" data-packing-row="' + item.id + '">' +
+                '<span class="check-hit">' +
+                  '<input type="checkbox" data-check-type="packing" data-item-id="' + item.id + '" />' +
                 '</span>' +
                 '<span class="checklist-item-text">' + escapeHtml(item.text) + '</span>' +
               '</label>' +
@@ -4134,12 +4408,103 @@
         }
       }
 
+      /* ---------- Offline Trip Clock & Auto-Open Current Day ---------- */
+      function getLocalDateKey(d) {
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1);
+        if (m.length < 2) m = '0' + m;
+        var day = String(d.getDate());
+        if (day.length < 2) day = '0' + day;
+        return y + '-' + m + '-' + day;
+      }
+
+      function getTripClockInfo() {
+        var now = new Date();
+        var todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var startMid = new Date(2027, 2, 6);
+        var msPerDay = 86400000;
+        var diffDays = Math.round((todayMid.getTime() - startMid.getTime()) / msPerDay);
+
+        if (diffDays < 0) {
+          var daysLeft = Math.abs(diffDays);
+          return {
+            phase: 'before',
+            daysLeft: daysLeft,
+            todayDay: null,
+            dateKey: getLocalDateKey(todayMid),
+            label: daysLeft === 1 ? ' · Tomorrow: Takeoff!' : ' · ' + daysLeft + ' days to takeoff'
+          };
+        }
+        if (diffDays <= 7) {
+          var tripDay = diffDays + 1;
+          var region = DAYS[tripDay - 1] ? DAYS[tripDay - 1].region : 'Goa & Lakshadweep';
+          return {
+            phase: 'during',
+            daysLeft: 0,
+            todayDay: tripDay,
+            dateKey: getLocalDateKey(todayMid),
+            label: ' · Today: Day ' + tripDay + ' (' + region + ')'
+          };
+        }
+        return {
+          phase: 'after',
+          daysLeft: 0,
+          todayDay: null,
+          dateKey: getLocalDateKey(todayMid),
+          label: ' · Trip Completed'
+        };
+      }
+
+      function applyTripAutoOpenIfNeeded() {
+        var info = getTripClockInfo();
+        if (info.phase === 'during' && info.todayDay && state.lastAutoOpenedDate !== info.dateKey) {
+          state.activeDay = info.todayDay;
+          state.showAllDays = false;
+          state.lastAutoOpenedDate = info.dateKey;
+          saveState();
+        }
+      }
+
+      function syncTripClockUI() {
+        var info = getTripClockInfo();
+        var cdEl = document.getElementById('trip-countdown-text');
+        if (cdEl) cdEl.textContent = info.label;
+
+        var jumpTodayBtn = document.getElementById('btn-jump-today');
+        if (jumpTodayBtn) {
+          if (info.phase === 'during' && info.todayDay) {
+            jumpTodayBtn.textContent = 'Today · Day ' + info.todayDay;
+            jumpTodayBtn.style.display = (state.showAllDays || state.activeDay !== info.todayDay) ? '' : 'none';
+          } else {
+            jumpTodayBtn.style.display = 'none';
+          }
+        }
+      }
+
+      function triggerDayEnterAnimation(dayNum) {
+        var sec = document.getElementById('day-section-' + dayNum);
+        if (!sec) return;
+        sec.classList.remove('is-entering');
+        void sec.offsetWidth;
+        sec.classList.add('is-entering');
+      }
+
       function syncProtocolUI() {
         var btn = document.getElementById('protocol-toggle');
         var body = document.getElementById('protocol-body');
         if (!btn || !body) return;
         btn.setAttribute('aria-expanded', state.protocolOpen ? 'true' : 'false');
         body.classList.toggle('is-open', state.protocolOpen);
+        body.setAttribute('aria-hidden', state.protocolOpen ? 'false' : 'true');
+      }
+
+      function syncPackingUI() {
+        var btn = document.getElementById('packing-toggle');
+        var body = document.getElementById('packing-body');
+        if (!btn || !body) return;
+        btn.setAttribute('aria-expanded', state.packingOpen ? 'true' : 'false');
+        body.classList.toggle('is-open', state.packingOpen);
+        body.setAttribute('aria-hidden', state.packingOpen ? 'false' : 'true');
       }
 
       function syncDayAndFilterUI(shouldScrollDayPill) {
@@ -4228,6 +4593,7 @@
         }
 
         syncJumpChecklistButton();
+        syncTripClockUI();
       }
 
       function syncJumpChecklistButton() {
@@ -4286,6 +4652,14 @@
             dayResetBtn.disabled = dayCheckDone === 0;
             if (dayCheckDone === 0) disarmResetButton(dayResetBtn);
           }
+
+          var dayProgressFill = document.querySelector('[data-day-progress-fill="' + d.day + '"]');
+          if (dayProgressFill) {
+            var dayTotalItems = dayStops.length + d.checklist.length;
+            var dayDoneItems = dayStopsDone + dayCheckDone;
+            var dayRatio = dayTotalItems > 0 ? Math.min(1, Math.max(0, dayDoneItems / dayTotalItems)) : 0;
+            dayProgressFill.style.transform = 'scaleX(' + dayRatio.toFixed(4) + ')';
+          }
         }
 
         var tabItinCount = document.getElementById('tab-itinerary-count');
@@ -4309,6 +4683,31 @@
         if (masterResetBtn) {
           masterResetBtn.disabled = masterDone === 0;
           if (masterDone === 0) disarmResetButton(masterResetBtn);
+        }
+
+        var packingDone = 0;
+        for (var pk = 0; pk < PACKING_CHECKLIST.length; pk++) {
+          var pki = PACKING_CHECKLIST[pk];
+          var pkChecked = Boolean(state.checkedPacking[pki.id]);
+          if (pkChecked) packingDone++;
+          var pkRow = document.querySelector('[data-packing-row="' + pki.id + '"]');
+          if (pkRow) {
+            pkRow.classList.toggle('is-done', pkChecked);
+            var pkcb = pkRow.querySelector('input[type="checkbox"]');
+            if (pkcb) pkcb.checked = pkChecked;
+          }
+        }
+        var packingCountEl = document.getElementById('packing-count-pill');
+        if (packingCountEl) packingCountEl.textContent = packingDone + '/' + PACKING_CHECKLIST.length + ' packed';
+        var packingBarEl = document.getElementById('packing-bar-fill');
+        if (packingBarEl) {
+          var pkRatio = PACKING_CHECKLIST.length > 0 ? Math.min(1, Math.max(0, packingDone / PACKING_CHECKLIST.length)) : 0;
+          packingBarEl.style.transform = 'scaleX(' + pkRatio.toFixed(4) + ')';
+        }
+        var packingResetBtn = document.getElementById('btn-reset-packing');
+        if (packingResetBtn) {
+          packingResetBtn.disabled = packingDone === 0;
+          if (packingDone === 0) disarmResetButton(packingResetBtn);
         }
 
         syncJumpChecklistButton();
@@ -4659,10 +5058,23 @@
             state.showAllDays = false;
             saveState();
             syncDayAndFilterUI(true);
+            triggerDayEnterAnimation(dayNum);
             var section = document.getElementById('day-section-' + dayNum);
             if (section && target.classList.contains('day-nav-btn')) {
               section.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
+          }
+          return;
+        }
+
+        if (action === 'jump-today') {
+          var clockInfo = getTripClockInfo();
+          if (clockInfo.phase === 'during' && clockInfo.todayDay) {
+            state.activeDay = clockInfo.todayDay;
+            state.showAllDays = false;
+            saveState();
+            syncDayAndFilterUI(true);
+            triggerDayEnterAnimation(clockInfo.todayDay);
           }
           return;
         }
@@ -4701,13 +5113,15 @@
 
         if (action === 'toggle-add-stop') {
           var addDay = Number(target.getAttribute('data-day'));
+          var drawerEl = document.getElementById('add-stop-drawer-' + addDay);
           var formEl = document.getElementById('add-stop-form-' + addDay);
           var triggerBtn = document.querySelector('.add-stop-trigger[data-day="' + addDay + '"]');
-          if (formEl) {
-            var opening = !formEl.classList.contains('is-open');
-            formEl.classList.toggle('is-open', opening);
+          if (drawerEl) {
+            var opening = !drawerEl.classList.contains('is-open');
+            drawerEl.classList.toggle('is-open', opening);
+            drawerEl.setAttribute('aria-hidden', opening ? 'false' : 'true');
             if (triggerBtn) triggerBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
-            if (opening) {
+            if (opening && formEl) {
               var titleInput = formEl.querySelector('input[name="title"]');
               if (titleInput) titleInput.focus();
             }
@@ -4751,6 +5165,13 @@
           state.protocolOpen = !state.protocolOpen;
           saveState();
           syncProtocolUI();
+          return;
+        }
+
+        if (action === 'toggle-packing') {
+          state.packingOpen = !state.packingOpen;
+          saveState();
+          syncPackingUI();
           return;
         }
 
@@ -4798,6 +5219,7 @@
           if (drawer) {
             var isOpen = !drawer.classList.contains('is-open');
             drawer.classList.toggle('is-open', isOpen);
+            drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
             if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
             if (isOpen) {
               var ta = document.getElementById('sync-code-input');
@@ -4853,6 +5275,16 @@
             saveState();
             syncAllCheckboxesUI();
             showToast('Pre-trip checklist reset.');
+          });
+          return;
+        }
+
+        if (action === 'reset-packing-checklist') {
+          armOrRunReset(target, function () {
+            state.checkedPacking = {};
+            saveState();
+            syncAllCheckboxesUI();
+            showToast('ATR-72 packing checklist reset.');
           });
           return;
         }
@@ -4916,7 +5348,11 @@
         saveState();
 
         form.reset();
-        form.classList.remove('is-open');
+        var closeDrawer = document.getElementById('add-stop-drawer-' + dayNum);
+        if (closeDrawer) {
+          closeDrawer.classList.remove('is-open');
+          closeDrawer.setAttribute('aria-hidden', 'true');
+        }
         var triggerBtn = document.querySelector('.add-stop-trigger[data-day="' + dayNum + '"]');
         if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
 
@@ -4995,6 +5431,8 @@
             state.checkedDayItems[id] = isChecked;
           } else if (checkType === 'master') {
             state.checkedMaster[id] = isChecked;
+          } else if (checkType === 'packing') {
+            state.checkedPacking[id] = isChecked;
           }
 
           saveState();
@@ -5006,21 +5444,26 @@
       window.addEventListener('hashchange', checkIncomingHashSync);
 
       /* ---------- Boot ---------- */
+      applyTripAutoOpenIfNeeded();
+
       renderDayStrip();
       renderFilterRow();
       renderItineraryDays();
       renderWalletFields('wallet-grid', WALLET_FIELDS);
       renderWalletFields('emergency-wallet-grid', EMERGENCY_FIELDS);
       renderMasterChecklist();
+      renderPackingChecklist();
       renderBudgetRollupTable();
 
       syncClimateUI();
       syncTabsUI();
       syncProtocolUI();
+      syncPackingUI();
       syncAtollTierUI();
       syncAllInputsFromState();
       syncAllCheckboxesUI();
       syncDayAndFilterUI(false);
+      syncTripClockUI();
       syncTotalsInPlace();
 
       /* Non-blocking background tasks after synchronous offline render */
