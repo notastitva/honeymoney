@@ -493,6 +493,90 @@
       opacity: 0.85;
     }
 
+    /* Cross-Day Instant Search Bar */
+    .search-row {
+      margin-bottom: 12px;
+    }
+
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 10px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input-wrap:focus-within {
+      border-color: var(--teal);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+
+    .search-icon {
+      color: var(--subtle);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 10px 0;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--subtle);
+    }
+
+    .search-clear-btn {
+      display: none;
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .search-clear-btn.is-visible {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .search-clear-btn:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .search-status-bar {
+      display: none;
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--teal-dark);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .search-status-bar.is-visible {
+      display: flex;
+    }
+
     /* Experience Filter Bar */
     .filter-row {
       display: flex;
@@ -1505,10 +1589,122 @@
       gap: 6px;
     }
 
+    .kpi-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .kpi-label {
       font-size: 12.5px;
       font-weight: 600;
       color: var(--subtle);
+    }
+
+    .cap-edit-trigger {
+      min-height: 30px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cap-edit-trigger:hover {
+      background: var(--teal-soft);
+      border-color: var(--teal-border);
+    }
+
+    .cap-edit-inner {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cap-edit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 5-Category Spend Breakdown */
+    .category-breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cat-row-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .cat-name {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cat-values {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .cat-amount {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .cat-pct {
+      font-size: 12.5px;
+      color: var(--subtle);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .cat-bar-track {
+      height: 6px;
+      width: 100%;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--teal);
+      border-radius: 999px;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .cat-bar-fill.is-amber {
+      background: var(--amber);
+    }
+
+    .cat-bar-fill.is-stone {
+      background: #78716c;
     }
 
     .kpi-value {
@@ -2046,6 +2242,124 @@
       margin-top: 10px;
     }
 
+    /* Stop Card Actions, Collapsible Notes & Custom Stop Edit */
+    .stop-card-actions {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stop-meta-btn {
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .stop-meta-btn:hover {
+      color: var(--teal-dark);
+      border-color: var(--teal-border);
+      background: var(--teal-soft);
+    }
+
+    .stop-meta-btn.has-note {
+      color: var(--teal-dark);
+      border-color: var(--teal-border);
+      background: var(--teal-soft);
+    }
+
+    .stop-card-actions .remove-custom-btn {
+      margin-left: 0;
+      min-height: 34px;
+    }
+
+    .stop-note-preview {
+      display: none;
+      margin: 0 0 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--teal-border);
+      background: var(--teal-soft);
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .stop-note-preview.has-note {
+      display: block;
+    }
+
+    .stop-note-preview-label {
+      font-weight: 700;
+      color: var(--teal-dark);
+      margin-right: 6px;
+    }
+
+    .stop-note-inner {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stop-note-textarea {
+      width: 100%;
+      min-height: 68px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .stop-note-textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+
+    .stop-note-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stop-note-hint {
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .edit-custom-inner {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-warm);
+    }
+
+    .section-head-split {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
     /* Print-Only Section Labels */
     .print-section-heading {
       display: none;
@@ -2079,6 +2393,11 @@
       .maps-group,
       .add-stop-wrap,
       .remove-custom-btn,
+      .stop-card-actions,
+      .stop-note-drawer,
+      .edit-custom-drawer,
+      .cap-edit-drawer,
+      .cap-edit-trigger,
       .sync-import-drawer,
       .toolbar-row,
       .tier-grid,
@@ -2349,7 +2668,37 @@
 
           <div class="day-strip" id="day-strip" role="navigation" aria-label="Select itinerary day"></div>
 
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="itinerary-search-input"
+                class="search-input"
+                data-input="itinerary-search"
+                placeholder="Search stops, cafes, highlights, or notes across all 8 days…"
+                aria-label="Search stops across all 8 days"
+                autocomplete="off"
+              />
+              <button type="button" class="search-clear-btn" id="btn-clear-search" data-action="clear-search">Clear</button>
+            </div>
+            <div class="search-status-bar" id="search-status-bar" role="status" aria-live="polite">
+              <span id="search-status-text"></span>
+            </div>
+          </div>
+
           <div class="filter-row" id="filter-row" role="group" aria-label="Filter stops by experience"></div>
+        </div>
+
+        <div class="filter-empty-note" id="search-empty-state">
+          <p id="search-empty-text">No stops match your search across all 8 days.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+            <button type="button" class="btn btn-sm btn-teal" data-action="clear-search">Clear Search</button>
+            <button type="button" class="btn btn-sm" data-action="set-filter" data-filter="all">Reset Experience Filter</button>
+          </div>
         </div>
 
         <div id="itinerary-days-root"></div>
@@ -2522,14 +2871,42 @@
             <span class="kpi-sub tabular" id="kpi-actual-sub">0 of 30 items logged</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Remaining Buffer (Cap: ₹1,60,000)</span>
+            <div class="kpi-label-row">
+              <span class="kpi-label" id="kpi-cap-label">Remaining Buffer (Cap: ₹1,60,000)</span>
+              <button type="button" class="cap-edit-trigger no-print" id="btn-edit-cap" data-action="toggle-edit-cap" aria-expanded="false" aria-controls="cap-edit-drawer">Edit Cap</button>
+            </div>
             <span class="kpi-value tabular" id="kpi-buffer">₹0</span>
             <span class="kpi-sub" id="kpi-buffer-sub">Calculating against ₹1,60,000 cap</span>
             <div class="budget-bar-track" aria-hidden="true">
               <div class="budget-bar-fill" id="kpi-bar-fill" style="width: 0%"></div>
             </div>
+            <div class="cap-edit-drawer collapsible-grid no-print" id="cap-edit-drawer" aria-hidden="true">
+              <div class="collapsible-inner">
+                <div class="cap-edit-inner">
+                  <label for="budget-cap-input" style="font-size:12px;font-weight:600;color:var(--muted);">Adjust Trip Budget Cap (₹)</label>
+                  <div class="cap-edit-row">
+                    <div class="actual-input-wrap rollup-input-wrap" style="flex:1 1 110px;">
+                      <span class="actual-prefix" aria-hidden="true">₹</span>
+                      <input type="text" inputmode="numeric" id="budget-cap-input" class="actual-input tabular" style="width:100%;text-align:left;" placeholder="160000" value="160000" />
+                    </div>
+                    <button type="button" class="btn btn-sm btn-teal" data-action="save-budget-cap">Save</button>
+                    <button type="button" class="btn btn-sm" data-action="reset-budget-cap">₹1.6L</button>
+                    <button type="button" class="btn btn-sm" data-action="toggle-edit-cap">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+
+        <!-- 5-Category Spend Breakdown Card -->
+        <article class="section-card">
+          <div class="section-head">
+            <h2 class="section-title">Spend Breakdown by Category</h2>
+            <p class="section-subtitle">Active projected spend across flights, stays, dining, activities &amp; island boats</p>
+          </div>
+          <div class="category-breakdown-list" id="category-breakdown-list"></div>
+        </article>
 
         <!-- Cash to Carry vs. Pre-Paid Tracker (Lakshadweep ATM Planner) -->
         <article class="section-card">
@@ -2684,9 +3061,12 @@
 
         <!-- Fixed Accommodation & Full Expense Rollup Table -->
         <article class="section-card">
-          <div class="section-head">
-            <h2 class="section-title">Fixed Accommodation &amp; Full Expense Rollup</h2>
-            <p class="section-subtitle">Synced two-way with Day-by-Day Plan · Tap Payment Mode to switch Pre-Paid / Goa UPI / Island Cash</p>
+          <div class="section-head section-head-split">
+            <div>
+              <h2 class="section-title">Fixed Accommodation &amp; Full Expense Rollup</h2>
+              <p class="section-subtitle">Synced two-way with Day-by-Day Plan · Tap Payment Mode to switch Pre-Paid / Goa UPI / Island Cash</p>
+            </div>
+            <button type="button" class="checklist-reset-btn no-print" id="btn-reset-all-amounts" data-action="reset-all-amounts" data-default-label="Reset All Amounts" data-confirm-label="Confirm Reset All?" disabled>Reset All Amounts</button>
           </div>
           <div class="table-scroll">
             <table class="data-table">
@@ -2728,7 +3108,8 @@
       'use strict';
 
       var STORAGE_KEY = 'honeymoon_2027_stable_v1';
-      var BUDGET_CAP = 160000;
+      var DEFAULT_BUDGET_CAP = 160000;
+      var searchQuery = '';
 
       /* ---------- SafeStorage Adapter ---------- */
       var SafeStorage = {
@@ -2800,6 +3181,47 @@
         d5_s1: true,
         d5_s2: true,
         d7_s3: true
+      };
+
+      var SPEND_CATEGORIES = [
+        { id: 'stays', label: 'Stays (7 Nights)', barClass: '' },
+        { id: 'flights', label: 'Flights & Airport Transit', barClass: '' },
+        { id: 'dining', label: 'Cafes, Dining & Bar', barClass: 'is-amber' },
+        { id: 'activities', label: 'Activities & Nightlife', barClass: 'is-amber' },
+        { id: 'transit', label: 'Island Boats & Extras', barClass: 'is-stone' }
+      ];
+
+      var ITEM_CATEGORY_MAP = {
+        stay_goa: 'stays',
+        stay_agatti: 'stays',
+        stay_atoll: 'stays',
+        d1_s1: 'flights',
+        d4_s1: 'flights',
+        d8_s2: 'flights',
+        d8_s3: 'flights',
+        d1_s2: 'dining',
+        d1_s4: 'dining',
+        d2_s1: 'dining',
+        d2_s3: 'dining',
+        d2_s4: 'dining',
+        d3_s1: 'dining',
+        d3_s2: 'dining',
+        d3_s3: 'dining',
+        d4_s2: 'dining',
+        d7_s2: 'dining',
+        d7_s3: 'dining',
+        d1_s3: 'activities',
+        d2_s2: 'activities',
+        d3_s4: 'activities',
+        d4_s3: 'activities',
+        d5_s1: 'activities',
+        d5_s2: 'activities',
+        d5_s3: 'activities',
+        d6_s2: 'activities',
+        d6_s3: 'activities',
+        d7_s1: 'activities',
+        d6_s1: 'transit',
+        d8_s1: 'transit'
       };
 
       var FIXED_STAYS = [
@@ -3342,6 +3764,7 @@
           packingOpen: false,
           lastAutoOpenedDate: '',
           atollTier: 'bangaram',
+          budgetCap: DEFAULT_BUDGET_CAP,
           islandCashBuffer: '3500',
           checkedStops: {},
           checkedDayItems: {},
@@ -3350,8 +3773,28 @@
           actuals: {},
           wallet: {},
           paymentModes: {},
+          stopNotes: {},
           customStops: []
         };
+      }
+
+      function sanitizeBudgetCap(raw) {
+        var n = Math.round(Number(String(raw == null ? '' : raw).replace(/[^0-9]/g, '')));
+        if (!isFinite(n) || n < 10000) return DEFAULT_BUDGET_CAP;
+        if (n > 1000000) return 1000000;
+        return n;
+      }
+
+      function sanitizeStopNotes(obj) {
+        var out = {};
+        if (!obj || typeof obj !== 'object') return out;
+        var keys = Object.keys(obj);
+        for (var i = 0; i < keys.length; i++) {
+          var k = String(keys[i]).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+          var v = String(obj[keys[i]] || '').trim().slice(0, 400);
+          if (k && v) out[k] = v;
+        }
+        return out;
       }
 
       function sanitizeCustomStop(raw) {
@@ -3430,6 +3873,7 @@
             packingOpen: Boolean(parsed.packingOpen),
             lastAutoOpenedDate: typeof parsed.lastAutoOpenedDate === 'string' ? parsed.lastAutoOpenedDate : '',
             atollTier: parsed.atollTier === 'thinnakara' ? 'thinnakara' : 'bangaram',
+            budgetCap: parsed.budgetCap !== undefined ? sanitizeBudgetCap(parsed.budgetCap) : DEFAULT_BUDGET_CAP,
             islandCashBuffer: bufferVal,
             checkedStops: parsed.checkedStops && typeof parsed.checkedStops === 'object' ? parsed.checkedStops : {},
             checkedDayItems: parsed.checkedDayItems && typeof parsed.checkedDayItems === 'object' ? parsed.checkedDayItems : {},
@@ -3438,6 +3882,7 @@
             actuals: parsed.actuals && typeof parsed.actuals === 'object' ? parsed.actuals : {},
             wallet: parsed.wallet && typeof parsed.wallet === 'object' ? parsed.wallet : {},
             paymentModes: sanitizePaymentModes(parsed.paymentModes),
+            stopNotes: sanitizeStopNotes(parsed.stopNotes),
             customStops: customList
           };
         } catch (_) {
@@ -3527,6 +3972,27 @@
         return 'goa_upi';
       }
 
+      function getBudgetCap() {
+        return sanitizeBudgetCap(state.budgetCap);
+      }
+
+      function formatCapBadge(cap) {
+        if (cap >= 100000) {
+          var lakhs = cap / 100000;
+          var label = (lakhs % 1 === 0) ? String(lakhs) : String(Number(lakhs.toFixed(2)));
+          return '₹' + label + 'L Cap';
+        }
+        return '₹' + Math.round(cap / 1000) + 'k Cap';
+      }
+
+      function getItemSpendCategory(item) {
+        if (ITEM_CATEGORY_MAP[item.id]) return ITEM_CATEGORY_MAP[item.id];
+        var tag = item.primaryTag || '';
+        if (tag === 'cafes') return 'dining';
+        if (tag === 'scuba' || tag === 'nightlife' || tag === 'bioluminescence' || tag === 'sunset') return 'activities';
+        return 'transit';
+      }
+
       function getItemPaymentMode(itemId, dayNum) {
         var override = state.paymentModes[itemId];
         if (override && PAYMENT_MODE_ORDER.indexOf(override) !== -1) return override;
@@ -3551,6 +4017,7 @@
               scope: 'Day ' + d.day + ' · ' + s.slot,
               title: s.title,
               est: s.est,
+              primaryTag: (s.tags && s.tags[0]) || '',
               isCustom: Boolean(s.isCustom)
             });
           }
@@ -3672,6 +4139,7 @@
         var cp = [];
         var a = {};
         var w = {};
+        var n = {};
 
         Object.keys(state.checkedStops).forEach(function (k) { if (state.checkedStops[k]) cs.push(k); });
         Object.keys(state.checkedDayItems).forEach(function (k) { if (state.checkedDayItems[k]) cd.push(k); });
@@ -3685,10 +4153,15 @@
           var v = String(state.wallet[k] || '').trim();
           if (v !== '') w[k] = v;
         });
+        Object.keys(state.stopNotes).forEach(function (k) {
+          var v = String(state.stopNotes[k] || '').trim();
+          if (v !== '') n[k] = v;
+        });
 
         return {
           v: 2,
           t: state.atollTier,
+          cap: getBudgetCap(),
           b: state.islandCashBuffer,
           cs: cs,
           cd: cd,
@@ -3697,6 +4170,7 @@
           a: a,
           w: w,
           p: state.paymentModes,
+          n: n,
           u: state.customStops
         };
       }
@@ -3760,9 +4234,11 @@
         }
         var u = Array.isArray(obj.u) ? obj.u.map(sanitizeCustomStop).filter(Boolean) : [];
         var p = sanitizePaymentModes(obj.p);
+        var n = sanitizeStopNotes(obj.n);
         var tier = obj.t === 'thinnakara' ? 'thinnakara' : 'bangaram';
+        var cap = obj.cap !== undefined ? sanitizeBudgetCap(obj.cap) : DEFAULT_BUDGET_CAP;
         var buf = obj.b !== undefined && obj.b !== null ? String(obj.b).replace(/[^0-9]/g, '') : '3500';
-        return { v: 2, t: tier, b: buf, cs: cs, cd: cd, cm: cm, cp: cp, a: a, w: w, p: p, u: u };
+        return { v: 2, t: tier, cap: cap, b: buf, cs: cs, cd: cd, cm: cm, cp: cp, a: a, w: w, p: p, n: n, u: u };
       }
 
       function decodeSyncCode(rawInput) {
@@ -3806,12 +4282,14 @@
         var checkedTotal = payload.cs.length + payload.cd.length + payload.cm.length + payload.cp.length;
         var actualCount = Object.keys(payload.a).length;
         var walletCount = Object.keys(payload.w).length;
+        var notesCount = Object.keys(payload.n || {}).length;
         var customCount = payload.u.length;
 
         summary.textContent =
-          checkedTotal + ' checked items · ' +
-          actualCount + ' Actual ₹ entries · ' +
-          walletCount + ' wallet fields · ' +
+          checkedTotal + ' checked · ' +
+          actualCount + ' Actual ₹ · ' +
+          walletCount + ' wallet · ' +
+          (notesCount ? notesCount + ' notes · ' : '') +
           customCount + ' custom stops · ' +
           (payload.t === 'thinnakara' ? 'Thinnakara Tent' : 'Bangaram Cottage');
 
@@ -3842,6 +4320,7 @@
 
         if (mode === 'replace') {
           state.atollTier = p.t;
+          state.budgetCap = p.cap;
           state.islandCashBuffer = p.b;
           state.checkedStops = {};
           state.checkedDayItems = {};
@@ -3854,10 +4333,12 @@
           state.actuals = Object.assign({}, p.a);
           state.wallet = Object.assign({}, p.w);
           state.paymentModes = Object.assign({}, p.p);
+          state.stopNotes = Object.assign({}, p.n);
           state.customStops = p.u.slice();
         } else {
-          /* Merge (Recommended): union checks, adopt non-empty wallet/actuals/payment overrides, merge custom stops by id */
+          /* Merge (Recommended): union checks, adopt non-empty wallet/actuals/notes/payment overrides, merge custom stops by id */
           state.atollTier = p.t;
+          if (p.cap && p.cap !== DEFAULT_BUDGET_CAP) state.budgetCap = p.cap;
           if (p.b !== '') state.islandCashBuffer = p.b;
           p.cs.forEach(function (id) { state.checkedStops[id] = true; });
           p.cd.forEach(function (id) { state.checkedDayItems[id] = true; });
@@ -3866,6 +4347,7 @@
           Object.keys(p.a).forEach(function (k) { state.actuals[k] = p.a[k]; });
           Object.keys(p.w).forEach(function (k) { state.wallet[k] = p.w[k]; });
           Object.keys(p.p).forEach(function (k) { state.paymentModes[k] = p.p[k]; });
+          Object.keys(p.n || {}).forEach(function (k) { state.stopNotes[k] = p.n[k]; });
 
           var existingById = {};
           for (var i = 0; i < state.customStops.length; i++) {
@@ -3952,6 +4434,8 @@
 
       function buildStopCardHtml(s, dayNum) {
         var rawVal = state.actuals[s.id] !== undefined ? String(state.actuals[s.id]) : '';
+        var noteVal = state.stopNotes[s.id] || '';
+        var hasNote = noteVal.trim().length > 0;
         var mapsList = s.isCustom
           ? [{ label: 'Open in Maps', query: s.mapQuery }]
           : s.maps;
@@ -3968,7 +4452,11 @@
                   '<span aria-hidden="true">·</span>' +
                   '<span class="stop-time tabular">' + escapeHtml(s.time) + '</span>' +
                   (s.isCustom ? '<span aria-hidden="true">·</span><span class="custom-stop-tag">Custom Stop</span>' : '') +
-                  (s.isCustom ? '<button type="button" class="remove-custom-btn" data-action="delete-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">Remove</button>' : '') +
+                  '<div class="stop-card-actions no-print">' +
+                    '<button type="button" class="stop-meta-btn' + (hasNote ? ' has-note' : '') + '" data-action="toggle-stop-note" data-item-id="' + s.id + '" data-note-btn="' + s.id + '" aria-expanded="false" aria-controls="stop-note-drawer-' + s.id + '">' + (hasNote ? 'Edit Note' : 'Note') + '</button>' +
+                    (s.isCustom ? '<button type="button" class="stop-meta-btn" data-action="toggle-edit-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-expanded="false" aria-controls="edit-custom-drawer-' + s.id + '">Edit</button>' : '') +
+                    (s.isCustom ? '<button type="button" class="remove-custom-btn" data-action="delete-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">Remove</button>' : '') +
+                  '</div>' +
                 '</div>' +
                 '<h3 class="stop-title">' + escapeHtml(s.title) + '</h3>' +
                 '<p class="stop-desc">' + escapeHtml(s.desc) + '</p>' +
@@ -3982,6 +4470,10 @@
 
         html +=
                   '</ul>' +
+                '</div>' +
+                '<div class="stop-note-preview' + (hasNote ? ' has-note' : '') + '" data-stop-note-preview="' + s.id + '">' +
+                  '<span class="stop-note-preview-label">Note:</span>' +
+                  '<span data-stop-note-text="' + s.id + '">' + escapeHtml(noteVal) + '</span>' +
                 '</div>' +
                 '<div class="stop-footer">' +
                   '<div class="maps-group">';
@@ -4016,6 +4508,85 @@
 
         if (s.estNote) {
           html += '<div class="est-breakdown-note">Breakdown: ' + escapeHtml(s.estNote) + '</div>';
+        }
+
+        /* Collapsible Auto-Saving Personal Note Drawer */
+        html +=
+          '<div class="stop-note-drawer collapsible-grid no-print" id="stop-note-drawer-' + s.id + '" aria-hidden="true">' +
+            '<div class="collapsible-inner">' +
+              '<div class="stop-note-inner">' +
+                '<label for="stop-note-input-' + s.id + '" style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px;">Personal Note (reservation time, vendor contact, or reminder)</label>' +
+                '<textarea id="stop-note-input-' + s.id + '" class="stop-note-textarea" data-input="stop-note" data-item-id="' + s.id + '" maxlength="400" placeholder="e.g., Table booked for 7:30 PM under Astitva · Ask for garden seat">' + escapeHtml(noteVal) + '</textarea>' +
+                '<div class="stop-note-actions">' +
+                  '<span class="stop-note-hint">Auto-saves offline &amp; syncs with Irya</span>' +
+                  '<div style="display:flex;gap:8px;">' +
+                    '<button type="button" class="btn btn-sm" data-action="clear-stop-note" data-item-id="' + s.id + '">Clear Note</button>' +
+                    '<button type="button" class="btn btn-sm btn-teal" data-action="toggle-stop-note" data-item-id="' + s.id + '">Done</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        /* Collapsible Inline Edit Form for Custom Stops */
+        if (s.isCustom) {
+          var curTag = (s.tags && s.tags[0]) || 'cafes';
+          var curHighlights = (s.highlights || []).join(', ');
+          html +=
+            '<div class="edit-custom-drawer collapsible-grid no-print" id="edit-custom-drawer-' + s.id + '" aria-hidden="true">' +
+              '<div class="collapsible-inner">' +
+                '<div class="edit-custom-inner">' +
+                  '<form data-edit-custom-form="' + s.id + '" data-day="' + dayNum + '" novalidate>' +
+                    '<h4 class="add-stop-form-title" style="margin-bottom:10px;">Edit Custom Stop</h4>' +
+                    '<div class="add-stop-grid">' +
+                      '<div class="form-field span-2">' +
+                        '<label for="ec-title-' + s.id + '">Stop Name *</label>' +
+                        '<input type="text" id="ec-title-' + s.id + '" name="title" class="text-input" value="' + escapeHtml(s.title) + '" required />' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="ec-slot-' + s.id + '">Time Slot</label>' +
+                        '<select id="ec-slot-' + s.id + '" name="slot" class="form-select">' +
+                          '<option value="Morning"' + (s.slot === 'Morning' ? ' selected' : '') + '>Morning</option>' +
+                          '<option value="Afternoon"' + (s.slot === 'Afternoon' ? ' selected' : '') + '>Afternoon</option>' +
+                          '<option value="Evening"' + (s.slot === 'Evening' ? ' selected' : '') + '>Evening</option>' +
+                          '<option value="Night"' + (s.slot === 'Night' ? ' selected' : '') + '>Night</option>' +
+                        '</select>' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="ec-time-' + s.id + '">Time Window</label>' +
+                        '<input type="text" id="ec-time-' + s.id + '" name="time" class="text-input" value="' + escapeHtml(s.time) + '" />' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="ec-tag-' + s.id + '">Experience Category</label>' +
+                        '<select id="ec-tag-' + s.id + '" name="tag" class="form-select">' +
+                          '<option value="cafes"' + (curTag === 'cafes' ? ' selected' : '') + '>Cafes &amp; Food</option>' +
+                          '<option value="sunset"' + (curTag === 'sunset' ? ' selected' : '') + '>Sunset &amp; Beach</option>' +
+                          '<option value="nightlife"' + (curTag === 'nightlife' ? ' selected' : '') + '>Nightlife &amp; Casino</option>' +
+                          '<option value="scuba"' + (curTag === 'scuba' ? ' selected' : '') + '>Scuba &amp; Lagoon</option>' +
+                          '<option value="bioluminescence"' + (curTag === 'bioluminescence' ? ' selected' : '') + '>Bioluminescence</option>' +
+                        '</select>' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="ec-map-' + s.id + '">Maps Location</label>' +
+                        '<input type="text" id="ec-map-' + s.id + '" name="mapQuery" class="text-input" value="' + escapeHtml(s.mapQuery || '') + '" />' +
+                      '</div>' +
+                      '<div class="form-field span-2">' +
+                        '<label for="ec-try-' + s.id + '">What to Try / Highlights (comma-separated)</label>' +
+                        '<input type="text" id="ec-try-' + s.id + '" name="highlights" class="text-input" value="' + escapeHtml(curHighlights) + '" />' +
+                      '</div>' +
+                      '<div class="form-field">' +
+                        '<label for="ec-est-' + s.id + '">Est. ₹</label>' +
+                        '<input type="text" inputmode="numeric" id="ec-est-' + s.id + '" name="est" class="text-input tabular" value="' + escapeHtml(String(s.est || 0)) + '" />' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="add-stop-actions">' +
+                      '<button type="submit" class="btn btn-sm btn-teal">Save Changes</button>' +
+                      '<button type="button" class="btn btn-sm" data-action="toggle-edit-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">Cancel</button>' +
+                    '</div>' +
+                  '</form>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
         }
 
         html +=
@@ -4324,6 +4895,29 @@
         container.innerHTML = html;
       }
 
+      function renderCategoryBreakdown() {
+        var container = document.getElementById('category-breakdown-list');
+        if (!container) return;
+        var html = '';
+        for (var i = 0; i < SPEND_CATEGORIES.length; i++) {
+          var cat = SPEND_CATEGORIES[i];
+          html +=
+            '<div class="cat-row">' +
+              '<div class="cat-row-top">' +
+                '<span class="cat-name">' + escapeHtml(cat.label) + '</span>' +
+                '<span class="cat-values tabular">' +
+                  '<span class="cat-amount" data-cat-amount="' + cat.id + '">₹0</span>' +
+                  '<span class="cat-pct" data-cat-pct="' + cat.id + '">0%</span>' +
+                '</span>' +
+              '</div>' +
+              '<div class="cat-bar-track" aria-hidden="true">' +
+                '<div class="cat-bar-fill ' + cat.barClass + '" data-cat-fill="' + cat.id + '"></div>' +
+              '</div>' +
+            '</div>';
+        }
+        container.innerHTML = html;
+      }
+
       function renderBudgetRollupTable() {
         var tbody = document.getElementById('budget-rollup-tbody');
         var html = '';
@@ -4533,11 +5127,34 @@
         body.setAttribute('aria-hidden', state.packingOpen ? 'false' : 'true');
       }
 
+      function stopMatchesSearch(s, d, qLower) {
+        if (!qLower) return true;
+        var haystack = [
+          s.title || '',
+          s.desc || '',
+          (s.highlights || []).join(' '),
+          s.slot || '',
+          s.time || '',
+          d.region || '',
+          d.shortDate || '',
+          'day ' + d.day,
+          state.stopNotes[s.id] || ''
+        ].join(' ').toLowerCase();
+        return haystack.indexOf(qLower) !== -1;
+      }
+
       function syncDayAndFilterUI(shouldScrollDayPill) {
+        var qTrimmed = String(searchQuery || '').trim();
+        var qLower = qTrimmed.toLowerCase();
+        var isSearching = qLower.length > 0;
+
+        var clearBtn = document.getElementById('btn-clear-search');
+        if (clearBtn) clearBtn.classList.toggle('is-visible', isSearching);
+
         var pills = document.querySelectorAll('.day-pill');
         for (var i = 0; i < pills.length; i++) {
           var pDay = Number(pills[i].getAttribute('data-day'));
-          var active = !state.showAllDays && pDay === state.activeDay;
+          var active = !isSearching && !state.showAllDays && pDay === state.activeDay;
           pills[i].classList.toggle('is-active', active);
           pills[i].setAttribute('aria-current', active ? 'page' : 'false');
           if (active && shouldScrollDayPill && pills[i].scrollIntoView) {
@@ -4547,7 +5164,7 @@
 
         var allBtn = document.getElementById('btn-show-all-days');
         if (allBtn) {
-          allBtn.classList.toggle('is-active', state.showAllDays);
+          allBtn.classList.toggle('is-active', state.showAllDays && !isSearching);
           allBtn.setAttribute('aria-pressed', state.showAllDays ? 'true' : 'false');
           allBtn.textContent = state.showAllDays ? 'Showing All 8 Days' : 'Show All 8 Days';
         }
@@ -4561,13 +5178,13 @@
         var activeFilterObj = EXPERIENCE_FILTERS.find(function (x) { return x.id === state.activeFilter; });
         var filterLabel = activeFilterObj ? activeFilterObj.label : 'All Stops';
 
+        var totalSearchMatches = 0;
+        var matchingDayCount = 0;
+
         for (var dIdx = 0; dIdx < DAYS.length; dIdx++) {
           var d = DAYS[dIdx];
           var section = document.getElementById('day-section-' + d.day);
           if (!section) continue;
-
-          var isVisibleDay = state.showAllDays || d.day === state.activeDay;
-          section.classList.toggle('screen-hidden', !isVisibleDay);
 
           var allDayStops = getStopsForDay(d.day);
           var visibleCount = 0;
@@ -4575,7 +5192,9 @@
           for (var sIdx = 0; sIdx < allDayStops.length; sIdx++) {
             var s = allDayStops[sIdx];
             var card = section.querySelector('[data-stop-card="' + s.id + '"]');
-            var matches = state.activeFilter === 'all' || s.tags.indexOf(state.activeFilter) !== -1;
+            var matchesFilter = state.activeFilter === 'all' || s.tags.indexOf(state.activeFilter) !== -1;
+            var matchesSearch = stopMatchesSearch(s, d, qLower);
+            var matches = matchesFilter && matchesSearch;
             if (card) {
               card.classList.toggle('is-filtered-out', !matches);
             }
@@ -4583,6 +5202,11 @@
               visibleCount++;
               visibleStopIds.push(s.id);
             }
+          }
+
+          if (visibleCount > 0) {
+            totalSearchMatches += visibleCount;
+            matchingDayCount++;
           }
 
           for (var tIdx = 0; tIdx < allDayStops.length; tIdx++) {
@@ -4594,10 +5218,19 @@
             connector.classList.toggle('is-filtered-out', !showConn);
           }
 
+          var isVisibleDay = isSearching
+            ? visibleCount > 0
+            : (state.showAllDays || d.day === state.activeDay);
+
+          if (!isSearching && state.showAllDays && state.activeFilter !== 'all' && visibleCount === 0) {
+            isVisibleDay = false;
+          }
+          section.classList.toggle('screen-hidden', !isVisibleDay);
+
           var emptyBox = section.querySelector('[data-day-empty="' + d.day + '"]');
           var emptyMsg = section.querySelector('[data-day-empty-msg="' + d.day + '"]');
           if (emptyBox) {
-            var showEmpty = visibleCount === 0 && !state.showAllDays;
+            var showEmpty = !isSearching && visibleCount === 0 && !state.showAllDays;
             emptyBox.classList.toggle('is-visible', showEmpty);
             if (showEmpty && emptyMsg) {
               var matchingDays = [];
@@ -4612,9 +5245,33 @@
                 'No "' + filterLabel + '" stops on Day ' + d.day +
                 (matchingDays.length ? '. Found on ' + matchingDays.join(', ') + '.' : '.');
             }
-            if (state.showAllDays && state.activeFilter !== 'all' && visibleCount === 0) {
-              section.classList.add('screen-hidden');
-            }
+          }
+        }
+
+        var statusBar = document.getElementById('search-status-bar');
+        var statusText = document.getElementById('search-status-text');
+        if (statusBar && statusText) {
+          statusBar.classList.toggle('is-visible', isSearching);
+          if (isSearching) {
+            statusText.textContent = totalSearchMatches === 0
+              ? 'No stops matching "' + qTrimmed + '" across all 8 days'
+              : totalSearchMatches + ' ' + (totalSearchMatches === 1 ? 'stop' : 'stops') +
+                ' across ' + matchingDayCount + ' ' + (matchingDayCount === 1 ? 'day' : 'days') +
+                ' matching "' + qTrimmed + '"' +
+                (state.activeFilter !== 'all' ? ' · Filter: ' + filterLabel : '');
+          }
+        }
+
+        var globalEmpty = document.getElementById('search-empty-state');
+        var globalEmptyText = document.getElementById('search-empty-text');
+        if (globalEmpty) {
+          var showGlobalEmpty = isSearching && totalSearchMatches === 0;
+          globalEmpty.classList.toggle('is-visible', showGlobalEmpty);
+          if (showGlobalEmpty && globalEmptyText) {
+            globalEmptyText.textContent =
+              'No stops match "' + qTrimmed + '"' +
+              (state.activeFilter !== 'all' ? ' under "' + filterLabel + '"' : '') +
+              ' across all 8 days.';
           }
         }
 
@@ -4792,6 +5449,7 @@
 
       function syncTotalsInPlace() {
         var items = getAllBudgetItems();
+        var budgetCap = getBudgetCap();
         var estTotal = 0;
         var actualTotal = 0;
         var projectedTotal = 0;
@@ -4800,6 +5458,8 @@
         var dayEsts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
         var dayActuals = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
         var dayLoggedCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
+
+        var catTotals = { stays: 0, flights: 0, dining: 0, activities: 0, transit: 0 };
 
         var prepaidTotal = 0;
         var prepaidCount = 0;
@@ -4815,6 +5475,11 @@
 
           estTotal += item.est;
           projectedTotal += activeCost;
+
+          var catId = getItemSpendCategory(item);
+          if (catTotals[catId] !== undefined) {
+            catTotals[catId] += activeCost;
+          }
 
           if (parsedActual !== null) {
             actualTotal += parsedActual;
@@ -4862,17 +5527,22 @@
           }
         }
 
-        /* Update Primary KPI Cards */
+        /* Update Primary KPI Cards & Tab Badge */
         var kpiEst = document.getElementById('kpi-estimated');
         var kpiEstSub = document.getElementById('kpi-estimated-sub');
         var kpiAct = document.getElementById('kpi-actual');
         var kpiActSub = document.getElementById('kpi-actual-sub');
+        var kpiCapLabel = document.getElementById('kpi-cap-label');
         var kpiBuf = document.getElementById('kpi-buffer');
         var kpiBufSub = document.getElementById('kpi-buffer-sub');
         var barFill = document.getElementById('kpi-bar-fill');
+        var tabBudgetBadge = document.getElementById('tab-budget-badge');
 
-        var buffer = BUDGET_CAP - projectedTotal;
+        var buffer = budgetCap - projectedTotal;
         var isOver = buffer < 0;
+
+        if (tabBudgetBadge) tabBudgetBadge.textContent = formatCapBadge(budgetCap);
+        if (kpiCapLabel) kpiCapLabel.textContent = 'Remaining Buffer (Cap: ' + formatINR(budgetCap) + ')';
 
         if (kpiEst) kpiEst.textContent = formatINR(estTotal);
         if (kpiEstSub) {
@@ -4894,12 +5564,26 @@
             : 'Based on estimated total';
           kpiBufSub.textContent = isOver
             ? formatINR(Math.abs(buffer)) + ' over cap · ' + activeLabel
-            : 'Within ₹1,60,000 cap · ' + activeLabel;
+            : 'Within ' + formatINR(budgetCap) + ' cap · ' + activeLabel;
         }
         if (barFill) {
-          var pct = Math.min(100, Math.max(0, Math.round((projectedTotal / BUDGET_CAP) * 100)));
+          var pct = Math.min(100, Math.max(0, Math.round((projectedTotal / budgetCap) * 100)));
           barFill.style.width = pct + '%';
           barFill.classList.toggle('is-over', isOver);
+        }
+
+        /* Update 5-Category Spend Breakdown */
+        for (var ci = 0; ci < SPEND_CATEGORIES.length; ci++) {
+          var cId = SPEND_CATEGORIES[ci].id;
+          var cVal = catTotals[cId] || 0;
+          var cRatio = projectedTotal > 0 ? Math.min(1, Math.max(0, cVal / projectedTotal)) : 0;
+          var cPct = Math.round(cRatio * 100);
+          var cAmtEl = document.querySelector('[data-cat-amount="' + cId + '"]');
+          var cPctEl = document.querySelector('[data-cat-pct="' + cId + '"]');
+          var cFillEl = document.querySelector('[data-cat-fill="' + cId + '"]');
+          if (cAmtEl) cAmtEl.textContent = formatINR(cVal);
+          if (cPctEl) cPctEl.textContent = cPct + '%';
+          if (cFillEl) cFillEl.style.transform = 'scaleX(' + cRatio.toFixed(4) + ')';
         }
 
         /* Update Cash to Carry vs. Pre-Paid Split */
@@ -4920,6 +5604,13 @@
         if (elIslSub) elIslSub.textContent = islandCashCount + ' items · Carry physical cash to Agatti';
         if (elAtm) elAtm.textContent = formatINR(islandCashTotal + cashBufNum);
 
+        /* Update Reset All Amounts Button */
+        var resetAllAmtBtn = document.getElementById('btn-reset-all-amounts');
+        if (resetAllAmtBtn) {
+          resetAllAmtBtn.disabled = loggedCount === 0;
+          if (loggedCount === 0) disarmResetButton(resetAllAmtBtn);
+        }
+
         /* Update Table Footer */
         var tEst = document.getElementById('tfoot-est');
         var tAct = document.getElementById('tfoot-actual');
@@ -4927,6 +5618,20 @@
         if (tEst) tEst.textContent = formatINR(estTotal);
         if (tAct) tAct.textContent = formatINR(actualTotal);
         if (tProj) tProj.textContent = formatINR(projectedTotal);
+      }
+
+      function syncStopNoteUI(stopId) {
+        var val = (state.stopNotes[stopId] || '').trim();
+        var hasNote = val.length > 0;
+        var preview = document.querySelector('[data-stop-note-preview="' + stopId + '"]');
+        var textEl = document.querySelector('[data-stop-note-text="' + stopId + '"]');
+        var btn = document.querySelector('[data-note-btn="' + stopId + '"]');
+        if (preview) preview.classList.toggle('has-note', hasNote);
+        if (textEl) textEl.textContent = val;
+        if (btn) {
+          btn.classList.toggle('has-note', hasNote);
+          btn.textContent = hasNote ? 'Edit Note' : 'Note';
+        }
       }
 
       function syncAllInputsFromState() {
@@ -4944,6 +5649,16 @@
         var bufInput = document.getElementById('island-cash-buffer');
         if (bufInput) {
           bufInput.value = state.islandCashBuffer !== undefined ? String(state.islandCashBuffer) : '';
+        }
+        var capInput = document.getElementById('budget-cap-input');
+        if (capInput) {
+          capInput.value = String(getBudgetCap());
+        }
+        var noteInputs = document.querySelectorAll('textarea[data-input="stop-note"]');
+        for (var n = 0; n < noteInputs.length; n++) {
+          var nid = noteInputs[n].getAttribute('data-item-id');
+          noteInputs[n].value = state.stopNotes[nid] || '';
+          syncStopNoteUI(nid);
         }
       }
 
@@ -4975,7 +5690,8 @@
             variance !== '' ? String(variance) : ''
           ]);
         }
-        rows.push(['TOTAL', 'Budget Cap: ' + BUDGET_CAP, 'Grand Total', '', String(estTotal), String(actTotal), String(projTotal), String(BUDGET_CAP - projTotal) + ' remaining buffer']);
+        var curCap = getBudgetCap();
+        rows.push(['TOTAL', 'Budget Cap: ' + curCap, 'Grand Total', '', String(estTotal), String(actTotal), String(projTotal), String(curCap - projTotal) + ' remaining buffer']);
 
         var csv = rows.map(function (r) {
           return r.map(function (cell) {
@@ -4991,6 +5707,7 @@
 
       function copyBudgetSummary() {
         var items = getAllBudgetItems();
+        var curCap = getBudgetCap();
         var estTotal = 0;
         var actTotal = 0;
         var projTotal = 0;
@@ -5014,13 +5731,13 @@
           else goaUpiTotal += active;
         }
 
-        var buffer = BUDGET_CAP - projTotal;
+        var buffer = curCap - projTotal;
         var cashBuf = parseActualValue(state.islandCashBuffer) || 0;
         var lines = [
           'Astitva & Irya — Goa & Lakshadweep Honeymoon (Mar 6–13, 2027)',
           'Atoll Stay Tier: ' + getAtollStayTitle(),
           '----------------------------------------',
-          'Budget Cap: ' + formatINR(BUDGET_CAP),
+          'Budget Cap: ' + formatINR(curCap),
           'Estimated Total: ' + formatINR(estTotal),
           'Logged Actual Spend (' + logged + '/' + items.length + '): ' + formatINR(actTotal),
           'Active Projected Total: ' + formatINR(projTotal),
@@ -5167,6 +5884,60 @@
           return;
         }
 
+        if (action === 'clear-search') {
+          searchQuery = '';
+          var searchEl = document.getElementById('itinerary-search-input');
+          if (searchEl) searchEl.value = '';
+          syncDayAndFilterUI(false);
+          return;
+        }
+
+        if (action === 'toggle-stop-note') {
+          var noteStopId = target.getAttribute('data-item-id');
+          var noteDrawer = document.getElementById('stop-note-drawer-' + noteStopId);
+          var noteBtn = document.querySelector('[data-note-btn="' + noteStopId + '"]');
+          if (noteDrawer) {
+            var openingNote = !noteDrawer.classList.contains('is-open');
+            noteDrawer.classList.toggle('is-open', openingNote);
+            noteDrawer.setAttribute('aria-hidden', openingNote ? 'false' : 'true');
+            if (noteBtn) noteBtn.setAttribute('aria-expanded', openingNote ? 'true' : 'false');
+            if (openingNote) {
+              var noteInput = document.getElementById('stop-note-input-' + noteStopId);
+              if (noteInput) noteInput.focus();
+            }
+          }
+          return;
+        }
+
+        if (action === 'clear-stop-note') {
+          var clearNoteId = target.getAttribute('data-item-id');
+          delete state.stopNotes[clearNoteId];
+          saveState();
+          var clearTa = document.getElementById('stop-note-input-' + clearNoteId);
+          if (clearTa) clearTa.value = '';
+          syncStopNoteUI(clearNoteId);
+          if (searchQuery.trim()) syncDayAndFilterUI(false);
+          showToast('Stop note cleared.');
+          return;
+        }
+
+        if (action === 'toggle-edit-custom-stop') {
+          var editId = target.getAttribute('data-item-id');
+          var editDrawer = document.getElementById('edit-custom-drawer-' + editId);
+          var editBtn = document.querySelector('[data-action="toggle-edit-custom-stop"][data-item-id="' + editId + '"]');
+          if (editDrawer) {
+            var openingEdit = !editDrawer.classList.contains('is-open');
+            editDrawer.classList.toggle('is-open', openingEdit);
+            editDrawer.setAttribute('aria-hidden', openingEdit ? 'false' : 'true');
+            if (editBtn) editBtn.setAttribute('aria-expanded', openingEdit ? 'true' : 'false');
+            if (openingEdit) {
+              var editTitleInput = document.getElementById('ec-title-' + editId);
+              if (editTitleInput) editTitleInput.focus();
+            }
+          }
+          return;
+        }
+
         if (action === 'delete-custom-stop') {
           var delId = target.getAttribute('data-item-id');
           var delDay = Number(target.getAttribute('data-day'));
@@ -5174,6 +5945,7 @@
           delete state.checkedStops[delId];
           delete state.actuals[delId];
           delete state.paymentModes[delId];
+          delete state.stopNotes[delId];
           saveState();
           if (delDay >= 1 && delDay <= 8) renderDayStopsFlow(delDay);
           renderBudgetRollupTable();
@@ -5362,6 +6134,78 @@
           return;
         }
 
+        if (action === 'toggle-edit-cap') {
+          var capDrawer = document.getElementById('cap-edit-drawer');
+          var capBtn = document.getElementById('btn-edit-cap');
+          var capInputEl = document.getElementById('budget-cap-input');
+          if (capDrawer) {
+            var openingCap = !capDrawer.classList.contains('is-open');
+            capDrawer.classList.toggle('is-open', openingCap);
+            capDrawer.setAttribute('aria-hidden', openingCap ? 'false' : 'true');
+            if (capBtn) capBtn.setAttribute('aria-expanded', openingCap ? 'true' : 'false');
+            if (openingCap && capInputEl) {
+              capInputEl.value = String(getBudgetCap());
+              capInputEl.focus();
+              capInputEl.select();
+            }
+          }
+          return;
+        }
+
+        if (action === 'save-budget-cap') {
+          var capIn = document.getElementById('budget-cap-input');
+          var rawCap = capIn ? capIn.value.replace(/[^0-9]/g, '') : '';
+          var numCap = Number(rawCap);
+          if (!rawCap || !isFinite(numCap) || numCap < 10000) {
+            showToast('Enter a budget cap of at least ₹10,000.');
+            if (capIn) capIn.focus();
+            return;
+          }
+          state.budgetCap = sanitizeBudgetCap(numCap);
+          saveState();
+          var closeCapDrawer = document.getElementById('cap-edit-drawer');
+          var closeCapBtn = document.getElementById('btn-edit-cap');
+          if (closeCapDrawer) {
+            closeCapDrawer.classList.remove('is-open');
+            closeCapDrawer.setAttribute('aria-hidden', 'true');
+          }
+          if (closeCapBtn) closeCapBtn.setAttribute('aria-expanded', 'false');
+          syncTotalsInPlace();
+          showToast('Budget cap updated to ' + formatINR(state.budgetCap) + '.');
+          return;
+        }
+
+        if (action === 'reset-budget-cap') {
+          state.budgetCap = DEFAULT_BUDGET_CAP;
+          saveState();
+          var defCapIn = document.getElementById('budget-cap-input');
+          if (defCapIn) defCapIn.value = String(DEFAULT_BUDGET_CAP);
+          var defCapDrawer = document.getElementById('cap-edit-drawer');
+          var defCapBtn = document.getElementById('btn-edit-cap');
+          if (defCapDrawer) {
+            defCapDrawer.classList.remove('is-open');
+            defCapDrawer.setAttribute('aria-hidden', 'true');
+          }
+          if (defCapBtn) defCapBtn.setAttribute('aria-expanded', 'false');
+          syncTotalsInPlace();
+          showToast('Budget cap reset to ₹1,60,000.');
+          return;
+        }
+
+        if (action === 'reset-all-amounts') {
+          armOrRunReset(target, function () {
+            state.actuals = {};
+            saveState();
+            var allActualInputs = document.querySelectorAll('input[data-input="actual"]');
+            for (var ai = 0; ai < allActualInputs.length; ai++) {
+              allActualInputs[ai].value = '';
+            }
+            syncTotalsInPlace();
+            showToast('All logged Actual ₹ amounts reset.');
+          });
+          return;
+        }
+
         if (action === 'export-csv') {
           exportCSV();
           return;
@@ -5373,10 +6217,70 @@
         }
       });
 
-      /* Submit Handler for Inline "+ Add Custom Stop" Forms */
+      /* Submit Handler for Inline "+ Add Custom Stop" and "Edit Custom Stop" Forms */
       document.addEventListener('submit', function (e) {
         var form = e.target;
-        if (!form || !form.hasAttribute('data-add-stop-form')) return;
+        if (!form) return;
+
+        if (form.hasAttribute('data-edit-custom-form')) {
+          e.preventDefault();
+          var editId = form.getAttribute('data-edit-custom-form');
+          var editDay = Number(form.getAttribute('data-day'));
+          var idx = -1;
+          for (var ci = 0; ci < state.customStops.length; ci++) {
+            if (state.customStops[ci].id === editId) {
+              idx = ci;
+              break;
+            }
+          }
+          if (idx === -1) return;
+
+          var eTitleInput = form.querySelector('input[name="title"]');
+          var eTitle = eTitleInput ? eTitleInput.value.trim() : '';
+          if (!eTitle) {
+            showToast('Please enter a stop name.');
+            if (eTitleInput) eTitleInput.focus();
+            return;
+          }
+
+          var eSlot = (form.querySelector('select[name="slot"]') || {}).value || 'Afternoon';
+          var eTime = ((form.querySelector('input[name="time"]') || {}).value || '').trim();
+          var eTag = (form.querySelector('select[name="tag"]') || {}).value || 'cafes';
+          var eMapQuery = ((form.querySelector('input[name="mapQuery"]') || {}).value || '').trim();
+          var eTryRaw = ((form.querySelector('input[name="highlights"]') || {}).value || '').trim();
+          var eEstRaw = ((form.querySelector('input[name="est"]') || {}).value || '').replace(/[^0-9]/g, '');
+
+          var eHighlights = eTryRaw
+            ? eTryRaw.split(',').map(function (x) { return x.trim(); }).filter(Boolean)
+            : ['Spontaneous honeymoon stop'];
+
+          var updated = sanitizeCustomStop({
+            id: editId,
+            day: editDay,
+            slot: eSlot,
+            time: eTime || 'Flexible',
+            title: eTitle,
+            desc: eTryRaw ? ('Added to Day ' + editDay + ' · ' + eTryRaw) : ('Spontaneous custom stop added to Day ' + editDay + '.'),
+            highlights: eHighlights,
+            mapQuery: eMapQuery || (eTitle + (editDay <= 3 ? ' North Goa' : ' Lakshadweep')),
+            est: eEstRaw ? Number(eEstRaw) : 0,
+            tags: [eTag]
+          });
+          if (!updated) return;
+
+          state.customStops[idx] = updated;
+          saveState();
+          renderDayStopsFlow(editDay);
+          renderBudgetRollupTable();
+          syncAtollTierUI();
+          syncAllCheckboxesUI();
+          syncDayAndFilterUI(false);
+          syncTotalsInPlace();
+          showToast('Updated "' + updated.title + '".');
+          return;
+        }
+
+        if (!form.hasAttribute('data-add-stop-form')) return;
         e.preventDefault();
 
         var dayNum = Number(form.getAttribute('data-add-stop-form'));
@@ -5486,6 +6390,46 @@
           syncPhoneLink(wKey, el.value);
           return;
         }
+
+        if (inputType === 'itinerary-search') {
+          searchQuery = el.value || '';
+          syncDayAndFilterUI(false);
+          return;
+        }
+
+        if (inputType === 'stop-note') {
+          var noteId = el.getAttribute('data-item-id');
+          var noteVal = String(el.value || '').slice(0, 400);
+          if (noteVal.trim() === '') {
+            delete state.stopNotes[noteId];
+          } else {
+            state.stopNotes[noteId] = noteVal.trim();
+          }
+          saveState();
+          syncStopNoteUI(noteId);
+          return;
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        var el = e.target;
+        if (!el) return;
+        if (el.id === 'itinerary-search-input' && e.key === 'Escape' && searchQuery) {
+          searchQuery = '';
+          el.value = '';
+          syncDayAndFilterUI(false);
+          return;
+        }
+        if (el.id === 'budget-cap-input') {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            var saveCapBtn = document.querySelector('[data-action="save-budget-cap"]');
+            if (saveCapBtn) saveCapBtn.click();
+          } else if (e.key === 'Escape') {
+            var cancelCapBtn = document.getElementById('btn-edit-cap');
+            if (cancelCapBtn) cancelCapBtn.click();
+          }
+        }
       });
 
       /* Checkbox Change Delegation */
@@ -5526,6 +6470,7 @@
       renderWalletFields('emergency-wallet-grid', EMERGENCY_FIELDS);
       renderMasterChecklist();
       renderPackingChecklist();
+      renderCategoryBreakdown();
       renderBudgetRollupTable();
 
       syncClimateUI();
