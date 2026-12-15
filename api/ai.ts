@@ -2,9 +2,21 @@ import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
 const MODEL_NAME = 'gemini-4-hydrogen';
 const TRANSCRIBE_MODEL = 'gemini-3.5-transcribe';
-const ALLOWED_MODES = new Set(['expense', 'concierge', 'recap', 'transcribe']);
+const ALLOWED_MODES = new Set(['expense', 'concierge', 'recap', 'transcribe', 'wallet_scan']);
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_WALLET_DOC_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 const ALLOWED_AUDIO_MIME_TYPES = new Set(['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg']);
+const ALLOWED_WALLET_KEYS = new Set([
+  'pnr_del_gox',
+  'pnr_gox_agx',
+  'pnr_return',
+  'permit_number',
+  'goa_stay',
+  'boat_coord',
+  'agatti_port',
+  'fly91_desk',
+]);
+const ALLOWED_MASTER_CHECK_IDS = new Set(['mc_1', 'mc_2', 'mc_3', 'mc_4', 'mc_5']);
 const ALLOWED_PAY_MODES = new Set(['prepaid', 'goa_upi', 'island_cash']);
 const ALLOWED_SLOTS = new Set(['Morning', 'Afternoon', 'Evening', 'Night']);
 const ALLOWED_TAGS = new Set(['cafes', 'sunset', 'nightlife', 'scuba', 'bioluminescence']);
@@ -175,6 +187,9 @@ export async function handleAiRequest(payload: unknown): Promise<AiHandlerResult
     }
     if (mode === 'transcribe') {
       return await runTranscribe(ai, reqObj);
+    }
+    if (mode === 'wallet_scan') {
+      return await runWalletScan(ai, reqObj);
     }
     return await runRecap(ai, reqObj);
   } catch (err) {
@@ -471,6 +486,155 @@ async function runRecap(ai: GoogleGenAI, reqObj: Record<string, unknown>): Promi
         scope,
         headline: clampText(parsed.headline, 100) || 'Goa & Lakshadweep Honeymoon Notes',
         body: clampText(parsed.body, 3000) || '',
+      },
+    },
+  };
+}
+
+async function runWalletScan(ai: GoogleGenAI, reqObj: Record<string, unknown>): Promise<AiHandlerResult> {
+  const pastedText = clampText(reqObj.text, 2500);
+  const rawDoc = reqObj.document as { mimeType?: unknown; data?: unknown } | undefined;
+  let docPart: { inlineData: { mimeType: string; data: string } } | null = null;
+
+  if (rawDoc && typeof rawDoc === 'object') {
+    const mimeType = clampText(rawDoc.mimeType, 60).toLowerCase();
+    const base64Data = String(rawDoc.data || '').trim();
+    if (!ALLOWED_WALLET_DOC_MIME_TYPES.has(mimeType)) {
+      return { status: 400, body: { error: 'Please upload a JPG, PNG, WebP image, or a PDF ticket/permit.' } };
+    }
+    if (!base64Data || base64Data.length > MAX_IMAGE_BASE64_CHARS || !/^[A-Za-z0-9+/=]+$/.test(base64Data)) {
+      return { status: 400, body: { error: 'Document is invalid or too large (keep PDFs under 2.5 MB or upload a screenshot).' } };
+    }
+    docPart = {
+      inlineData: {
+        mimeType,
+        data: base64Data,
+      },
+    };
+  }
+
+  if (!pastedText && !docPart) {
+    return { status: 400, body: { error: 'Attach a ticket/permit photo or PDF, or paste a booking confirmation first.' } };
+  }
+
+  const rawCurrent = reqObj.currentWallet;
+  const currentWallet: Record<string, string> = {};
+  if (rawCurrent && typeof rawCurrent === 'object' && !Array.isArray(rawCurrent)) {
+    const curObj = rawCurrent as Record<string, unknown>;
+    for (const key of ALLOWED_WALLET_KEYS) {
+      const val = clampText(curObj[key], 180);
+      if (val) currentWallet[key] = val;
+    }
+  }
+
+  const promptText =
+    'Extract booking, flight, hotel, permit, and coordinator contact details for Astitva & Irya\'s March 6–13, 2027 honeymoon (North Goa Days 1–3, Agatti/Bangaram/Thinnakara Lakshadweep Days 4–8).\n\n' +
+    'Target Booking Wallet keys (ONLY emit keys clearly found in the attached document or pasted text; NEVER guess or invent values):\n' +
+    '- pnr_del_gox: Outbound Delhi (DEL) to Goa Mopa (GOX) flight PNR & flight number (Mar 6, e.g. IndiGo 6E / Air India Express IX).\n' +
+    '- pnr_gox_agx: Outbound Goa Mopa (GOX) to Agatti (AGX) FLY91 IC 1702 PNR (Mar 9).\n' +
+    '- pnr_return: Return flights AGX -> GOX (FLY91 IC 1703) and/or GOX -> DEL (IndiGo 6E 2413) on Mar 13. If currentWallet already has one return leg PNR and this document has the other return leg, merge both cleanly like "IC 1703: XXX / 6E 2413: YYY" so nothing is lost.\n' +
+    '- permit_number: Lakshadweep Entry Permit number/ID (include listed islands briefly if helpful).\n' +
+    '- goa_stay: North Goa hotel/villa/boutique stay name, area/address, and booking ref if shown.\n' +
+    '- boat_coord: Agatti / Bangaram speedboat coordinator or resort transfer contact name + phone number.\n' +
+    '- agatti_port: Agatti Port Control or Agatti/Bangaram resort emergency phone number.\n' +
+    '- fly91_desk: FLY91 airline customer desk / Agatti or Mopa station phone number.\n\n' +
+    'Optional Pre-Trip Master Checklist ID (return "" if not clearly confirmed by this document):\n' +
+    '- mc_1: Book 2N Bangaram/Thinnakara via SPORTS\n' +
+    '- mc_2: Book 2N Agatti full-board + scuba slot\n' +
+    '- mc_3: Book 3N North Goa stay in Assagao/Vagator\n' +
+    '- mc_4: Book DEL -> GOX -> AGX -> DEL flights\n' +
+    '- mc_5: Apply for Lakshadweep Entry Permit listing Agatti, Bangaram & Thinnakara\n\n' +
+    'Current saved wallet values (for safe merging only): ' + JSON.stringify(currentWallet) + '\n' +
+    'Pasted confirmation text: ' + (pastedText || '(None — read from attached document)');
+
+  const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
+  if (docPart) parts.push(docPart);
+  parts.push({ text: promptText });
+
+  const response = await generateWithRetry(() =>
+    ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: { parts },
+      config: {
+        systemInstruction:
+          'You are an exact, zero-hallucination travel document extractor for an Indian honeymoon Booking Wallet. Read flight e-tickets, hotel vouchers, Lakshadweep permits, and WhatsApp/SMS booking messages with high precision. Format phone numbers cleanly (e.g. +91 XXXXX XXXXX) and keep each extracted value concise and ready to copy at an airport desk. If scanning a Lakshadweep permit, note in documentCheck whether Agatti, Bangaram, and Thinnakara are all listed. Never fabricate missing PNRs or phone numbers.',
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            documentType: {
+              type: Type.STRING,
+              description: 'Short label like Flight E-Ticket, Lakshadweep Permit, Hotel Voucher, or Booking Message.',
+            },
+            summary: {
+              type: Type.STRING,
+              description: 'One short sentence explaining what was detected.',
+            },
+            documentCheck: {
+              type: Type.STRING,
+              description: 'Optional concise operational check (e.g. permit island coverage or baggage/check-in reminder), or empty string.',
+            },
+            suggestedMasterCheckId: {
+              type: Type.STRING,
+              description: 'One of mc_1, mc_2, mc_3, mc_4, mc_5 if clearly booked/confirmed, else empty string.',
+            },
+            fields: {
+              type: Type.ARRAY,
+              description: 'Zero or more extracted Booking Wallet updates.',
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  key: {
+                    type: Type.STRING,
+                    description: 'Exact wallet key from the allowed list.',
+                  },
+                  value: {
+                    type: Type.STRING,
+                    description: 'Clean extracted value ready to store in the wallet input (max 160 chars).',
+                  },
+                  note: {
+                    type: Type.STRING,
+                    description: 'Brief detail such as flight time, check-in date, or airline name (max 100 chars).',
+                  },
+                },
+                required: ['key', 'value', 'note'],
+              },
+            },
+          },
+          required: ['documentType', 'summary', 'documentCheck', 'suggestedMasterCheckId', 'fields'],
+        },
+      },
+    })
+  );
+
+  const parsed = safeParseJson(response.text);
+  const rawFields = Array.isArray(parsed.fields) ? parsed.fields.slice(0, 8) : [];
+  const seenKeys = new Set<string>();
+  const fields: Array<{ key: string; value: string; note: string }> = [];
+
+  for (const item of rawFields) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const key = clampText(obj.key, 32);
+    const value = clampText(obj.value, 180);
+    const note = clampText(obj.note, 120);
+    if (!ALLOWED_WALLET_KEYS.has(key) || !value || seenKeys.has(key)) continue;
+    seenKeys.add(key);
+    fields.push({ key, value, note });
+  }
+
+  const checkIdRaw = clampText(parsed.suggestedMasterCheckId, 16);
+
+  return {
+    status: 200,
+    body: {
+      scan: {
+        documentType: clampText(parsed.documentType, 60) || 'Booking Document',
+        summary: clampText(parsed.summary, 220) || (fields.length ? 'Extracted booking details ready to review.' : 'No matching wallet fields were detected in this document.'),
+        documentCheck: clampText(parsed.documentCheck, 240),
+        suggestedMasterCheckId: ALLOWED_MASTER_CHECK_IDS.has(checkIdRaw) ? checkIdRaw : '',
+        fields,
       },
     },
   };

@@ -2459,6 +2459,197 @@
       }
     }
 
+    /* Ticket, Hotel & Permit Scanner */
+    .wallet-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .wallet-head-row .section-head {
+      margin-bottom: 0;
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .ai-wallet-scanner-card {
+      transition: border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .ai-wallet-scanner-card.is-highlighted {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.22);
+    }
+
+    .ai-wallet-textarea {
+      width: 100%;
+      min-height: 74px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .ai-wallet-textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--teal-soft);
+    }
+
+    #ai-wallet-doc-thumb {
+      display: none;
+    }
+
+    .ai-pdf-icon {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--teal-dark);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .ai-pdf-icon.is-visible {
+      display: inline-flex;
+    }
+
+    .ai-status-link-btn {
+      margin-left: 8px;
+      min-height: 36px;
+      padding: 0 12px;
+      vertical-align: middle;
+    }
+
+    .ai-wallet-check-banner {
+      display: none;
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.48;
+    }
+
+    .ai-wallet-check-banner.is-visible {
+      display: block;
+    }
+
+    .ai-wallet-review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-wallet-review-row {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-wallet-review-row.is-unchecked {
+      opacity: 0.6;
+    }
+
+    .ai-wallet-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+    }
+
+    .ai-wallet-row-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .ai-wallet-row-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--teal);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ai-wallet-diff {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--teal-dark);
+    }
+
+    .ai-wallet-diff.is-replace {
+      color: var(--amber-dark);
+    }
+
+    .ai-wallet-row-note {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .ai-wallet-checklist-opt {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .ai-wallet-checklist-opt.is-visible {
+      display: flex;
+    }
+
+    .ai-wallet-checklist-opt input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--teal);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ai-wallet-empty-note {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
     .ai-starter-row {
       display: flex;
       flex-wrap: wrap;
@@ -4845,13 +5036,39 @@
       }
 
       .ai-upload-row .ai-file-label,
-      .ai-upload-row #btn-ai-expense {
+      .ai-upload-row #btn-ai-expense,
+      .ai-upload-row #btn-ai-wallet-scan {
         width: 100%;
         justify-content: center;
       }
 
       .ai-upload-row .ai-file-meta.is-visible {
         grid-column: 1 / -1;
+      }
+
+      .wallet-head-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .wallet-head-row .btn {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
+      }
+
+      .ai-wallet-review-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+
+      .ai-wallet-review-actions .btn {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
       }
 
       .ai-recap-controls {
@@ -5517,6 +5734,21 @@
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </button>
+              <button
+                type="button"
+                class="utility-toggle no-print"
+                id="btn-plan-scan-booking"
+                data-action="open-wallet-scanner"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 7V4h3"></path>
+                  <path d="M20 7V4h-3"></path>
+                  <path d="M4 17v3h3"></path>
+                  <path d="M20 17v3h-3"></path>
+                  <rect x="7" y="8" width="10" height="8" rx="1"></rect>
+                </svg>
+                <span>Scan Booking</span>
+              </button>
             </div>
           </div>
 
@@ -5649,10 +5881,22 @@
         </article>
 
         <!-- Live Booking & Permit Wallet -->
-        <article class="section-card print-wallet-card">
-          <div class="section-head">
-            <h2 class="section-title">Live Booking &amp; Permit Wallet</h2>
-            <p class="section-subtitle">Saves offline on both phones · optional in Keepsake PDF</p>
+        <article class="section-card print-wallet-card" id="wallet-section-card">
+          <div class="wallet-head-row">
+            <div class="section-head">
+              <h2 class="section-title">Live Booking &amp; Permit Wallet</h2>
+              <p class="section-subtitle">Saves offline on both phones · optional in Keepsake PDF</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-teal no-print" id="btn-wallet-open-scanner" data-action="open-wallet-scanner">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7V4h3"></path>
+                <path d="M20 7V4h-3"></path>
+                <path d="M4 17v3h3"></path>
+                <path d="M20 17v3h-3"></path>
+                <rect x="7" y="8" width="10" height="8" rx="1"></rect>
+              </svg>
+              <span>Scan Ticket / Permit</span>
+            </button>
           </div>
           <div class="wallet-grid" id="wallet-grid"></div>
         </article>
@@ -6045,7 +6289,64 @@
             </div>
           </article>
 
-          <!-- Tool 2: Trip Concierge & Weather Backup Planner -->
+          <!-- Tool 2: Ticket, Hotel & Permit Scanner for Booking Wallet -->
+          <article class="section-card ai-wallet-scanner-card" id="ai-wallet-scanner-card">
+            <div class="section-head">
+              <h2 class="section-title">Ticket, Hotel &amp; Permit Scanner</h2>
+              <p class="section-subtitle">Attach a flight e-ticket, hotel voucher, permit PDF/photo, or paste confirmation text to fill your Wallet</p>
+            </div>
+            <form id="ai-wallet-scan-form" data-ai-wallet-scan-form novalidate>
+              <div class="ai-input-row">
+                <label for="ai-wallet-scan-text" class="sr-only">Paste booking confirmation text</label>
+                <textarea
+                  id="ai-wallet-scan-text"
+                  class="ai-wallet-textarea"
+                  maxlength="2400"
+                  placeholder="Optional: paste an airline SMS, hotel booking confirmation, or boat coordinator WhatsApp message…"
+                ></textarea>
+                <div class="ai-upload-row">
+                  <label class="ai-file-label" for="ai-wallet-doc-input">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="12" y1="18" x2="12" y2="12"></line>
+                      <line x1="9" y1="15" x2="15" y2="15"></line>
+                    </svg>
+                    <span>Attach Ticket / PDF</span>
+                  </label>
+                  <input type="file" id="ai-wallet-doc-input" accept="image/jpeg,image/png,image/webp,application/pdf" class="sr-only" />
+                  <div class="ai-file-meta" id="ai-wallet-doc-meta">
+                    <img id="ai-wallet-doc-thumb" class="ai-receipt-thumb" alt="Booking document preview" />
+                    <span id="ai-wallet-pdf-icon" class="ai-pdf-icon" aria-hidden="true">PDF</span>
+                    <span id="ai-wallet-doc-name"></span>
+                    <button type="button" class="btn btn-sm" data-action="clear-ai-wallet-doc">Remove</button>
+                  </div>
+                  <button type="submit" class="btn btn-teal" id="btn-ai-wallet-scan" data-ai-submit>Scan Document</button>
+                </div>
+              </div>
+            </form>
+            <p class="ai-status-msg" id="ai-wallet-scan-status" role="status" aria-live="polite"></p>
+
+            <div class="ai-result-card" id="ai-wallet-scan-review" aria-live="polite">
+              <div class="ai-result-head">
+                <h3 class="ai-result-title" id="ai-wallet-review-title">Review Extracted Booking Details</h3>
+                <button type="button" class="btn btn-sm" data-action="dismiss-ai-wallet-scan">Dismiss</button>
+              </div>
+              <p class="ai-confidence-note" id="ai-wallet-review-summary"></p>
+              <div class="ai-wallet-check-banner" id="ai-wallet-review-check"></div>
+              <div class="ai-wallet-review-list" id="ai-wallet-review-list"></div>
+              <label class="ai-wallet-checklist-opt" id="ai-wallet-checklist-wrap" for="ai-wallet-checklist-cb">
+                <input type="checkbox" id="ai-wallet-checklist-cb" checked />
+                <span id="ai-wallet-checklist-label"></span>
+              </label>
+              <div class="add-stop-actions ai-wallet-review-actions" style="margin-top:14px;">
+                <button type="button" class="btn btn-teal" id="btn-apply-wallet-scan" data-action="apply-ai-wallet-scan">Save to Wallet</button>
+                <button type="button" class="btn" data-action="dismiss-ai-wallet-scan">Cancel</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tool 3: Trip Concierge & Weather Backup Planner -->
           <article class="section-card">
             <div class="section-head">
               <h2 class="section-title">Trip Concierge &amp; Weather Backup Planner</h2>
@@ -9426,10 +9727,12 @@
       /* ---------- Trip Assistant (Zero-Cost Gemini Backend) ---------- */
       var aiReceiptData = null;
       var aiPendingExpense = null;
+      var aiWalletDocData = null;
+      var aiPendingWalletScan = null;
       var aiConciergeSuggestions = [];
       var aiRecapStyle = 'journal';
       var aiLastRecapText = '';
-      var aiBusy = { expense: false, concierge: false, recap: false };
+      var aiBusy = { expense: false, walletScan: false, concierge: false, recap: false };
 
       function setAiStatus(elId, msg, isError) {
         var el = document.getElementById(elId);
@@ -9451,6 +9754,7 @@
           var btn = controls[i];
           var isBtnBusy =
             (btn.id === 'btn-ai-expense' && aiBusy.expense) ||
+            (btn.id === 'btn-ai-wallet-scan' && aiBusy.walletScan) ||
             ((btn.id === 'btn-ai-concierge' || btn.getAttribute('data-action') === 'ai-quick-prompt') && aiBusy.concierge) ||
             (btn.id === 'btn-ai-recap' && aiBusy.recap);
           btn.disabled = isOffline || isBtnBusy;
@@ -9881,6 +10185,410 @@
         if (noteInput) noteInput.value = '';
         clearAiReceipt();
         setAiStatus('ai-expense-status', 'Saved to your trip budget.', false);
+      }
+
+      /* ---------- Ticket, Hotel & Permit Scanner (Booking Wallet) ---------- */
+      function getWalletFieldMeta(key) {
+        for (var i = 0; i < WALLET_FIELDS.length; i++) {
+          if (WALLET_FIELDS[i].key === key) return WALLET_FIELDS[i];
+        }
+        for (var j = 0; j < EMERGENCY_FIELDS.length; j++) {
+          if (EMERGENCY_FIELDS[j].key === key) return EMERGENCY_FIELDS[j];
+        }
+        return null;
+      }
+
+      function getMasterChecklistLabel(id) {
+        for (var i = 0; i < MASTER_CHECKLIST.length; i++) {
+          if (MASTER_CHECKLIST[i].id === id) return MASTER_CHECKLIST[i].text;
+        }
+        return '';
+      }
+
+      function openWalletScannerView() {
+        state.activeTab = 'assistant';
+        saveState();
+        syncTabsUI();
+        var card = document.getElementById('ai-wallet-scanner-card');
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          card.classList.remove('is-highlighted');
+          void card.offsetWidth;
+          card.classList.add('is-highlighted');
+          if (card._hlTimer) clearTimeout(card._hlTimer);
+          card._hlTimer = setTimeout(function () {
+            card.classList.remove('is-highlighted');
+          }, 1600);
+        }
+      }
+
+      function jumpToBookingWallet() {
+        state.activeTab = 'logistics';
+        saveState();
+        syncTabsUI();
+        var walletCard = document.getElementById('wallet-section-card');
+        if (walletCard) {
+          walletCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function clearAiWalletDoc() {
+        aiWalletDocData = null;
+        var input = document.getElementById('ai-wallet-doc-input');
+        if (input) input.value = '';
+        var meta = document.getElementById('ai-wallet-doc-meta');
+        if (meta) meta.classList.remove('is-visible');
+        var thumb = document.getElementById('ai-wallet-doc-thumb');
+        if (thumb) {
+          thumb.removeAttribute('src');
+          thumb.style.display = 'none';
+        }
+        var pdfIcon = document.getElementById('ai-wallet-pdf-icon');
+        if (pdfIcon) pdfIcon.classList.remove('is-visible');
+        var nameEl = document.getElementById('ai-wallet-doc-name');
+        if (nameEl) nameEl.textContent = '';
+      }
+
+      function prepareAiWalletDocFile(file) {
+        if (!file) return;
+        var allowedImages = ['image/jpeg', 'image/png', 'image/webp'];
+        var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        var isImage = allowedImages.indexOf(file.type) !== -1;
+
+        if (!isPdf && !isImage) {
+          clearAiWalletDoc();
+          setAiStatus('ai-wallet-scan-status', 'Please attach a JPG, PNG, WebP photo, or a PDF ticket/permit.', true);
+          return;
+        }
+
+        if (isPdf) {
+          if (file.size > 2600000) {
+            clearAiWalletDoc();
+            setAiStatus('ai-wallet-scan-status', 'PDF is larger than 2.5 MB. Try a smaller PDF or take a screenshot instead.', true);
+            return;
+          }
+          setAiStatus('ai-wallet-scan-status', 'Preparing PDF document…', false);
+          var pdfReader = new FileReader();
+          pdfReader.onload = function (ev) {
+            var dataUrl = ev && ev.target ? ev.target.result : '';
+            var commaIdx = typeof dataUrl === 'string' ? dataUrl.indexOf(',') : -1;
+            var base64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : '';
+            if (!base64 || base64.length > 3500000) {
+              clearAiWalletDoc();
+              setAiStatus('ai-wallet-scan-status', 'PDF is too large to scan. Try a screenshot of the booking details.', true);
+              return;
+            }
+            aiWalletDocData = {
+              mimeType: 'application/pdf',
+              data: base64,
+              name: String(file.name || 'Booking PDF').slice(0, 48)
+            };
+            var thumb = document.getElementById('ai-wallet-doc-thumb');
+            var pdfIcon = document.getElementById('ai-wallet-pdf-icon');
+            var nameEl = document.getElementById('ai-wallet-doc-name');
+            var meta = document.getElementById('ai-wallet-doc-meta');
+            if (thumb) {
+              thumb.removeAttribute('src');
+              thumb.style.display = 'none';
+            }
+            if (pdfIcon) pdfIcon.classList.add('is-visible');
+            if (nameEl) nameEl.textContent = aiWalletDocData.name;
+            if (meta) meta.classList.add('is-visible');
+            setAiStatus('ai-wallet-scan-status', 'PDF ready. Tap "Scan Document" to extract booking details.', false);
+          };
+          pdfReader.onerror = function () {
+            clearAiWalletDoc();
+            setAiStatus('ai-wallet-scan-status', 'Could not read that PDF. Please try again.', true);
+          };
+          pdfReader.readAsDataURL(file);
+          return;
+        }
+
+        setAiStatus('ai-wallet-scan-status', 'Preparing document image…', false);
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var srcDataUrl = ev && ev.target ? ev.target.result : '';
+          if (typeof srcDataUrl !== 'string' || !srcDataUrl) {
+            clearAiWalletDoc();
+            setAiStatus('ai-wallet-scan-status', 'Could not read that image. Please try again.', true);
+            return;
+          }
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var maxDim = 1280;
+              var w = img.naturalWidth || img.width || 1;
+              var h = img.naturalHeight || img.height || 1;
+              var scale = Math.min(1, maxDim / Math.max(w, h));
+              var outW = Math.max(1, Math.round(w * scale));
+              var outH = Math.max(1, Math.round(h * scale));
+
+              var canvas = document.createElement('canvas');
+              canvas.width = outW;
+              canvas.height = outH;
+              var ctx = canvas.getContext('2d');
+              if (!ctx) throw new Error('Canvas unavailable');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, outW, outH);
+              ctx.drawImage(img, 0, 0, outW, outH);
+
+              var compressedUrl = canvas.toDataURL('image/jpeg', 0.84);
+              var commaIdx = compressedUrl.indexOf(',');
+              var base64 = commaIdx !== -1 ? compressedUrl.slice(commaIdx + 1) : '';
+              if (!base64 || base64.length > 3500000) {
+                clearAiWalletDoc();
+                setAiStatus('ai-wallet-scan-status', 'Image is still too large. Please crop or pick a smaller screenshot.', true);
+                return;
+              }
+
+              aiWalletDocData = {
+                mimeType: 'image/jpeg',
+                data: base64,
+                name: String(file.name || 'Booking screenshot').slice(0, 48)
+              };
+
+              var thumb = document.getElementById('ai-wallet-doc-thumb');
+              var pdfIcon = document.getElementById('ai-wallet-pdf-icon');
+              var nameEl = document.getElementById('ai-wallet-doc-name');
+              var meta = document.getElementById('ai-wallet-doc-meta');
+              if (pdfIcon) pdfIcon.classList.remove('is-visible');
+              if (thumb) {
+                thumb.src = compressedUrl;
+                thumb.style.display = 'block';
+              }
+              if (nameEl) nameEl.textContent = aiWalletDocData.name;
+              if (meta) meta.classList.add('is-visible');
+              setAiStatus('ai-wallet-scan-status', 'Image ready. Tap "Scan Document" to extract booking details.', false);
+            } catch (_) {
+              clearAiWalletDoc();
+              setAiStatus('ai-wallet-scan-status', 'Could not prepare that image. Try a standard JPG or PNG screenshot.', true);
+            }
+          };
+          img.onerror = function () {
+            clearAiWalletDoc();
+            setAiStatus('ai-wallet-scan-status', 'Could not decode that image. Please choose another file.', true);
+          };
+          img.src = srcDataUrl;
+        };
+        reader.onerror = function () {
+          clearAiWalletDoc();
+          setAiStatus('ai-wallet-scan-status', 'Could not read that file. Please try again.', true);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function syncWalletReviewSaveButton() {
+        var listEl = document.getElementById('ai-wallet-review-list');
+        var saveBtn = document.getElementById('btn-apply-wallet-scan');
+        if (!listEl || !saveBtn) return;
+        var boxes = listEl.querySelectorAll('input[data-wallet-review-cb]');
+        var checkedCount = 0;
+        for (var i = 0; i < boxes.length; i++) {
+          var cb = boxes[i];
+          var row = cb.closest('.ai-wallet-review-row');
+          if (row) row.classList.toggle('is-unchecked', !cb.checked);
+          if (cb.checked) checkedCount++;
+        }
+        saveBtn.disabled = checkedCount === 0;
+        saveBtn.textContent = checkedCount > 0 ? ('Save ' + checkedCount + ' to Wallet') : 'Save to Wallet';
+      }
+
+      function populateWalletScanReview(scan) {
+        var reviewCard = document.getElementById('ai-wallet-scan-review');
+        var titleEl = document.getElementById('ai-wallet-review-title');
+        var summaryEl = document.getElementById('ai-wallet-review-summary');
+        var checkBanner = document.getElementById('ai-wallet-review-check');
+        var listEl = document.getElementById('ai-wallet-review-list');
+        var checkWrap = document.getElementById('ai-wallet-checklist-wrap');
+        var checkCb = document.getElementById('ai-wallet-checklist-cb');
+        var checkLabel = document.getElementById('ai-wallet-checklist-label');
+        var saveBtn = document.getElementById('btn-apply-wallet-scan');
+        if (!reviewCard || !listEl) return;
+
+        if (titleEl) {
+          titleEl.textContent = scan.documentType ? ('Review ' + scan.documentType) : 'Review Extracted Booking Details';
+        }
+        if (summaryEl) {
+          summaryEl.textContent = scan.summary || 'Verify each extracted field before saving to your Booking Wallet.';
+        }
+        if (checkBanner) {
+          var checkMsg = String(scan.documentCheck || '').trim();
+          checkBanner.textContent = checkMsg;
+          checkBanner.classList.toggle('is-visible', Boolean(checkMsg));
+        }
+
+        var fields = Array.isArray(scan.fields) ? scan.fields : [];
+        if (fields.length === 0) {
+          listEl.innerHTML = '<p class="ai-wallet-empty-note">No matching PNRs, permit IDs, stay addresses, or phone numbers were found. Try cropping closer to the booking reference or pasting the confirmation SMS.</p>';
+          if (checkWrap) checkWrap.classList.remove('is-visible');
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Save to Wallet';
+          }
+          reviewCard.classList.add('is-visible');
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < fields.length; i++) {
+          var f = fields[i];
+          var meta = getWalletFieldMeta(f.key);
+          if (!meta) continue;
+          var existingVal = String((state.wallet && state.wallet[f.key]) || '').trim();
+          var diffText = existingVal ? ('Replaces: ' + existingVal.slice(0, 44) + (existingVal.length > 44 ? '…' : '')) : 'New';
+          var inputId = 'ai-wrev-val-' + f.key;
+          html +=
+            '<div class="ai-wallet-review-row">' +
+              '<div class="ai-wallet-row-top">' +
+                '<label class="ai-wallet-row-check">' +
+                  '<input type="checkbox" data-wallet-review-cb="' + escapeHtml(f.key) + '" checked />' +
+                  '<span>' + escapeHtml(meta.label) + '</span>' +
+                '</label>' +
+                '<span class="ai-wallet-diff' + (existingVal ? ' is-replace' : '') + '">' + escapeHtml(diffText) + '</span>' +
+              '</div>' +
+              '<label class="sr-only" for="' + escapeHtml(inputId) + '">' + escapeHtml(meta.label) + ' value</label>' +
+              '<input type="text" id="' + escapeHtml(inputId) + '" class="text-input tabular" data-wallet-review-input="' + escapeHtml(f.key) + '" maxlength="180" value="' + escapeHtml(f.value) + '" />' +
+              (f.note ? ('<p class="ai-wallet-row-note">' + escapeHtml(f.note) + '</p>') : '') +
+            '</div>';
+        }
+        listEl.innerHTML = html;
+
+        var sugCheckId = String(scan.suggestedMasterCheckId || '').trim();
+        var sugCheckText = sugCheckId ? getMasterChecklistLabel(sugCheckId) : '';
+        var showCheckOpt = Boolean(sugCheckText && !state.checkedMaster[sugCheckId]);
+        if (checkWrap && checkCb && checkLabel) {
+          if (showCheckOpt) {
+            checkCb.checked = true;
+            checkCb.setAttribute('data-master-check-id', sugCheckId);
+            checkLabel.textContent = 'Also check off "' + sugCheckText + '" in Pre-Trip Checklist';
+            checkWrap.classList.add('is-visible');
+          } else {
+            checkCb.checked = false;
+            checkCb.removeAttribute('data-master-check-id');
+            checkWrap.classList.remove('is-visible');
+          }
+        }
+
+        syncWalletReviewSaveButton();
+        reviewCard.classList.add('is-visible');
+      }
+
+      function runAiWalletScan() {
+        if (aiBusy.walletScan) return;
+        var textInput = document.getElementById('ai-wallet-scan-text');
+        var pastedText = textInput ? textInput.value.trim() : '';
+        if (!pastedText && !aiWalletDocData) {
+          setAiStatus('ai-wallet-scan-status', 'Attach a ticket/permit photo or PDF, or paste confirmation text first.', true);
+          if (textInput) textInput.focus();
+          return;
+        }
+
+        var btn = document.getElementById('btn-ai-wallet-scan');
+        aiBusy.walletScan = true;
+        if (btn) btn.textContent = 'Scanning…';
+        syncAiOfflineControls();
+        setAiStatus(
+          'ai-wallet-scan-status',
+          aiWalletDocData ? 'Reading booking document with Gemini…' : 'Extracting booking details…',
+          false
+        );
+
+        var payload = {
+          mode: 'wallet_scan',
+          text: pastedText,
+          currentWallet: state.wallet || {}
+        };
+        if (aiWalletDocData) {
+          payload.document = {
+            mimeType: aiWalletDocData.mimeType,
+            data: aiWalletDocData.data
+          };
+        }
+
+        postAiEndpoint(payload)
+          .then(function (data) {
+            if (!data || !data.scan) {
+              throw new Error('Could not parse booking details from the response.');
+            }
+            aiPendingWalletScan = data.scan;
+            populateWalletScanReview(data.scan);
+            var count = Array.isArray(data.scan.fields) ? data.scan.fields.length : 0;
+            setAiStatus(
+              'ai-wallet-scan-status',
+              count > 0
+                ? ('Found ' + count + ' wallet detail' + (count === 1 ? '' : 's') + ' — review below before saving.')
+                : 'No wallet fields detected in this document.',
+              false
+            );
+          })
+          .catch(function (err) {
+            setAiStatus('ai-wallet-scan-status', (err && err.message) ? err.message : 'Document scan failed. Please try again.', true);
+          })
+          .finally(function () {
+            aiBusy.walletScan = false;
+            if (btn) btn.textContent = 'Scan Document';
+            syncAiOfflineControls();
+          });
+      }
+
+      function applyExtractedWalletScan() {
+        var listEl = document.getElementById('ai-wallet-review-list');
+        if (!listEl) return;
+
+        var checkboxes = listEl.querySelectorAll('input[data-wallet-review-cb]');
+        var updates = [];
+        for (var i = 0; i < checkboxes.length; i++) {
+          var cb = checkboxes[i];
+          if (!cb.checked) continue;
+          var key = cb.getAttribute('data-wallet-review-cb');
+          var valInput = listEl.querySelector('input[data-wallet-review-input="' + key + '"]');
+          var val = valInput ? valInput.value.trim().slice(0, 180) : '';
+          if (key && val) {
+            updates.push({ key: key, value: val });
+          }
+        }
+
+        if (updates.length === 0) {
+          setAiStatus('ai-wallet-scan-status', 'Select at least one non-empty field to save to your Wallet.', true);
+          return;
+        }
+
+        captureUndoSnapshot('scanned booking wallet details');
+        if (!state.wallet || typeof state.wallet !== 'object') state.wallet = {};
+        for (var u = 0; u < updates.length; u++) {
+          state.wallet[updates[u].key] = updates[u].value;
+        }
+
+        var checkCb = document.getElementById('ai-wallet-checklist-cb');
+        var checkWrap = document.getElementById('ai-wallet-checklist-wrap');
+        if (checkWrap && checkWrap.classList.contains('is-visible') && checkCb && checkCb.checked) {
+          var mcId = checkCb.getAttribute('data-master-check-id');
+          if (mcId) {
+            state.checkedMaster[mcId] = true;
+          }
+        }
+
+        saveState();
+        renderWalletFields('wallet-grid', WALLET_FIELDS);
+        renderWalletFields('emergency-wallet-grid', EMERGENCY_FIELDS);
+        syncAllInputsFromState();
+        syncAllCheckboxesUI();
+
+        aiPendingWalletScan = null;
+        var reviewCard = document.getElementById('ai-wallet-scan-review');
+        if (reviewCard) reviewCard.classList.remove('is-visible');
+        var textInput = document.getElementById('ai-wallet-scan-text');
+        if (textInput) textInput.value = '';
+        clearAiWalletDoc();
+
+        var statusEl = document.getElementById('ai-wallet-scan-status');
+        if (statusEl) {
+          statusEl.classList.remove('is-error');
+          statusEl.innerHTML =
+            'Saved ' + updates.length + ' field' + (updates.length === 1 ? '' : 's') + ' to your Booking Wallet. ' +
+            '<button type="button" class="btn btn-sm ai-status-link-btn" data-action="jump-booking-wallet">Open Wallet</button>';
+        }
+        showToast('Saved ' + updates.length + ' booking detail' + (updates.length === 1 ? '' : 's') + ' to Wallet.', { undoable: true });
       }
 
       function renderConciergeSuggestions(list) {
@@ -10742,6 +11450,35 @@
           return;
         }
 
+        if (action === 'open-wallet-scanner') {
+          openWalletScannerView();
+          return;
+        }
+
+        if (action === 'jump-booking-wallet') {
+          jumpToBookingWallet();
+          return;
+        }
+
+        if (action === 'clear-ai-wallet-doc') {
+          clearAiWalletDoc();
+          setAiStatus('ai-wallet-scan-status', '', false);
+          return;
+        }
+
+        if (action === 'dismiss-ai-wallet-scan') {
+          aiPendingWalletScan = null;
+          var wReview = document.getElementById('ai-wallet-scan-review');
+          if (wReview) wReview.classList.remove('is-visible');
+          setAiStatus('ai-wallet-scan-status', '', false);
+          return;
+        }
+
+        if (action === 'apply-ai-wallet-scan') {
+          applyExtractedWalletScan();
+          return;
+        }
+
         if (action === 'ai-quick-prompt') {
           var qPrompt = target.getAttribute('data-prompt') || '';
           runAiConciergeQuery(qPrompt);
@@ -10803,6 +11540,12 @@
         if (form.hasAttribute('data-ai-expense-form')) {
           e.preventDefault();
           runAiExpenseScan();
+          return;
+        }
+
+        if (form.hasAttribute('data-ai-wallet-scan-form')) {
+          e.preventDefault();
+          runAiWalletScan();
           return;
         }
 
@@ -11153,6 +11896,21 @@
           } else {
             clearAiReceipt();
           }
+          return;
+        }
+
+        if (el.id === 'ai-wallet-doc-input') {
+          var wFile = el.files && el.files[0] ? el.files[0] : null;
+          if (wFile) {
+            prepareAiWalletDocFile(wFile);
+          } else {
+            clearAiWalletDoc();
+          }
+          return;
+        }
+
+        if (el.hasAttribute('data-wallet-review-cb')) {
+          syncWalletReviewSaveButton();
           return;
         }
 
