@@ -4620,17 +4620,109 @@
         justify-content: center;
       }
 
+      /* Full-width Stop Card Body & Highlights on Phones (checkbox anchored top-left) */
+      .stop-layout {
+        position: relative;
+        display: block;
+        width: 100%;
+      }
+
+      .stop-layout > .check-hit {
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        margin: 0;
+        z-index: 2;
+      }
+
+      .stop-body {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .stop-top-meta,
+      .stop-title {
+        padding-left: 34px;
+      }
+
+      .stop-desc {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .highlights-box {
+        width: 100%;
+        max-width: 100%;
+        padding: 12px 14px;
+      }
+
+      .highlights-list {
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .highlights-list li {
+        width: 100%;
+        line-height: 1.45;
+      }
+
+      /* Stop Footer: Open in Maps & Cost & Note side by side on one line */
       .stop-footer {
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        justify-content: space-between;
         gap: 8px;
         width: 100%;
       }
 
-      .stop-footer > .stop-drawer-trigger,
-      .stop-footer > .map-link {
-        flex: 1 1 120px;
+      .stop-footer > .maps-group {
+        display: flex;
+        flex-wrap: nowrap;
+        flex: 1 1 0;
+        min-width: 0;
+        gap: 6px;
+      }
+
+      .stop-footer > .maps-group > .map-link {
+        flex: 1 1 0;
+        min-width: 0;
         justify-content: center;
+        padding: 0 10px;
+        font-size: 13px;
+        overflow: hidden;
+      }
+
+      .stop-footer > .maps-group > .map-link svg {
+        flex-shrink: 0;
+      }
+
+      .stop-footer > .maps-group > .map-link span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .stop-footer > .stop-drawer-trigger {
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        padding: 0 10px;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Multi-map stops (2 map links): pair the 2 map links cleanly on row 1, Cost & Note full-width below */
+      .stop-footer:has(.maps-group > .map-link:nth-child(2)) {
+        flex-wrap: wrap;
+      }
+
+      .stop-footer:has(.maps-group > .map-link:nth-child(2)) > .maps-group,
+      .stop-footer:has(.maps-group > .map-link:nth-child(2)) > .stop-drawer-trigger {
+        flex: 1 1 100%;
+        width: 100%;
       }
 
       .day-nav-footer {
