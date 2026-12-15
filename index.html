@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Astitva &amp; Irya — Goa &amp; Lakshadweep Honeymoon</title>
   <meta name="description" content="Offline-ready 7-Night / 8-Day March 6–13, 2027 honeymoon itinerary, flight logistics, booking wallet, and budget tracker for North Goa and Lakshadweep." />
   <meta property="og:title" content="Astitva &amp; Irya — Goa &amp; Lakshadweep Honeymoon" />
@@ -114,10 +114,14 @@
     html {
       scroll-behavior: smooth;
       -webkit-text-size-adjust: 100%;
+      max-width: 100%;
+      overflow-x: clip;
     }
 
     body {
       margin: 0;
+      max-width: 100%;
+      overflow-x: clip;
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
@@ -127,10 +131,22 @@
       text-rendering: optimizeLegibility;
     }
 
-    button, input {
+    html.sheet-scroll-lock,
+    body.sheet-scroll-lock {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+
+    button, input, select, textarea {
       font-family: inherit;
       font-size: inherit;
       color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, a, select, label {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     button {
@@ -4483,6 +4499,359 @@
         font-size: 11px;
         font-weight: 500;
         color: var(--muted);
+      }
+
+      /* 5. Mobile Alignment, Zero-Overflow & iOS/Android Ergonomics (<= 768px Only) */
+      body {
+        padding-bottom: 0;
+      }
+
+      .app-shell {
+        width: 100%;
+        max-width: 100%;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+      }
+
+      .site-header,
+      .section-card,
+      .controls-block,
+      .day-header-card,
+      .up-next-card,
+      .stop-card,
+      .day-checklist-card,
+      .kpi-card,
+      .route-map-panel,
+      .wallet-field,
+      .cash-bucket,
+      .tier-btn,
+      .ai-result-card,
+      .sync-banner {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-wrap: break-word;
+      }
+
+      .section-card,
+      .controls-block,
+      .day-header-card,
+      .day-checklist-card {
+        padding: 16px;
+      }
+
+      /* Prevent iOS Safari auto-zoom on form focus (requires >= 16px) */
+      .text-input,
+      .search-input,
+      .form-select,
+      .actual-input,
+      .stop-note-textarea,
+      .sync-textarea,
+      input[type="text"],
+      input[type="search"],
+      input[type="number"],
+      select,
+      textarea {
+        font-size: 16px;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      /* Header Actions: Full-width 50/50 Split */
+      .header-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+
+      .header-actions .tools-menu-wrap,
+      .header-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* Itinerary Controls & Day Header Alignment */
+      .controls-header-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .itinerary-view-switch {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        width: 100%;
+      }
+
+      .itinerary-view-btn {
+        min-height: 40px;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .controls-utility-group {
+        display: flex;
+        width: 100%;
+        gap: 8px;
+      }
+
+      .controls-utility-group > button {
+        flex: 1 1 0;
+        justify-content: center;
+      }
+
+      .day-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+      }
+
+      .day-reset-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+
+      .day-reset-bar .checklist-reset-btn {
+        width: 100%;
+        min-height: 38px;
+        justify-content: center;
+      }
+
+      .stop-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .stop-footer > .stop-drawer-trigger,
+      .stop-footer > .map-link {
+        flex: 1 1 120px;
+        justify-content: center;
+      }
+
+      .day-nav-footer {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+
+      .day-nav-btn {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 10px;
+        font-size: 13px;
+        white-space: normal;
+        text-align: center;
+      }
+
+      /* Booking Wallet & Emergency Contacts: Full-Width Input + Even Buttons Below */
+      .wallet-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+      }
+
+      .wallet-field {
+        padding: 12px;
+        gap: 8px;
+      }
+
+      .wallet-input-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .wallet-input-row .text-input {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .wallet-input-row .btn,
+      .wallet-input-row .wallet-copy-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        justify-content: center;
+      }
+
+      /* Flights, Protocol, Packing & Budget Mobile Card Alignment */
+      .flights-table tr,
+      .budget-rollup-table tr[data-rollup-row] {
+        grid-template-columns: minmax(0, 1fr) auto;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .budget-rollup-table td[data-cell="actual"] .rollup-input-wrap {
+        max-width: 100%;
+      }
+
+      .budget-rollup-table tfoot tr.tfoot-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .protocol-toggle-btn,
+      .packing-toggle-btn {
+        padding: 14px;
+        font-size: 14px;
+      }
+
+      .cash-buffer-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .cash-buffer-control {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .cash-buffer-control .rollup-input-wrap {
+        width: 100%;
+      }
+
+      .cash-atm-total {
+        width: 100%;
+        text-align: left;
+      }
+
+      .rollup-head-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+
+      .rollup-head-actions #btn-reset-all-amounts {
+        grid-column: 1 / -1;
+      }
+
+      /* Trip Assistant Forms & Quick Prompts */
+      .ai-voice-input-group {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .ai-upload-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+
+      .ai-upload-row .ai-file-label,
+      .ai-upload-row #btn-ai-expense {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .ai-upload-row .ai-file-meta.is-visible {
+        grid-column: 1 / -1;
+      }
+
+      .ai-recap-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .ai-recap-controls .ai-segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+      }
+
+      .ai-recap-controls .form-select,
+      .ai-recap-controls #btn-ai-recap,
+      .ai-input-row.is-inline #btn-ai-concierge {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .ai-starter-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .ai-starter-btn {
+        width: 100%;
+        text-align: left;
+        white-space: normal;
+        min-height: 44px;
+      }
+
+      /* Route Map Scope Scroller & Footer */
+      .route-map-scope-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+
+      .site-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      /* Bottom Sheets Scroll Containment & Internal Stacking */
+      .tools-popover,
+      .ios-install-sheet,
+      .upgrade-modal-sheet {
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        max-height: 86vh;
+        max-height: min(86vh, 86dvh);
+      }
+
+      .cloud-code-box {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .cloud-code-box > div:last-child {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .cloud-join-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .cloud-join-row .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .sync-manual-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .sync-manual-actions #btn-toggle-import-sync {
+        grid-column: 1 / -1;
       }
     }
 
@@ -11029,6 +11398,38 @@
         }
         listEl.innerHTML = outHtml;
       }
+
+      /* Centralized Bottom-Sheet & Modal Background Scroll Lock (iOS + Android) */
+      (function initSheetScrollLock() {
+        var sheetIds = ['header-tools-popover', 'sync-sheet-modal', 'print-keepsake-modal', 'ios-install-modal'];
+        function syncScrollLock() {
+          var isPhone = window.innerWidth <= 768;
+          var anyOpen = false;
+          for (var i = 0; i < sheetIds.length; i++) {
+            var el = document.getElementById(sheetIds[i]);
+            if (el && el.classList.contains('is-open')) {
+              if (sheetIds[i] !== 'header-tools-popover' || isPhone) {
+                anyOpen = true;
+                break;
+              }
+            }
+          }
+          document.documentElement.classList.toggle('sheet-scroll-lock', anyOpen);
+          document.body.classList.toggle('sheet-scroll-lock', anyOpen);
+        }
+
+        if (typeof MutationObserver !== 'undefined') {
+          var observer = new MutationObserver(syncScrollLock);
+          for (var j = 0; j < sheetIds.length; j++) {
+            var targetEl = document.getElementById(sheetIds[j]);
+            if (targetEl) {
+              observer.observe(targetEl, { attributes: true, attributeFilter: ['class'] });
+            }
+          }
+        }
+        window.addEventListener('resize', syncScrollLock);
+        syncScrollLock();
+      })();
 
       try {
         window.dispatchEvent(new CustomEvent('honeymoon-bridge-ready'));
