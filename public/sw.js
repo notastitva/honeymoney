@@ -1,5 +1,5 @@
 /* Honeymoon Pocket Guide — Lightweight Relative-Path Offline Service Worker */
-const CACHE_NAME = 'honeymoon-guide-shell-v1';
+const CACHE_NAME = 'honeymoon-guide-shell-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -40,11 +40,20 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  /* Only handle same-origin static app assets; never cache /api/* or external requests */
+  /* Only handle same-origin static app assets; never cache /api/*, Vite dev modules, or external requests */
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.includes('/api/ai')) return;
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.includes('/api/ai') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/node_modules/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/__vite')
+  ) {
+    return;
+  }
 
-  /* Network-first for HTML navigations so GitHub Pages updates appear when online,
+  /* Network-first for HTML navigations so updates appear immediately when online,
      falling back instantly to the cached shell when offline or in airplane mode. */
   const isNav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isNav) {
@@ -64,6 +73,26 @@ self.addEventListener('fetch', (event) => {
           caches.match(req, { ignoreSearch: true })
             .then((cached) => cached || caches.match('./index.html') || caches.match('./'))
         )
+    );
+    return;
+  }
+
+  /* Network-first for bundled JS/CSS assets so production deploys never serve stale bundles */
+  const isCodeAsset =
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css');
+  if (isCodeAsset) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }

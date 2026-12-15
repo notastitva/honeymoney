@@ -41,9 +41,13 @@ function getBaseShareUrl(): string {
   return `${window.location.origin}${window.location.pathname}`;
 }
 
+let upgradesInitialized = false;
+
 function initUpgrades(): void {
+  if (upgradesInitialized) return;
   const maybeBridge = window.__HONEYMOON_BRIDGE__;
   if (!maybeBridge) return;
+  upgradesInitialized = true;
   const bridge: HoneymoonBridge = maybeBridge;
 
   let currentMapScope = 'goa';
@@ -59,25 +63,30 @@ function initUpgrades(): void {
   });
 
   /* ---------- 1. Firebase Two-Phone Live Cloud Sync ---------- */
-  const cloudSync = new CoupleCloudSync(
-    () => bridge.getState(),
-    (remotePayload) => {
-      bridge.applyCloudState(remotePayload);
-      if (mapViewActive) {
-        void renderCurrentMapScope();
+  let cloudSync: CoupleCloudSync | null = null;
+  try {
+    cloudSync = new CoupleCloudSync(
+      () => bridge.getState(),
+      (remotePayload) => {
+        bridge.applyCloudState(remotePayload);
+        if (mapViewActive) {
+          void renderCurrentMapScope();
+        }
+      },
+      (status) => {
+        latestCloudStatus = status;
+        renderCloudSyncUI(status);
+        if (activeQrMode === 'cloud') {
+          void refreshQrDisplay();
+        }
       }
-    },
-    (status) => {
-      latestCloudStatus = status;
-      renderCloudSyncUI(status);
-      if (activeQrMode === 'cloud') {
-        void refreshQrDisplay();
-      }
-    }
-  );
+    );
+  } catch (err) {
+    console.warn('Cloud sync unavailable in this browser context:', err);
+  }
 
   bridge.onLocalStateSaved = () => {
-    cloudSync.notifyLocalChange();
+    cloudSync?.notifyLocalChange();
     if (activeQrMode === 'offline') {
       void refreshQrDisplay();
     }
@@ -110,7 +119,7 @@ function initUpgrades(): void {
       codeDisplay.textContent = status.tripCode || '—';
     }
 
-    const pendingCode = cloudSync.getPendingJoinCode();
+    const pendingCode = cloudSync ? cloudSync.getPendingJoinCode() : '';
     if (pendingBanner) {
       if (!status.signedIn && pendingCode) {
         pendingBanner.textContent = `Invite code ${pendingCode} detected! Sign in with Google below to join automatically.`;
@@ -122,7 +131,7 @@ function initUpgrades(): void {
   }
 
   /* Auto-open Sync Sheet if user opened app from a scanned Cloud Invite QR (?join=CODE) */
-  if (cloudSync.getPendingJoinCode()) {
+  if (cloudSync && cloudSync.getPendingJoinCode()) {
     const syncModal = document.getElementById('sync-sheet-modal');
     if (syncModal) {
       syncModal.classList.add('is-open');
@@ -148,7 +157,7 @@ function initUpgrades(): void {
     }
 
     if (activeQrMode === 'cloud') {
-      const code = cloudSync.getCurrentTripCode();
+      const code = cloudSync ? cloudSync.getCurrentTripCode() : '';
       if (!code) {
         qrBox.innerHTML = '<div class="qr-placeholder-note">Sign in with Google above to generate your live Couple Invite QR code.</div>';
         qrCaption.textContent = 'Or switch to "Offline Snapshot QR" to sync without internet.';
@@ -280,6 +289,7 @@ function initUpgrades(): void {
     const filterDrawer = document.getElementById('itinerary-filter-drawer');
     const filterToggleBtn = document.getElementById('btn-toggle-filters');
     const dayStrip = document.getElementById('day-strip');
+    const swipeHint = document.querySelector('.mobile-swipe-hint') as HTMLElement | null;
     const btnSchedule = document.getElementById('btn-view-schedule');
     const btnMap = document.getElementById('btn-view-map');
 
@@ -298,6 +308,7 @@ function initUpgrades(): void {
     if (filterDrawer) filterDrawer.style.display = mapViewActive ? 'none' : '';
     if (filterToggleBtn) filterToggleBtn.style.display = mapViewActive ? 'none' : '';
     if (dayStrip) dayStrip.style.display = mapViewActive ? 'none' : '';
+    if (swipeHint) swipeHint.style.display = mapViewActive ? 'none' : '';
 
     if (mapViewActive) {
       void renderCurrentMapScope();
@@ -426,27 +437,31 @@ function initUpgrades(): void {
     }
 
     if (action === 'cloud-sign-in') {
+      if (!cloudSync) {
+        bridge.showToast('Cloud Sync is unavailable in this browser mode — use Manual Link & Code Backup below.');
+        return;
+      }
       void cloudSync.signIn();
       return;
     }
 
     if (action === 'cloud-sign-out') {
-      void cloudSync.signOutUser();
+      if (cloudSync) void cloudSync.signOutUser();
       return;
     }
 
     if (action === 'cloud-create-space') {
-      void cloudSync.createTripSpace();
+      if (cloudSync) void cloudSync.createTripSpace();
       return;
     }
 
     if (action === 'cloud-leave-space') {
-      void cloudSync.leaveTripSpace();
+      if (cloudSync) void cloudSync.leaveTripSpace();
       return;
     }
 
     if (action === 'cloud-copy-code') {
-      const code = cloudSync.getCurrentTripCode();
+      const code = cloudSync ? cloudSync.getCurrentTripCode() : '';
       if (!code) {
         bridge.showToast('Sign in first to get your Couple Code.');
         return;
@@ -456,7 +471,7 @@ function initUpgrades(): void {
     }
 
     if (action === 'cloud-copy-invite') {
-      const code = cloudSync.getCurrentTripCode();
+      const code = cloudSync ? cloudSync.getCurrentTripCode() : '';
       if (!code) {
         bridge.showToast('Sign in first to copy your invite link.');
         return;
@@ -556,6 +571,10 @@ function initUpgrades(): void {
         input?.focus();
         return;
       }
+      if (!cloudSync) {
+        bridge.showToast('Cloud Sync is unavailable — use Manual Link & Code Backup below.');
+        return;
+      }
       void cloudSync.joinTripSpace(code);
       if (input) input.value = '';
     }
@@ -599,8 +618,16 @@ function initUpgrades(): void {
     },
     getCloudTripCode: () => latestCloudStatus?.tripCode || '',
   };
+
+  /* If the user already switched to Route Map before upgrades finished loading, initialize live map now */
+  const mapPanelInit = document.getElementById('itinerary-route-map-panel');
+  if (mapPanelInit && mapPanelInit.classList.contains('is-active')) {
+    mapViewActive = true;
+    void renderCurrentMapScope();
+  }
 }
 
+window.addEventListener('honeymoon-bridge-ready', initUpgrades);
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initUpgrades);
 } else {

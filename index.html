@@ -173,37 +173,33 @@
 
     /* Top Editorial Header */
     .site-header {
-      padding-bottom: 20px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .header-top {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
 
     @media (min-width: 820px) {
       .header-top {
         flex-direction: row;
-        align-items: flex-end;
+        align-items: center;
         justify-content: space-between;
         gap: 24px;
       }
     }
 
-    .brand-kicker {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--teal-dark);
-      margin: 0 0 6px;
+    .header-brand-block {
+      min-width: 0;
     }
 
     .site-title {
       margin: 0;
-      font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+      font-size: clamp(1.38rem, 2.5vw, 1.9rem);
       font-weight: 700;
       letter-spacing: -0.025em;
       line-height: 1.2;
@@ -211,10 +207,25 @@
       text-wrap: balance;
     }
 
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      margin-top: 5px;
+    }
+
     .site-subtitle {
-      margin: 6px 0 0;
-      font-size: 14px;
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.4;
       color: var(--muted);
+    }
+
+    .header-meta-sep {
+      color: var(--subtle);
+      font-size: 13px;
+      user-select: none;
     }
 
     .header-actions {
@@ -1401,13 +1412,19 @@
 
     .section-head {
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
       margin-bottom: 16px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
+    }
+
+    .section-head-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
     }
 
     .section-title {
@@ -1415,13 +1432,30 @@
       font-size: 17.5px;
       font-weight: 700;
       letter-spacing: -0.015em;
+      line-height: 1.3;
       color: var(--ink);
     }
 
     .section-subtitle {
       margin: 0;
       font-size: 13px;
+      line-height: 1.45;
       color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .rollup-head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .rollup-head-actions .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12.5px;
     }
 
     /* Flight Table */
@@ -1706,14 +1740,14 @@
     .budget-summary-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
-      margin-bottom: 20px;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     @media (min-width: 720px) {
       .budget-summary-grid {
         grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
+        gap: 14px;
       }
     }
 
@@ -1721,10 +1755,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 18px 20px;
+      padding: 15px 18px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .kpi-label-row {
@@ -2740,24 +2774,24 @@
     .cash-split-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 12px;
     }
 
     @media (min-width: 760px) {
       .cash-split-grid {
         grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
+        gap: 14px;
       }
     }
 
     .cash-bucket {
-      padding: 16px 18px;
+      padding: 13px 16px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background: var(--surface-warm);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .cash-bucket--island {
@@ -3008,11 +3042,28 @@
     }
 
     .section-head-split {
-      display: flex;
+      flex-direction: row;
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px 16px;
+    }
+
+    #panel-budget .section-card {
+      margin-bottom: 18px;
+    }
+
+    .sync-manual-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sync-manual-actions .btn {
+      flex: 1 1 130px;
+      min-height: 40px;
+      font-size: 13px;
     }
 
     /* Print-Only Section Labels */
@@ -3605,20 +3656,25 @@
     .header-climate-meta {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      font-size: 12.5px;
-      color: var(--muted);
+      gap: 5px;
+      margin: 0;
+      padding: 2px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--teal-dark);
       background: none;
       border: none;
-      padding: 0;
       cursor: pointer;
       font-family: inherit;
       text-align: left;
+      line-height: 1.4;
+      transition: color 0.15s ease;
     }
 
     .header-climate-meta:hover {
       color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     /* Collapsible Search & Filter Drawer */
@@ -3870,12 +3926,37 @@
       }
 
       .site-header {
-        padding-bottom: 16px;
-        margin-bottom: 16px;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
       }
 
       .header-top {
-        gap: 12px;
+        gap: 10px;
+      }
+
+      .header-meta-row {
+        gap: 2px 8px;
+        margin-top: 4px;
+      }
+
+      .site-subtitle,
+      .header-climate-meta {
+        font-size: 12.5px;
+      }
+
+      .header-climate-meta {
+        min-height: 36px;
+      }
+
+      .rollup-head-actions {
+        width: 100%;
+      }
+
+      .rollup-head-actions .btn-sm,
+      .rollup-head-actions .checklist-reset-btn {
+        min-height: 40px;
+        flex: 1 1 auto;
+        justify-content: center;
       }
 
       .stop-card {
@@ -3978,8 +4059,439 @@
       }
     }
 
+    /* Desktop-hidden sheet grab handles & mobile-only FAB */
+    .sheet-grab-handle,
+    .sheet-mobile-header,
+    .tools-sheet-backdrop,
+    .mobile-fab-log,
+    .mobile-swipe-hint {
+      display: none;
+    }
+
+    /* Enhanced One-Tap Booking Wallet Cards */
+    .wallet-field {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      transition: border-color 0.16s ease;
+    }
+
+    .wallet-field:focus-within {
+      border-color: var(--teal);
+    }
+
+    .wallet-copy-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .wallet-copy-btn.is-ready {
+      border-color: rgba(13, 148, 136, 0.45);
+      color: var(--teal-dark);
+      background: rgba(13, 148, 136, 0.08);
+    }
+
+    .wallet-copy-btn.is-copied {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .wallet-copy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Native Mobile Experience Upgrades (Phones Only <= 768px) */
+    @media (max-width: 768px) {
+      .wallet-copy-btn {
+        min-height: 44px;
+        min-width: 68px;
+      }
+
+      .mobile-swipe-hint {
+        display: block;
+        margin: -2px 0 12px;
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      /* 1. Floating Quick-Log ₹ Button in Right Thumb Zone */
+      .mobile-fab-log {
+        position: fixed;
+        right: 16px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        z-index: 75;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 48px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 999px;
+        background: var(--teal);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        box-shadow: 0 8px 24px rgba(13, 148, 136, 0.34);
+        cursor: pointer;
+        transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+      }
+
+      .mobile-fab-log:active {
+        transform: scale(0.96);
+      }
+
+      .mobile-fab-log.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(12px) scale(0.94);
+      }
+
+      /* 2. Native Slide-Up Bottom Sheets (Tools, Sync/QR, Keepsake PDF, Install) */
+      .sheet-grab-handle {
+        display: block;
+        width: 40px;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--border-strong, #d5cdc0);
+        margin: 2px auto 12px;
+        flex-shrink: 0;
+      }
+
+      .sheet-mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 4px 10px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .tools-sheet-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 88;
+        background: rgba(20, 18, 16, 0.48);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+      }
+
+      .tools-sheet-backdrop.is-open {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .tools-popover {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 24px 24px 0 0;
+        border: none;
+        border-top: 1px solid var(--border);
+        padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+        z-index: 95;
+        transform: translateY(100%);
+        transform-origin: bottom center;
+        box-shadow: 0 -12px 36px rgba(28, 25, 23, 0.18);
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, visibility 0.2s;
+      }
+
+      .tools-popover.is-open {
+        transform: translateY(0);
+      }
+
+      .tools-menu-item {
+        min-height: 48px;
+        font-size: 14.5px;
+      }
+
+      .ios-install-backdrop {
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 !important;
+      }
+
+      .ios-install-sheet,
+      .upgrade-modal-sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 88dvh;
+        overflow-y: auto;
+        border-radius: 24px 24px 0 0 !important;
+        margin: 0 !important;
+        padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+        transform: translateY(28px);
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .ios-install-backdrop.is-open .ios-install-sheet,
+      .ios-install-backdrop.is-open .upgrade-modal-sheet {
+        transform: translateY(0);
+      }
+
+      /* 3. Flights 4-Leg Table -> Mobile Boarding-Pass Cards */
+      .table-scroll.is-mobile-cards {
+        overflow-x: visible;
+        margin: 0;
+      }
+
+      .flights-table {
+        min-width: 0 !important;
+        display: block;
+      }
+
+      .flights-table thead {
+        display: none;
+      }
+
+      .flights-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .flights-table tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 12px;
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: var(--surface-soft);
+      }
+
+      .flights-table td {
+        display: block;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+      }
+
+      .flights-table td[data-cell="leg"] {
+        grid-column: 1;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .flights-table td[data-cell="leg"] strong {
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      .flights-table td[data-cell="route"] {
+        grid-column: 2;
+        text-align: right;
+      }
+
+      .flights-table td[data-cell="timing"] {
+        grid-column: 1 / -1;
+        padding-top: 10px !important;
+        border-top: 1px dashed var(--border) !important;
+        font-size: 14px;
+      }
+
+      .flights-table td[data-cell="notes"] {
+        grid-column: 1 / -1;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      /* 4. Budget Rollup Table -> Stacked Mobile Expense Cards */
+      .budget-rollup-table {
+        min-width: 0 !important;
+        display: block;
+      }
+
+      .budget-rollup-table thead {
+        display: none;
+      }
+
+      .budget-rollup-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .budget-rollup-table tr.rollup-group-row {
+        display: block;
+        background: transparent !important;
+        border: none !important;
+        padding: 12px 2px 2px;
+      }
+
+      .budget-rollup-table tr.rollup-group-row td {
+        display: block;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--teal-dark);
+        letter-spacing: 0.01em;
+      }
+
+      .budget-rollup-table tr[data-rollup-row] {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px 12px;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .budget-rollup-table tr[data-rollup-row] td {
+        display: block;
+        padding: 0 !important;
+        border: none !important;
+        text-align: left !important;
+      }
+
+      .budget-rollup-table td[data-cell="item"] {
+        grid-column: 1;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.35;
+      }
+
+      .budget-rollup-table td[data-cell="scope"] {
+        grid-column: 2;
+        text-align: right !important;
+        font-size: 12px;
+        color: var(--muted);
+        align-self: start;
+      }
+
+      .budget-rollup-table td[data-cell="mode"] {
+        grid-column: 1;
+        align-self: center;
+      }
+
+      .budget-rollup-table td[data-cell="mode"] .pay-mode-btn {
+        min-height: 38px;
+      }
+
+      .budget-rollup-table td[data-cell="est"] {
+        grid-column: 2;
+        text-align: right !important;
+        font-size: 12.5px;
+        color: var(--muted);
+        align-self: center;
+      }
+
+      .budget-rollup-table td[data-cell="est"]::before {
+        content: "Est. ";
+        font-weight: 500;
+      }
+
+      .budget-rollup-table td[data-cell="actual"] {
+        grid-column: 1;
+      }
+
+      .budget-rollup-table td[data-cell="actual"] .rollup-input-wrap {
+        width: 100%;
+        max-width: 180px;
+        min-height: 44px;
+      }
+
+      .budget-rollup-table td[data-cell="active"] {
+        grid-column: 2;
+        text-align: right !important;
+        align-self: center;
+        font-size: 14px;
+      }
+
+      .budget-rollup-table td[data-cell="active"]::before {
+        content: "Active ";
+        display: block;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .budget-rollup-table tfoot {
+        display: block;
+        margin-top: 14px;
+      }
+
+      .budget-rollup-table tfoot tr.tfoot-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--surface-soft);
+      }
+
+      .budget-rollup-table tfoot td {
+        display: block;
+        padding: 0 !important;
+        border: none !important;
+        text-align: left !important;
+      }
+
+      .budget-rollup-table tfoot td:first-child {
+        grid-column: 1 / -1;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+        padding-bottom: 6px !important;
+        border-bottom: 1px solid var(--border) !important;
+      }
+
+      .budget-rollup-table tfoot td#tfoot-est::before {
+        content: "Estimated";
+        display: block;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .budget-rollup-table tfoot td#tfoot-actual::before {
+        content: "Logged";
+        display: block;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .budget-rollup-table tfoot td#tfoot-active::before {
+        content: "Projected";
+        display: block;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .tools-popover,
+      .tools-sheet-backdrop,
+      .ios-install-sheet,
+      .upgrade-modal-sheet,
+      .mobile-fab-log,
       .filter-drawer-chevron,
       .mobile-tab-btn::before {
         transition: none !important;
@@ -3989,6 +4501,11 @@
     /* Offline Print / PDF Mode */
     @media print {
       .mobile-bottom-nav,
+      .mobile-fab-log,
+      .mobile-swipe-hint,
+      .tools-sheet-backdrop,
+      .sheet-grab-handle,
+      .sheet-mobile-header,
       .tools-menu-wrap,
       .up-next-card,
       .filter-drawer-toggle,
@@ -4267,27 +4784,29 @@
     <!-- Top Editorial Header -->
     <header class="site-header">
       <div class="header-top">
-        <div>
-          <p class="brand-kicker">Offline Honeymoon Pocket Guide</p>
+        <div class="header-brand-block">
           <h1 class="site-title">Astitva &amp; Irya — Goa &amp; Lakshadweep</h1>
-          <p class="site-subtitle">March 6–13, 2027 · 7 Nights / 8 Days · Ex-Delhi NCR<span id="trip-countdown-text" class="trip-countdown-text tabular"></span></p>
-          <button
-            type="button"
-            class="header-climate-meta no-print"
-            id="climate-pill"
-            data-action="toggle-climate"
-            data-region="goa"
-            title="Tap to switch between North Goa and Agatti weather"
-          >
-            <svg class="climate-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2"></path><path d="M12 20v2"></path>
-              <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
-              <path d="M2 12h2"></path><path d="M20 12h2"></path>
-              <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
-            </svg>
-            <span id="climate-pill-text">Mar Avg · North Goa 31°C (Sunny, Dry)</span>
-          </button>
+          <div class="header-meta-row">
+            <p class="site-subtitle">Mar 6–13, 2027 · 7N / 8D<span id="trip-countdown-text" class="trip-countdown-text tabular"></span></p>
+            <span class="header-meta-sep no-print" aria-hidden="true">·</span>
+            <button
+              type="button"
+              class="header-climate-meta no-print"
+              id="climate-pill"
+              data-action="toggle-climate"
+              data-region="goa"
+              title="Tap to switch between North Goa and Agatti weather"
+            >
+              <svg class="climate-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2"></path><path d="M12 20v2"></path>
+                <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+                <path d="M2 12h2"></path><path d="M20 12h2"></path>
+                <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+              </svg>
+              <span id="climate-pill-text">North Goa 31°C · Sunny</span>
+            </button>
+          </div>
         </div>
         <div class="header-actions no-print">
           <button
@@ -4320,6 +4839,11 @@
               <span>Tools</span>
             </button>
             <div class="tools-popover" id="header-tools-popover" role="menu" aria-label="Guide tools">
+              <div class="sheet-grab-handle" aria-hidden="true"></div>
+              <div class="sheet-mobile-header">
+                <span>Guide Tools</span>
+                <button type="button" class="btn btn-sm" data-action="close-tools-menu">Done</button>
+              </div>
               <button
                 type="button"
                 class="tools-menu-item"
@@ -4536,6 +5060,7 @@
           </div>
 
           <div class="day-strip" id="day-strip" role="navigation" aria-label="Select itinerary day"></div>
+          <p class="mobile-swipe-hint no-print" aria-hidden="true">Swipe left or right on the schedule to switch days</p>
 
           <div class="itinerary-filter-drawer collapsible-grid no-print" id="itinerary-filter-drawer" aria-hidden="true">
             <div class="collapsible-inner">
@@ -4622,8 +5147,8 @@
             <h2 class="section-title">4-Leg Flight Connection Plan</h2>
             <p class="section-subtitle">Separate PNRs on return · 4h 55m Mopa self-transfer buffer</p>
           </div>
-          <div class="table-scroll">
-            <table class="data-table">
+          <div class="table-scroll is-mobile-cards">
+            <table class="data-table flights-table">
               <thead>
                 <tr>
                   <th>Leg &amp; Date</th>
@@ -4634,28 +5159,28 @@
               </thead>
               <tbody>
                 <tr>
-                  <td class="tabular"><strong>Leg 1</strong><br />Sat, Mar 6</td>
-                  <td><span class="route-code">DEL → GOX</span><br /><span style="color:var(--subtle);font-size:12.5px;">Delhi IGI → Mopa</span></td>
-                  <td class="tabular">Morning Non-Stop<br /><span style="color:var(--subtle);font-size:12.5px;">~08:30 – 11:15</span></td>
-                  <td>Take a prepaid airport cab with luggage straight to Assagao/Vagator stay first, then collect 3-day scooter.</td>
+                  <td class="tabular" data-cell="leg"><strong>Leg 1</strong><br />Sat, Mar 6</td>
+                  <td data-cell="route"><span class="route-code">DEL → GOX</span><br /><span style="color:var(--subtle);font-size:12.5px;">Delhi IGI → Mopa</span></td>
+                  <td class="tabular" data-cell="timing">Morning Non-Stop<br /><span style="color:var(--subtle);font-size:12.5px;">~08:30 – 11:15</span></td>
+                  <td data-cell="notes">Take a prepaid airport cab with luggage straight to Assagao/Vagator stay first, then collect 3-day scooter.</td>
                 </tr>
                 <tr>
-                  <td class="tabular"><strong>Leg 2</strong><br />Tue, Mar 9</td>
-                  <td><span class="route-code">GOX → AGX</span><br /><span style="color:var(--subtle);font-size:12.5px;">Mopa → Agatti</span></td>
-                  <td class="tabular"><strong>FLY91 IC 1702</strong><br />12:50 – 14:35 (1h 45m)</td>
-                  <td><span class="flight-note-amber">Strict ATR-72 cap: 15 kg check-in + 7 kg cabin.</span> Keep printed Lakshadweep Entry Permit &amp; original ID handy.</td>
+                  <td class="tabular" data-cell="leg"><strong>Leg 2</strong><br />Tue, Mar 9</td>
+                  <td data-cell="route"><span class="route-code">GOX → AGX</span><br /><span style="color:var(--subtle);font-size:12.5px;">Mopa → Agatti</span></td>
+                  <td class="tabular" data-cell="timing"><strong>FLY91 IC 1702</strong><br />12:50 – 14:35 (1h 45m)</td>
+                  <td data-cell="notes"><span class="flight-note-amber">Strict ATR-72 cap: 15 kg check-in + 7 kg cabin.</span> Keep printed Lakshadweep Entry Permit &amp; original ID handy.</td>
                 </tr>
                 <tr>
-                  <td class="tabular"><strong>Leg 3</strong><br />Sat, Mar 13</td>
-                  <td><span class="route-code">AGX → GOX</span><br /><span style="color:var(--subtle);font-size:12.5px;">Agatti → Mopa</span></td>
-                  <td class="tabular"><strong>FLY91 IC 1703</strong><br />14:55 – 17:05 (2h 10m)</td>
-                  <td>Take the 09:30 morning speedboat from Bangaram/Thinnakara to arrive at Agatti Airport (AGX) by 12:30.</td>
+                  <td class="tabular" data-cell="leg"><strong>Leg 3</strong><br />Sat, Mar 13</td>
+                  <td data-cell="route"><span class="route-code">AGX → GOX</span><br /><span style="color:var(--subtle);font-size:12.5px;">Agatti → Mopa</span></td>
+                  <td class="tabular" data-cell="timing"><strong>FLY91 IC 1703</strong><br />14:55 – 17:05 (2h 10m)</td>
+                  <td data-cell="notes">Take the 09:30 morning speedboat from Bangaram/Thinnakara to arrive at Agatti Airport (AGX) by 12:30.</td>
                 </tr>
                 <tr>
-                  <td class="tabular"><strong>Leg 4</strong><br />Sat, Mar 13</td>
-                  <td><span class="route-code">GOX → DEL</span><br /><span style="color:var(--subtle);font-size:12.5px;">Mopa → Delhi IGI</span></td>
-                  <td class="tabular"><strong>IndiGo 6E 2413</strong><br />22:00 – 00:25+1</td>
-                  <td><span class="flight-note-strong">4h 55m self-transfer buffer at Mopa (GOX).</span> Collect bags, enjoy relaxed terminal dinner, re-check for Delhi; full Sunday Mar 14 at home to recover.</td>
+                  <td class="tabular" data-cell="leg"><strong>Leg 4</strong><br />Sat, Mar 13</td>
+                  <td data-cell="route"><span class="route-code">GOX → DEL</span><br /><span style="color:var(--subtle);font-size:12.5px;">Mopa → Delhi IGI</span></td>
+                  <td class="tabular" data-cell="timing"><strong>IndiGo 6E 2413</strong><br />22:00 – 00:25+1</td>
+                  <td data-cell="notes"><span class="flight-note-strong">4h 55m self-transfer buffer at Mopa (GOX).</span> Collect bags, enjoy relaxed terminal dinner, re-check for Delhi; full Sunday Mar 14 at home to recover.</td>
                 </tr>
               </tbody>
             </table>
@@ -4666,7 +5191,7 @@
         <article class="section-card print-wallet-card">
           <div class="section-head">
             <h2 class="section-title">Live Booking &amp; Permit Wallet</h2>
-            <p class="section-subtitle">Auto-saves offline &amp; optional tear-off page in Keepsake PDF</p>
+            <p class="section-subtitle">Saves offline on both phones · optional in Keepsake PDF</p>
           </div>
           <div class="wallet-grid" id="wallet-grid"></div>
         </article>
@@ -4750,7 +5275,7 @@
         <article class="section-card">
           <div class="section-head">
             <h2 class="section-title">Essential March Rules &amp; Local Etiquette</h2>
-            <p class="section-subtitle">Key operational constraints for Goa &amp; Lakshadweep</p>
+            <p class="section-subtitle">Key flight, island, and venue rules to keep handy</p>
           </div>
           <div class="rules-grid">
             <div class="rule-item">
@@ -4791,11 +5316,11 @@
           </div>
           <div class="kpi-card">
             <div class="kpi-label-row">
-              <span class="kpi-label" id="kpi-cap-label">Remaining Buffer (Cap: ₹1,60,000)</span>
+              <span class="kpi-label" id="kpi-cap-label">Remaining Buffer</span>
               <button type="button" class="cap-edit-trigger no-print" id="btn-edit-cap" data-action="toggle-edit-cap" aria-expanded="false" aria-controls="cap-edit-drawer">Edit Cap</button>
             </div>
             <span class="kpi-value tabular" id="kpi-buffer">₹0</span>
-            <span class="kpi-sub" id="kpi-buffer-sub">Calculating against ₹1,60,000 cap</span>
+            <span class="kpi-sub" id="kpi-buffer-sub">Of ₹1,60,000 trip cap</span>
             <div class="budget-bar-track" aria-hidden="true">
               <div class="budget-bar-fill" id="kpi-bar-fill" style="width: 0%"></div>
             </div>
@@ -4822,7 +5347,7 @@
         <article class="section-card">
           <div class="section-head">
             <h2 class="section-title">Spend Breakdown by Category</h2>
-            <p class="section-subtitle">Active projected spend across flights, stays, dining, activities &amp; island boats</p>
+            <p class="section-subtitle">Projected spend across stays, flights, dining, and islands</p>
           </div>
           <div class="category-breakdown-list" id="category-breakdown-list"></div>
         </article>
@@ -4830,8 +5355,8 @@
         <!-- Cash to Carry vs. Pre-Paid Tracker (Lakshadweep ATM Planner) -->
         <article class="section-card">
           <div class="section-head">
-            <h2 class="section-title">Cash to Carry vs. Pre-Paid (Lakshadweep ATM Planner)</h2>
-            <p class="section-subtitle">Agatti has scarce ATMs &amp; Bangaram/Thinnakara have near-zero card/UPI — tap any item below to reclassify</p>
+            <h2 class="section-title">Cash to Carry vs. Pre-Paid</h2>
+            <p class="section-subtitle">Withdraw island cash in Goa — tap any item below to change payment mode</p>
           </div>
           <div class="cash-split-grid">
             <div class="cash-bucket">
@@ -4868,7 +5393,7 @@
         <article class="section-card">
           <div class="section-head">
             <h2 class="section-title">Lakshadweep Atoll Stay Tier (Days 6–8 · 2 Nights)</h2>
-            <p class="section-subtitle">Switch tier to recalculate estimated total &amp; remaining buffer immediately</p>
+            <p class="section-subtitle">Switch tier to recalculate your trip total and remaining buffer</p>
           </div>
           <div class="tier-grid" role="radiogroup" aria-label="Select atoll accommodation tier">
             <button
@@ -4904,71 +5429,9 @@
           </div>
         </article>
 
-        <!-- One-Tap Phone Sync (Sync with Irya) & Export Toolbar -->
-        <article class="section-card no-print">
-          <div class="section-head">
-            <h2 class="section-title">Sync with Irya &amp; Export</h2>
-            <p class="section-subtitle">Share checked stops, Actual ₹ spends, custom stops &amp; wallet PNRs over WhatsApp — zero files needed</p>
-          </div>
-          <div class="toolbar-row">
-            <button type="button" class="btn btn-teal" data-action="copy-sync-link">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-              </svg>
-              <span>Copy Share Link</span>
-            </button>
-            <button type="button" class="btn" data-action="copy-sync-code">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span>Copy Sync Code</span>
-            </button>
-            <button type="button" class="btn" id="btn-toggle-import-sync" data-action="toggle-import-sync" aria-expanded="false" aria-controls="sync-import-drawer">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="17 1 21 5 17 9"></polyline>
-                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-                <polyline points="7 23 3 19 7 15"></polyline>
-                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-              </svg>
-              <span>Import Sync Code</span>
-            </button>
-            <button type="button" class="btn" data-action="export-csv">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Export CSV</span>
-            </button>
-            <button type="button" class="btn" data-action="copy-summary">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
-              <span>Copy Summary</span>
-            </button>
-          </div>
-          <div class="sync-import-drawer collapsible-grid" id="sync-import-drawer" aria-hidden="true">
-            <div class="collapsible-inner">
-              <div class="sync-import-inner">
-                <label for="sync-code-input" style="display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;">Paste Sync Code (HONEYMOON27-...) or Share Link from WhatsApp</label>
-                <textarea id="sync-code-input" class="sync-textarea" placeholder="Paste HONEYMOON27-... code or full #sync=... link here"></textarea>
-                <div class="sync-import-actions">
-                  <button type="button" class="btn btn-sm btn-teal" data-action="preview-pasted-sync">Preview Sync Update</button>
-                  <button type="button" class="btn btn-sm" data-action="toggle-import-sync">Cancel</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
         <!-- Master Pre-Trip Booking & Permit Checklist -->
         <article class="section-card">
-          <div class="section-head">
+          <div class="section-head section-head-split">
             <h2 class="section-title">Master Pre-Trip Booking &amp; Permit Checklist</h2>
             <div class="checklist-head-right">
               <span class="checklist-progress tabular" id="master-checklist-progress">0/6 completed</span>
@@ -4981,14 +5444,18 @@
         <!-- Fixed Accommodation & Full Expense Rollup Table -->
         <article class="section-card">
           <div class="section-head section-head-split">
-            <div>
+            <div class="section-head-copy">
               <h2 class="section-title">Fixed Accommodation &amp; Full Expense Rollup</h2>
-              <p class="section-subtitle">Synced two-way with Day-by-Day Plan · Tap Payment Mode to switch Pre-Paid / Goa UPI / Island Cash</p>
+              <p class="section-subtitle">Synced with Day-by-Day Plan · tap Payment Mode to switch</p>
             </div>
-            <button type="button" class="checklist-reset-btn no-print" id="btn-reset-all-amounts" data-action="reset-all-amounts" data-default-label="Reset All Amounts" data-confirm-label="Confirm Reset All?" disabled>Reset All Amounts</button>
+            <div class="rollup-head-actions no-print">
+              <button type="button" class="btn btn-sm" data-action="export-csv">Export CSV</button>
+              <button type="button" class="btn btn-sm" data-action="copy-summary">Copy Summary</button>
+              <button type="button" class="checklist-reset-btn" id="btn-reset-all-amounts" data-action="reset-all-amounts" data-default-label="Reset All Amounts" data-confirm-label="Confirm Reset All?" disabled>Reset All Amounts</button>
+            </div>
           </div>
-          <div class="table-scroll">
-            <table class="data-table">
+          <div class="table-scroll is-mobile-cards">
+            <table class="data-table budget-rollup-table">
               <thead>
                 <tr>
                   <th>Item</th>
@@ -5023,10 +5490,8 @@
           <!-- Tool 1: Quick Expense & Receipt Photo Logger -->
           <article class="section-card">
             <div class="section-head">
-              <div>
-                <h2 class="section-title">Quick Expense &amp; Receipt Logger</h2>
-                <p class="section-subtitle">Type a quick bill note or upload a receipt photo — review before logging to your budget</p>
-              </div>
+              <h2 class="section-title">Quick Expense &amp; Receipt Logger</h2>
+              <p class="section-subtitle">Type a bill note or attach a receipt photo to log in seconds</p>
             </div>
             <form id="ai-expense-form" data-ai-expense-form novalidate>
               <div class="ai-input-row">
@@ -5122,10 +5587,8 @@
           <!-- Tool 2: Trip Concierge & Weather Backup Planner -->
           <article class="section-card">
             <div class="section-head">
-              <div>
-                <h2 class="section-title">Trip Concierge &amp; Weather Backup Planner</h2>
-                <p class="section-subtitle">Grounded in your 8-day Goa &amp; Lakshadweep plan, live weather, budget cap &amp; ATR-72 rules (wallet PNRs stay private)</p>
-              </div>
+              <h2 class="section-title">Trip Concierge &amp; Weather Backup Planner</h2>
+              <p class="section-subtitle">Grounded in your itinerary, weather, and budget (wallet PNRs stay private)</p>
             </div>
             <div class="ai-starter-row">
               <button type="button" class="ai-starter-btn" data-action="ai-quick-prompt" data-ai-submit data-prompt="Agatti sea winds look choppy — give us a safe Day 6–8 boat and island backup plan.">Agatti sea choppy — Day 6–8 backup</button>
@@ -5178,10 +5641,8 @@
           <!-- Tool 3: Honeymoon Memory Recap -->
           <article class="section-card">
             <div class="section-head">
-              <div>
-                <h2 class="section-title">Honeymoon Memory Recap</h2>
-                <p class="section-subtitle">Turn your completed stops and personal notes into a keepsake journal entry or short WhatsApp update</p>
-              </div>
+              <h2 class="section-title">Honeymoon Memory Recap</h2>
+              <p class="section-subtitle">Turn completed stops and notes into a journal entry or WhatsApp update</p>
             </div>
             <div class="ai-recap-controls">
               <div class="ai-segmented" role="group" aria-label="Recap style">
@@ -5212,10 +5673,28 @@
     </main>
 
     <footer class="site-footer">
-      <span>Astitva &amp; Irya · March 6–13, 2027 · North Goa &amp; Lakshadweep</span>
-      <span>100% offline-ready · All entries saved locally on this device</span>
+      <span>Astitva &amp; Irya · Mar 6–13, 2027 · Goa &amp; Lakshadweep</span>
+      <span>Works offline · Synced across both phones</span>
     </footer>
   </div>
+
+  <!-- Mobile Tools Sheet Backdrop -->
+  <div class="tools-sheet-backdrop no-print" id="tools-sheet-backdrop" data-action="close-tools-menu" aria-hidden="true"></div>
+
+  <!-- Floating Thumb-Zone Quick-Log Expense Button (Mobile Only <= 768px) -->
+  <button
+    type="button"
+    class="mobile-fab-log no-print"
+    id="mobile-fab-log"
+    data-action="quick-log-expense"
+    aria-label="Quick log an expense"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>Log ₹</span>
+  </button>
 
   <!-- One-Handed Mobile Bottom Navigation Bar (Visible <= 768px) -->
   <nav class="mobile-bottom-nav no-print" role="tablist" aria-label="Mobile trip sections">
@@ -5292,6 +5771,7 @@
   <!-- Unified Cloud Sync & QR Phone Pairing Sheet -->
   <div class="ios-install-backdrop no-print" id="sync-sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sync-sheet-title" aria-hidden="true">
     <div class="ios-install-sheet upgrade-modal-sheet">
+      <div class="sheet-grab-handle" aria-hidden="true"></div>
       <div class="upgrade-modal-head">
         <div>
           <h2 class="ios-install-title" id="sync-sheet-title" style="margin-bottom:2px;">Couple Cloud Sync &amp; QR Pairing</h2>
@@ -5357,12 +5837,35 @@
           <p class="ios-install-desc" id="sync-qr-caption" style="margin:0;font-size:12.5px;"></p>
         </div>
       </div>
+
+      <div class="upgrade-modal-section">
+        <strong style="font-size:14px;color:var(--ink);">Manual Link &amp; Code Backup (Offline / WhatsApp)</strong>
+        <p class="ios-install-desc" style="margin:4px 0 0;font-size:12.5px;">Copy a link or backup code to share manually if you prefer not to sign in.</p>
+        <div class="sync-manual-actions">
+          <button type="button" class="btn btn-sm btn-teal" data-action="copy-sync-link">Copy Share Link</button>
+          <button type="button" class="btn btn-sm" data-action="copy-sync-code">Copy Sync Code</button>
+          <button type="button" class="btn btn-sm" id="btn-toggle-import-sync" data-action="toggle-import-sync" aria-expanded="false" aria-controls="sync-import-drawer">Import Code</button>
+        </div>
+        <div class="sync-import-drawer collapsible-grid" id="sync-import-drawer" aria-hidden="true">
+          <div class="collapsible-inner">
+            <div class="sync-import-inner">
+              <label for="sync-code-input" style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px;">Paste Sync Code (HONEYMOON27-...) or Share Link</label>
+              <textarea id="sync-code-input" class="sync-textarea" placeholder="Paste HONEYMOON27-... code or full #sync=... link here"></textarea>
+              <div class="sync-import-actions">
+                <button type="button" class="btn btn-sm btn-teal" data-action="preview-pasted-sync">Preview Update</button>
+                <button type="button" class="btn btn-sm" data-action="toggle-import-sync">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- Polished Printable Honeymoon Keepsake PDF Modal -->
   <div class="ios-install-backdrop no-print" id="print-keepsake-modal" role="dialog" aria-modal="true" aria-labelledby="print-keepsake-title" aria-hidden="true">
     <div class="ios-install-sheet upgrade-modal-sheet">
+      <div class="sheet-grab-handle" aria-hidden="true"></div>
       <div class="upgrade-modal-head">
         <div>
           <h2 class="ios-install-title" id="print-keepsake-title" style="margin-bottom:2px;">Honeymoon Keepsake PDF</h2>
@@ -5405,6 +5908,7 @@
   <!-- iOS Safari Add-to-Home-Screen Guide Sheet -->
   <div class="ios-install-backdrop no-print" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="ios-install-title" aria-hidden="true">
     <div class="ios-install-sheet">
+      <div class="sheet-grab-handle" aria-hidden="true"></div>
       <h2 class="ios-install-title" id="ios-install-title">Add to iPhone / iPad Home Screen</h2>
       <p class="ios-install-desc">Install this pocket guide so it opens full-screen and loads offline during your ATR-72 flight and Lakshadweep island days.</p>
       <ol class="ios-install-steps">
@@ -5490,8 +5994,8 @@
       ];
 
       var CLIMATE_MODES = {
-        goa: 'Mar Avg · North Goa 31°C (Sunny, Dry)',
-        agatti: 'Mar Avg · Agatti 30°C (Calm Sea Breeze)'
+        goa: 'North Goa 31°C · Sunny',
+        agatti: 'Agatti 30°C · Calm Breeze'
       };
 
       var LIVE_WEATHER_COORDS = {
@@ -7368,6 +7872,7 @@
         for (var i = 0; i < fields.length; i++) {
           var f = fields[i];
           var val = state.wallet[f.key] || '';
+          var hasVal = val.trim().length > 0;
           var telDigits = f.isPhone ? sanitizePhoneForTel(val) : '';
           html +=
             '<div class="wallet-field">' +
@@ -7377,7 +7882,7 @@
                 (f.isPhone
                   ? '<a class="btn btn-sm no-print" data-tel-link="' + f.key + '" href="' + (telDigits ? 'tel:' + escapeHtml(telDigits) : '#') + '"' + (telDigits ? '' : ' aria-disabled="true" style="opacity:0.45;pointer-events:none;"') + '>Call</a>'
                   : '') +
-                '<button type="button" class="btn btn-sm" data-action="copy-wallet" data-wallet-key="' + f.key + '">Copy</button>' +
+                '<button type="button" class="btn btn-sm wallet-copy-btn no-print' + (hasVal ? ' is-ready' : '') + '" data-action="copy-wallet" data-wallet-key="' + f.key + '" data-copy-wallet-btn="' + f.key + '"' + (hasVal ? '' : ' disabled') + '>Copy</button>' +
               '</div>' +
             '</div>';
         }
@@ -7385,6 +7890,12 @@
       }
 
       function syncPhoneLink(key, rawVal) {
+        var copyBtn = document.querySelector('[data-copy-wallet-btn="' + key + '"]');
+        if (copyBtn) {
+          var hasVal = String(rawVal || '').trim().length > 0;
+          copyBtn.disabled = !hasVal;
+          copyBtn.classList.toggle('is-ready', hasVal);
+        }
         var link = document.querySelector('[data-tel-link="' + key + '"]');
         if (!link) return;
         var digits = sanitizePhoneForTel(rawVal);
@@ -7495,21 +8006,21 @@
 
           html +=
             '<tr data-rollup-row="' + st.id + '">' +
-              '<td><strong' + (st.id === 'stay_atoll' ? ' id="rollup-atoll-title"' : '') + '>' + escapeHtml(title) + '</strong></td>' +
-              '<td style="color:var(--muted);white-space:nowrap;">' + escapeHtml(st.scope) + '</td>' +
-              '<td>' +
+              '<td data-cell="item"><strong' + (st.id === 'stay_atoll' ? ' id="rollup-atoll-title"' : '') + '>' + escapeHtml(title) + '</strong></td>' +
+              '<td data-cell="scope" style="color:var(--muted);white-space:nowrap;">' + escapeHtml(st.scope) + '</td>' +
+              '<td data-cell="mode">' +
                 '<button type="button" class="pay-mode-btn" data-action="cycle-pay-mode" data-item-id="' + st.id + '" data-day="0" data-pay-mode="' + payMode + '" title="Tap to switch Pre-Paid / Goa UPI / Island Cash">' +
                   escapeHtml(PAYMENT_MODE_LABELS[payMode]) +
                 '</button>' +
               '</td>' +
-              '<td class="rollup-num tabular"' + (st.id === 'stay_atoll' ? ' id="rollup-atoll-est"' : '') + '>' + formatINR(est) + '</td>' +
-              '<td class="rollup-num rollup-input-cell">' +
+              '<td data-cell="est" class="rollup-num tabular"' + (st.id === 'stay_atoll' ? ' id="rollup-atoll-est"' : '') + '>' + formatINR(est) + '</td>' +
+              '<td data-cell="actual" class="rollup-num rollup-input-cell">' +
                 '<div class="actual-input-wrap rollup-input-wrap">' +
                   '<span class="actual-prefix" aria-hidden="true">₹</span>' +
                   '<input type="text" inputmode="numeric" id="actual-budget-' + st.id + '" class="actual-input tabular" data-input="actual" data-item-id="' + st.id + '" data-source="budget" placeholder="0" value="' + escapeHtml(rawVal) + '" aria-label="Actual cost for ' + escapeHtml(title) + '" />' +
                 '</div>' +
               '</td>' +
-              '<td class="rollup-num tabular" data-rollup-active="' + st.id + '">' + formatINR(est) + '</td>' +
+              '<td data-cell="active" class="rollup-num tabular" data-rollup-active="' + st.id + '">' + formatINR(est) + '</td>' +
             '</tr>';
         }
 
@@ -7525,21 +8036,21 @@
             var sPayMode = getItemPaymentMode(s.id, d.day);
             html +=
               '<tr data-rollup-row="' + s.id + '">' +
-                '<td>' + escapeHtml(s.title) + (s.isCustom ? ' <span style="color:var(--teal-dark);font-size:12px;font-weight:600;">(Custom)</span>' : '') + '</td>' +
-                '<td style="color:var(--muted);white-space:nowrap;">' + escapeHtml(s.slot) + '</td>' +
-                '<td>' +
+                '<td data-cell="item">' + escapeHtml(s.title) + (s.isCustom ? ' <span style="color:var(--teal-dark);font-size:12px;font-weight:600;">(Custom)</span>' : '') + '</td>' +
+                '<td data-cell="scope" style="color:var(--muted);white-space:nowrap;">' + escapeHtml(s.slot) + '</td>' +
+                '<td data-cell="mode">' +
                   '<button type="button" class="pay-mode-btn" data-action="cycle-pay-mode" data-item-id="' + s.id + '" data-day="' + d.day + '" data-pay-mode="' + sPayMode + '" title="Tap to switch Pre-Paid / Goa UPI / Island Cash">' +
                     escapeHtml(PAYMENT_MODE_LABELS[sPayMode]) +
                   '</button>' +
                 '</td>' +
-                '<td class="rollup-num tabular">' + formatINR(s.est) + '</td>' +
-                '<td class="rollup-num rollup-input-cell">' +
+                '<td data-cell="est" class="rollup-num tabular">' + formatINR(s.est) + '</td>' +
+                '<td data-cell="actual" class="rollup-num rollup-input-cell">' +
                   '<div class="actual-input-wrap rollup-input-wrap">' +
                     '<span class="actual-prefix" aria-hidden="true">₹</span>' +
                     '<input type="text" inputmode="numeric" id="actual-budget-' + s.id + '" class="actual-input tabular" data-input="actual" data-item-id="' + s.id + '" data-source="budget" placeholder="0" value="' + escapeHtml(sRaw) + '" aria-label="Actual cost for ' + escapeHtml(s.title) + '" />' +
                   '</div>' +
                 '</td>' +
-                '<td class="rollup-num tabular" data-rollup-active="' + s.id + '">' + formatINR(s.est) + '</td>' +
+                '<td data-cell="active" class="rollup-num tabular" data-rollup-active="' + s.id + '">' + formatINR(s.est) + '</td>' +
               '</tr>';
           }
         }
@@ -7562,12 +8073,12 @@
           var ageSuffix = isOfflineOrCached && live.cachedAt ? ' · ' + formatWeatherAge(live.cachedAt) : '';
           btn.classList.add('is-live');
           if (region === 'agatti') {
-            var windTag = live.wind > 30 ? 'Choppy · Check Boat' : (live.wind >= 20 ? 'Breezy' : 'Calm');
+            var windTag = live.wind > 30 ? 'Choppy' : (live.wind >= 20 ? 'Breezy' : 'Calm');
             btn.classList.toggle('is-wind-choppy', live.wind > 30);
-            text.textContent = prefix + ' · Agatti ' + live.temp + '°C · ' + live.wind + ' km/h (' + windTag + ageSuffix + ')';
+            text.textContent = 'Agatti ' + live.temp + '°C · ' + windTag + ' (' + live.wind + ' km/h' + ageSuffix + ')';
           } else {
             btn.classList.remove('is-wind-choppy');
-            text.textContent = prefix + ' · North Goa ' + live.temp + '°C · ' + live.wind + ' km/h' + (ageSuffix ? ' (' + formatWeatherAge(live.cachedAt) + ')' : ' wind');
+            text.textContent = 'North Goa ' + live.temp + '°C · ' + live.wind + ' km/h' + (ageSuffix ? ' (' + formatWeatherAge(live.cachedAt) + ')' : '');
           }
         } else {
           btn.classList.remove('is-live');
@@ -7600,6 +8111,10 @@
           if (panel) {
             panel.classList.toggle('is-active', isActive);
           }
+        }
+        var fabLog = document.getElementById('mobile-fab-log');
+        if (fabLog) {
+          fabLog.classList.toggle('is-hidden', state.activeTab === 'assistant');
         }
       }
 
@@ -8210,13 +8725,13 @@
         var capBadgeText = formatCapBadge(budgetCap);
         if (tabBudgetBadge) tabBudgetBadge.textContent = capBadgeText;
         if (mobileBudgetBadge) mobileBudgetBadge.textContent = capBadgeText.replace(' Cap', '');
-        if (kpiCapLabel) kpiCapLabel.textContent = 'Remaining Buffer (Cap: ' + formatINR(budgetCap) + ')';
+        if (kpiCapLabel) kpiCapLabel.textContent = 'Remaining Buffer';
 
         if (kpiEst) kpiEst.textContent = formatINR(estTotal);
         if (kpiEstSub) {
           kpiEstSub.textContent = state.atollTier === 'bangaram'
-            ? 'Includes Bangaram AC Cottage (₹36,000)'
-            : 'Includes Thinnakara Beach Tent (₹24,000)';
+            ? 'With Bangaram Cottage (₹36,000)'
+            : 'With Thinnakara Tent (₹24,000)';
         }
         if (kpiAct) kpiAct.textContent = formatINR(actualTotal);
         if (kpiActSub) kpiActSub.textContent = loggedCount + ' of ' + items.length + ' items logged';
@@ -8227,12 +8742,11 @@
           kpiBuf.classList.toggle('is-danger', isOver);
         }
         if (kpiBufSub) {
-          var activeLabel = loggedCount > 0
-            ? 'Active projected total: ' + formatINR(projectedTotal)
-            : 'Based on estimated total';
           kpiBufSub.textContent = isOver
-            ? formatINR(Math.abs(buffer)) + ' over cap · ' + activeLabel
-            : 'Within ' + formatINR(budgetCap) + ' cap · ' + activeLabel;
+            ? formatINR(Math.abs(buffer)) + ' over ' + formatINR(budgetCap) + ' cap'
+            : (loggedCount > 0
+              ? 'Of ' + formatINR(budgetCap) + ' cap · ' + formatINR(projectedTotal) + ' projected'
+              : 'Of ' + formatINR(budgetCap) + ' trip cap');
         }
         if (barFill) {
           var pct = Math.min(100, Math.max(0, Math.round((projectedTotal / budgetCap) * 100)));
@@ -9080,8 +9594,10 @@
       function closeToolsPopover() {
         var toolsPop = document.getElementById('header-tools-popover');
         var toolsBtn = document.getElementById('btn-tools-menu');
+        var toolsBackdrop = document.getElementById('tools-sheet-backdrop');
         if (toolsPop) toolsPop.classList.remove('is-open');
         if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'false');
+        if (toolsBackdrop) toolsBackdrop.classList.remove('is-open');
       }
 
       /* ---------- Centralized Document Event Delegation ---------- */
@@ -9090,6 +9606,67 @@
         var clickedToolsItem = e.target && e.target.closest ? e.target.closest('.tools-menu-item') : null;
         if (!clickedToolsWrap || clickedToolsItem) {
           closeToolsPopover();
+        }
+
+        /* Instant resilient fallback if modular upgrades bundle is still loading or blocked */
+        var upgradeTarget = e.target && e.target.closest ? e.target.closest('[data-upgrade-action]') : null;
+        if (upgradeTarget && !window.__HONEYMOON_UPGRADES__) {
+          var upAction = upgradeTarget.getAttribute('data-upgrade-action');
+          if (upAction === 'set-itinerary-view') {
+            var isMap = upgradeTarget.getAttribute('data-view') === 'map';
+            var mp = document.getElementById('itinerary-route-map-panel');
+            var sr = document.getElementById('itinerary-days-root');
+            var sb = document.getElementById('itinerary-search-bar');
+            var fr = document.getElementById('filter-row');
+            var fd = document.getElementById('itinerary-filter-drawer');
+            var ft = document.getElementById('btn-toggle-filters');
+            var ds = document.getElementById('day-strip');
+            var sh = document.querySelector('.mobile-swipe-hint');
+            var bSched = document.getElementById('btn-view-schedule');
+            var bMap = document.getElementById('btn-view-map');
+            if (bSched) { bSched.classList.toggle('is-active', !isMap); bSched.setAttribute('aria-pressed', !isMap ? 'true' : 'false'); }
+            if (bMap) { bMap.classList.toggle('is-active', isMap); bMap.setAttribute('aria-pressed', isMap ? 'true' : 'false'); }
+            if (mp) mp.classList.toggle('is-active', isMap);
+            if (sr) sr.style.display = isMap ? 'none' : '';
+            if (sb) sb.style.display = isMap ? 'none' : '';
+            if (fr) fr.style.display = isMap ? 'none' : '';
+            if (fd) fd.style.display = isMap ? 'none' : '';
+            if (ft) ft.style.display = isMap ? 'none' : '';
+            if (ds) ds.style.display = isMap ? 'none' : '';
+            if (sh) sh.style.display = isMap ? 'none' : '';
+            if (isMap) renderFallbackRouteDirectory('goa');
+            return;
+          }
+          if (upAction === 'map-scope') {
+            renderFallbackRouteDirectory(upgradeTarget.getAttribute('data-scope') || 'goa');
+            return;
+          }
+          if (upAction === 'open-sync-sheet') {
+            var sm = document.getElementById('sync-sheet-modal');
+            if (sm) { sm.classList.add('is-open'); sm.setAttribute('aria-hidden', 'false'); }
+            return;
+          }
+          if (upAction === 'close-sync-sheet') {
+            var smc = document.getElementById('sync-sheet-modal');
+            if (smc) { smc.classList.remove('is-open'); smc.setAttribute('aria-hidden', 'true'); }
+            return;
+          }
+          if (upAction === 'open-print-modal') {
+            var pm = document.getElementById('print-keepsake-modal');
+            if (pm) { pm.classList.add('is-open'); pm.setAttribute('aria-hidden', 'false'); }
+            return;
+          }
+          if (upAction === 'close-print-modal') {
+            var pmc = document.getElementById('print-keepsake-modal');
+            if (pmc) { pmc.classList.remove('is-open'); pmc.setAttribute('aria-hidden', 'true'); }
+            return;
+          }
+          if (upAction === 'run-keepsake-print') {
+            var pmp = document.getElementById('print-keepsake-modal');
+            if (pmp) { pmp.classList.remove('is-open'); pmp.setAttribute('aria-hidden', 'true'); }
+            setTimeout(function () { window.print(); }, 80);
+            return;
+          }
         }
 
         var target = e.target.closest('[data-action]');
@@ -9207,13 +9784,37 @@
           return;
         }
 
+        if (action === 'close-tools-menu') {
+          closeToolsPopover();
+          return;
+        }
+
+        if (action === 'quick-log-expense') {
+          state.activeTab = 'assistant';
+          saveState();
+          syncTabsUI();
+          var expForm = document.getElementById('ai-expense-form');
+          var expInput = document.getElementById('ai-expense-note');
+          if (expForm && expForm.scrollIntoView) {
+            expForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          if (expInput) {
+            setTimeout(function () { expInput.focus(); }, 220);
+          }
+          return;
+        }
+
         if (action === 'toggle-tools-menu') {
           var toolsPop = document.getElementById('header-tools-popover');
           var toolsBtn = document.getElementById('btn-tools-menu');
+          var toolsBackdrop = document.getElementById('tools-sheet-backdrop');
           if (toolsPop && toolsBtn) {
             var openingTools = !toolsPop.classList.contains('is-open');
             toolsPop.classList.toggle('is-open', openingTools);
             toolsBtn.setAttribute('aria-expanded', openingTools ? 'true' : 'false');
+            if (toolsBackdrop) toolsBackdrop.classList.toggle('is-open', openingTools);
           }
           return;
         }
@@ -9402,7 +10003,18 @@
         if (action === 'copy-wallet') {
           var wKey = target.getAttribute('data-wallet-key');
           var wVal = (state.wallet[wKey] || '').trim();
+          if (!wVal) {
+            showToast('Enter a reference or number first to copy.');
+            return;
+          }
           copyToClipboard(wVal, 'Copied to clipboard.');
+          target.classList.add('is-copied');
+          target.textContent = 'Copied ✓';
+          clearTimeout(target._copiedTimer);
+          target._copiedTimer = setTimeout(function () {
+            target.classList.remove('is-copied');
+            target.textContent = 'Copy';
+          }, 1600);
           return;
         }
 
@@ -9467,6 +10079,11 @@
           var rawText = taEl ? taEl.value : '';
           decodeSyncCode(rawText)
             .then(function (payload) {
+              var syncModalEl = document.getElementById('sync-sheet-modal');
+              if (syncModalEl && syncModalEl.classList.contains('is-open')) {
+                syncModalEl.classList.remove('is-open');
+                syncModalEl.setAttribute('aria-hidden', 'true');
+              }
               showSyncPreviewBanner(payload);
             })
             .catch(function () {
@@ -9997,6 +10614,72 @@
         }
       });
 
+      /* Horizontal Touch Swipe Between Days 1–8 (Single-Day Itinerary Mode) */
+      (function initItineraryDaySwipe() {
+        var swipeZone = document.getElementById('itinerary-days-root');
+        if (!swipeZone) return;
+        var swipeActive = false;
+        var startX = 0;
+        var startY = 0;
+        var startTime = 0;
+
+        swipeZone.addEventListener('touchstart', function (e) {
+          swipeActive = false;
+          if (!e.touches || e.touches.length !== 1) return;
+          if (state.activeTab !== 'itinerary' || state.showAllDays) return;
+          if (String(searchQuery || '').trim().length > 0) return;
+          var target = e.target;
+          if (target && target.closest && target.closest('input, textarea, select, button, a, label, .day-strip, .table-scroll')) {
+            return;
+          }
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          startTime = Date.now();
+          swipeActive = true;
+        }, { passive: true });
+
+        swipeZone.addEventListener('touchcancel', function () {
+          swipeActive = false;
+        }, { passive: true });
+
+        swipeZone.addEventListener('touchend', function (e) {
+          if (!swipeActive) return;
+          swipeActive = false;
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          var dx = e.changedTouches[0].clientX - startX;
+          var dy = e.changedTouches[0].clientY - startY;
+          var dt = Date.now() - startTime;
+          if (dt >= 700 || Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+
+          var maxDay = DAYS.length || 8;
+          var nextDay = state.activeDay;
+          if (dx < 0 && state.activeDay < maxDay) {
+            nextDay = state.activeDay + 1;
+          } else if (dx > 0 && state.activeDay > 1) {
+            nextDay = state.activeDay - 1;
+          }
+          if (nextDay === state.activeDay) return;
+
+          state.activeDay = nextDay;
+          saveState();
+          syncDayAndFilterUI(true);
+          triggerDayEnterAnimation(state.activeDay);
+
+          var dayStripEl = document.getElementById('day-strip');
+          if (dayStripEl) {
+            var rect = dayStripEl.getBoundingClientRect();
+            if (rect.top < 0) {
+              dayStripEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }
+
+          var dObj = DAYS[state.activeDay - 1];
+          if (dObj) {
+            showToast('Day ' + dObj.day + ' · ' + dObj.shortDate);
+          }
+        }, { passive: true });
+      })();
+
       /* Checkbox Change Delegation */
       document.addEventListener('change', function (e) {
         var el = e.target;
@@ -10306,6 +10989,52 @@
         showToast: showToast,
         copyToClipboard: copyToClipboard
       };
+
+      function renderFallbackRouteDirectory(scope) {
+        var listEl = document.getElementById('route-map-stop-list');
+        var statusEl = document.getElementById('route-map-status');
+        var canvasEl = document.getElementById('route-map-canvas');
+        var scopeBtns = document.querySelectorAll('[data-upgrade-action="map-scope"]');
+        for (var bi = 0; bi < scopeBtns.length; bi++) {
+          var isAct = scopeBtns[bi].getAttribute('data-scope') === scope;
+          scopeBtns[bi].classList.toggle('is-active', isAct);
+          scopeBtns[bi].setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        }
+        if (canvasEl) canvasEl.style.display = 'none';
+        if (statusEl) {
+          statusEl.textContent = 'Route Stop Directory — tap Maps on any stop for turn-by-turn directions.';
+          statusEl.style.display = '';
+        }
+        if (!listEl || !window.__HONEYMOON_BRIDGE__) return;
+        var stops = window.__HONEYMOON_BRIDGE__.getStopsForMap(scope);
+        if (!stops.length) {
+          listEl.innerHTML = '<p class="map-list-empty">No stops in this selection.</p>';
+          return;
+        }
+        var outHtml = '';
+        for (var si = 0; si < stops.length; si++) {
+          var st = stops[si];
+          var navUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st.mapQuery);
+          outHtml +=
+            '<div class="map-stop-row' + (st.checked ? ' is-done' : '') + '">' +
+              '<div class="map-stop-row-main">' +
+                '<span class="map-stop-num tabular">' + (st.checked ? '✓' : (si + 1)) + '</span>' +
+                '<span class="map-stop-copy">' +
+                  '<span class="map-stop-title">' + escapeHtml(st.title) + '</span>' +
+                  '<span class="map-stop-sub">Day ' + st.day + ' · ' + escapeHtml(st.slot) + ' · ' + escapeHtml(st.time) + ' · ' + escapeHtml(formatINR(st.actual !== null ? st.actual : st.est)) + '</span>' +
+                '</span>' +
+              '</div>' +
+              '<a class="btn btn-sm" href="' + escapeHtml(navUrl) + '" target="_blank" rel="noopener noreferrer">Maps</a>' +
+            '</div>';
+        }
+        listEl.innerHTML = outHtml;
+      }
+
+      try {
+        window.dispatchEvent(new CustomEvent('honeymoon-bridge-ready'));
+      } catch (_) {
+        /* Ignore */
+      }
 
       /* Non-blocking background tasks after synchronous offline render */
       checkIncomingHashSync();
