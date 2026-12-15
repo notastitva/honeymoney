@@ -2650,6 +2650,119 @@
       line-height: 1.5;
     }
 
+    /* Universal Calendar Export (.ics) Modal */
+    .cal-preview-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .cal-preview-toggle:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .cal-preview-chevron {
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .cal-preview-toggle[aria-expanded="true"] .cal-preview-chevron {
+      transform: rotate(180deg);
+    }
+
+    .cal-preview-list {
+      max-height: 230px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin-bottom: 14px;
+    }
+
+    .cal-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cal-preview-row:last-child {
+      border-bottom: none;
+    }
+
+    .cal-preview-copy {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .cal-preview-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .cal-preview-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cal-gcal-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .cal-gcal-link:hover {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .cal-modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .cal-helper-note {
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+
     .ai-starter-row {
       display: flex;
       flex-wrap: wrap;
@@ -5071,6 +5184,19 @@
         justify-content: center;
       }
 
+      .cal-modal-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        gap: 8px;
+        width: 100%;
+      }
+
+      .cal-modal-actions .btn {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
+      }
+
       .ai-recap-controls {
         display: flex;
         flex-direction: column;
@@ -5598,6 +5724,23 @@
                 </span>
                 <span class="tools-menu-right">PDF</span>
               </button>
+              <button
+                type="button"
+                class="tools-menu-item"
+                role="menuitem"
+                data-action="open-calendar-modal"
+              >
+                <span class="tools-menu-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span>Calendar Export</span>
+                </span>
+                <span class="tools-menu-right">.ics</span>
+              </button>
             </div>
           </div>
         </div>
@@ -5836,9 +5979,20 @@
 
         <!-- 4-Leg Flight Connection Table -->
         <article class="section-card">
-          <div class="section-head">
-            <h2 class="section-title">4-Leg Flight Connection Plan</h2>
-            <p class="section-subtitle">Separate PNRs on return · 4h 55m Mopa self-transfer buffer</p>
+          <div class="wallet-head-row">
+            <div class="section-head">
+              <h2 class="section-title">4-Leg Flight Connection Plan</h2>
+              <p class="section-subtitle">Separate PNRs on return · 4h 55m Mopa self-transfer buffer</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-teal no-print" id="btn-flights-export-cal" data-action="open-calendar-modal">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>Add to Calendar</span>
+            </button>
           </div>
           <div class="table-scroll is-mobile-cards">
             <table class="data-table flights-table">
@@ -6664,6 +6818,63 @@
         <button type="button" class="btn" data-upgrade-action="close-print-modal">Cancel</button>
         <button type="button" class="btn btn-primary" data-upgrade-action="run-keepsake-print">Print / Save Keepsake PDF</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Universal Calendar Export (.ics) Modal / Bottom Sheet -->
+  <div class="ios-install-backdrop no-print" id="calendar-export-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-export-title" aria-hidden="true">
+    <div class="ios-install-sheet upgrade-modal-sheet">
+      <div class="sheet-grab-handle" aria-hidden="true"></div>
+      <div class="upgrade-modal-head">
+        <div>
+          <h2 class="ios-install-title" id="calendar-export-title" style="margin-bottom:2px;">Calendar Export (.ics)</h2>
+          <p class="ios-install-desc" style="margin:0;">Add flights, permit cutoffs, and island boat alerts to Apple or Google Calendar offline.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-action="close-calendar-modal">Close</button>
+      </div>
+
+      <div class="print-opt-list">
+        <label class="print-opt-row">
+          <input type="checkbox" id="cal-opt-flights" data-cal-opt="flights" checked />
+          <span>
+            <span class="print-opt-title">4-Leg Flight Schedule (4 events)</span>
+            <span class="print-opt-sub" id="cal-flights-sub">DEL → GOX → AGX → GOX → DEL with pre-flight reminders and saved Wallet PNRs.</span>
+          </span>
+        </label>
+        <label class="print-opt-row">
+          <input type="checkbox" id="cal-opt-deadlines" data-cal-opt="deadlines" checked />
+          <span>
+            <span class="print-opt-title">Permit, Packing, Cash &amp; Sea-Swell Deadlines (5 events)</span>
+            <span class="print-opt-sub" id="cal-deadlines-sub">Feb 18 Entry Permit cutoff, Mar 4 ATR-72 weigh-in, Mar 8 Goa cash withdrawal, and Mar 12 boat check.</span>
+          </span>
+        </label>
+        <label class="print-opt-row">
+          <input type="checkbox" id="cal-opt-stays" data-cal-opt="stays" checked />
+          <span>
+            <span class="print-opt-title">Stay Check-Ins &amp; Island Speedboats (4 events)</span>
+            <span class="print-opt-sub">North Goa stay check-in, Agatti beachfront check-in, and Bangaram speedboat transfers.</span>
+          </span>
+        </label>
+      </div>
+
+      <button type="button" class="cal-preview-toggle" id="btn-toggle-cal-preview" data-action="toggle-cal-preview" aria-expanded="false" aria-controls="cal-preview-drawer">
+        <span id="cal-preview-toggle-label">Preview 13 events &amp; Google Calendar links</span>
+        <svg class="cal-preview-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <div class="collapsible-grid" id="cal-preview-drawer" aria-hidden="true">
+        <div class="collapsible-inner">
+          <div class="cal-preview-list" id="cal-preview-list"></div>
+        </div>
+      </div>
+
+      <div class="cal-modal-actions">
+        <button type="button" class="btn" data-action="close-calendar-modal">Cancel</button>
+        <button type="button" class="btn btn-teal" id="btn-download-ics" data-action="download-ics">Download Calendar (13)</button>
+      </div>
+      <p class="cal-helper-note">Works offline on iPhone, Mac, Android &amp; Outlook. Re-exporting later after adding PNRs updates existing calendar entries without creating duplicates.</p>
     </div>
   </div>
 
@@ -9724,6 +9935,440 @@
         }, 1000);
       }
 
+      /* ---------- Universal Calendar Export (.ics & Google Calendar Quick-Add) ---------- */
+      function pad2(n) {
+        return n < 10 ? ('0' + n) : String(n);
+      }
+
+      function istToUtcIcs(year, month, day, hour, minute) {
+        var utcMs = Date.UTC(year, month - 1, day, hour, minute, 0) - (330 * 60 * 1000);
+        var dt = new Date(utcMs);
+        return (
+          dt.getUTCFullYear() +
+          pad2(dt.getUTCMonth() + 1) +
+          pad2(dt.getUTCDate()) +
+          'T' +
+          pad2(dt.getUTCHours()) +
+          pad2(dt.getUTCMinutes()) +
+          pad2(dt.getUTCSeconds()) +
+          'Z'
+        );
+      }
+
+      function escapeIcsText(str) {
+        return String(str || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/\r\n|\r|\n/g, '\\n')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,');
+      }
+
+      function foldIcsLine(line) {
+        var str = String(line || '');
+        if (str.length <= 73) return str;
+        var out = [];
+        var pos = 0;
+        var limit = 73;
+        while (pos < str.length) {
+          var chunk = str.slice(pos, pos + limit);
+          out.push(pos === 0 ? chunk : (' ' + chunk));
+          pos += limit;
+          limit = 72;
+        }
+        return out.join('\r\n');
+      }
+
+      function buildCalendarEventsCatalog() {
+        var w = state.wallet || {};
+        var cashSnap = buildAiBudgetSnapshot();
+        var cashLabel = formatINR(cashSnap.islandCashNeeded);
+
+        function joinLines(arr) {
+          return arr.filter(Boolean).join('\n');
+        }
+
+        var flights = [
+          {
+            id: 'flight-del-gox',
+            group: 'flights',
+            summary: 'Flight DEL -> GOX (Delhi IGI to Goa Mopa)',
+            displayDate: 'Sat, Mar 6, 2027 · 08:30–11:15 IST',
+            start: [2027, 3, 6, 8, 30],
+            end: [2027, 3, 6, 11, 15],
+            location: 'Indira Gandhi International Airport (DEL) -> Manohar International Airport (GOX)',
+            alarms: ['-PT3H'],
+            description: joinLines([
+              'Leg 1 of Astitva & Irya Honeymoon (North Goa Days 1–3).',
+              w.pnr_del_gox ? ('Booking PNR: ' + w.pnr_del_gox) : 'Booking PNR: Add in Booking Wallet & re-export to update.',
+              w.goa_stay ? ('North Goa Stay: ' + w.goa_stay) : '',
+              'Arrival note: Take prepaid Mopa cab with luggage straight to Assagao/Vagator stay first, then collect 3-day scooter.'
+            ])
+          },
+          {
+            id: 'flight-gox-agx',
+            group: 'flights',
+            summary: 'Flight GOX -> AGX · FLY91 IC 1702',
+            displayDate: 'Tue, Mar 9, 2027 · 12:50–14:35 IST',
+            start: [2027, 3, 9, 12, 50],
+            end: [2027, 3, 9, 14, 35],
+            location: 'Manohar International Airport (GOX) -> Agatti Airport (AGX)',
+            alarms: ['-P1D', '-PT3H'],
+            description: joinLines([
+              'Leg 2: FLY91 IC 1702 ATR-72 direct flight to Lakshadweep.',
+              w.pnr_gox_agx ? ('FLY91 PNR: ' + w.pnr_gox_agx) : 'FLY91 PNR: Add in Booking Wallet & re-export to update.',
+              w.permit_number ? ('Lakshadweep Entry Permit: ' + w.permit_number) : 'Keep 2 printed copies of Lakshadweep Entry Permit handy.',
+              'Strict ATR-72 baggage cap: 15 kg check-in + 7 kg cabin per passenger. Carry original physical Aadhaar/Passport/DL.'
+            ])
+          },
+          {
+            id: 'flight-agx-gox',
+            group: 'flights',
+            summary: 'Flight AGX -> GOX · FLY91 IC 1703',
+            displayDate: 'Sat, Mar 13, 2027 · 14:55–17:05 IST',
+            start: [2027, 3, 13, 14, 55],
+            end: [2027, 3, 13, 17, 5],
+            location: 'Agatti Airport (AGX) -> Manohar International Airport (GOX)',
+            alarms: ['-P1D', '-PT330M'],
+            description: joinLines([
+              'Leg 3: FLY91 IC 1703 return to Goa Mopa (separate PNR from Delhi leg).',
+              w.pnr_return ? ('Return PNRs: ' + w.pnr_return) : 'Return PNR: Add in Booking Wallet & re-export to update.',
+              'Take 09:30 morning speedboat from Bangaram/Thinnakara to arrive at Agatti Airport by 12:30.',
+              w.boat_coord ? ('Boat Coordinator: ' + w.boat_coord) : '',
+              w.fly91_desk ? ('FLY91 Desk: ' + w.fly91_desk) : ''
+            ])
+          },
+          {
+            id: 'flight-gox-del',
+            group: 'flights',
+            summary: 'Flight GOX -> DEL · IndiGo 6E 2413',
+            displayDate: 'Sat, Mar 13, 2027 · 22:00–00:25+1 IST',
+            start: [2027, 3, 13, 22, 0],
+            end: [2027, 3, 14, 0, 25],
+            location: 'Manohar International Airport (GOX) -> Indira Gandhi International Airport (DEL)',
+            alarms: ['-PT150M'],
+            description: joinLines([
+              'Leg 4: IndiGo 6E 2413 home to Delhi (4h 55m self-transfer buffer at Mopa after IC 1703 lands at 17:05).',
+              w.pnr_return ? ('Return PNRs: ' + w.pnr_return) : 'Return PNR: Add in Booking Wallet & re-export to update.',
+              'Collect bags from FLY91, enjoy terminal dinner at Mopa, and re-check in for Delhi.'
+            ])
+          }
+        ];
+
+        var deadlines = [
+          {
+            id: 'deadline-bookings-30d',
+            group: 'deadlines',
+            summary: 'Honeymoon 30-Day Check: SPORTS Bangaram, Agatti & Flights',
+            displayDate: 'Sat, Feb 6, 2027 · 10:00 IST',
+            start: [2027, 2, 6, 10, 0],
+            end: [2027, 2, 6, 10, 30],
+            location: 'Honeymoon Pocket Guide · Pre-Trip Checklist',
+            alarms: ['-PT15M'],
+            description: joinLines([
+              '30 days before Goa & Lakshadweep departure:',
+              '• Confirm 2N Bangaram/Thinnakara SPORTS booking & 2N Agatti full-board + scuba slot.',
+              '• Verify all 4 flight PNRs (DEL->GOX, FLY91 IC 1702/1703, IndiGo 6E 2413) are saved in Booking Wallet.',
+              '• Confirm North Goa boutique stay in Assagao/Vagator.'
+            ])
+          },
+          {
+            id: 'deadline-permit-14d',
+            group: 'deadlines',
+            summary: 'DEADLINE: Apply for Lakshadweep Entry Permit (>=14 Days Prior)',
+            displayDate: 'Thu, Feb 18, 2027 · 10:00 IST',
+            start: [2027, 2, 18, 10, 0],
+            end: [2027, 2, 18, 10, 45],
+            location: 'Lakshadweep ePermit / SPORTS Coordinator',
+            alarms: ['-P2D', '-PT30M'],
+            description: joinLines([
+              'Mandatory Lakshadweep Entry Permit cutoff (set 16 days ahead for a 2-day safety buffer).',
+              '• Permit MUST explicitly list all 3 islands: Agatti, Bangaram & Thinnakara.',
+              '• Plan to carry 2 printed physical copies plus original Aadhaar/Passport.',
+              w.permit_number ? ('Already saved in Wallet: ' + w.permit_number) : 'Scan the approved PDF/photo in Trip Assistant to auto-fill your Wallet.'
+            ])
+          },
+          {
+            id: 'deadline-atr72-weigh',
+            group: 'deadlines',
+            summary: 'ATR-72 Bag Weigh-In (15kg + 7kg) & Original ID Check',
+            displayDate: 'Thu, Mar 4, 2027 · 19:00 IST',
+            start: [2027, 3, 4, 19, 0],
+            end: [2027, 3, 4, 19, 45],
+            location: 'Home · Pre-Departure Packing',
+            alarms: ['-PT30M'],
+            description: joinLines([
+              'Final packing audit 48 hours before departure:',
+              '• Weigh bags strictly under FLY91 ATR-72 cap: <=15 kg check-in + <=7 kg cabin per passenger.',
+              '• Pack original physical Aadhaar/Passport/DL (mandatory for Goa casinos & Agatti airport).',
+              '• Pack 2 printed Lakshadweep Entry Permit copies, closed shoes for Goa casino, reef-safe sunscreen, 10L dry bag & power bank (cabin bag only).',
+              w.permit_number ? ('Permit Number: ' + w.permit_number) : ''
+            ])
+          },
+          {
+            id: 'deadline-island-cash',
+            group: 'deadlines',
+            summary: 'Withdraw Lakshadweep Island Cash in Goa (' + cashLabel + ')',
+            displayDate: 'Mon, Mar 8, 2027 · 16:00 IST',
+            start: [2027, 3, 8, 16, 0],
+            end: [2027, 3, 8, 16, 45],
+            location: 'Panaji / North Goa ATM (Before Day 4 Flight)',
+            alarms: ['-PT30M'],
+            description: joinLines([
+              'Day 3 Cash Readiness Check before flying to Agatti tomorrow morning:',
+              '• Current planned Island Cash needed (including buffer): ' + cashLabel + '.',
+              '• ATMs on Agatti are scarce and Bangaram/Thinnakara have no ATMs or reliable UPI.',
+              '• Keep crisp ₹500 and ₹100 notes in a waterproof pouch for lagoon boats, scuba tips, and island transfers.'
+            ])
+          },
+          {
+            id: 'deadline-swell-check',
+            group: 'deadlines',
+            summary: '24-Hour Sea-Swell & Return Speedboat Check (Day 8 Protection)',
+            displayDate: 'Fri, Mar 12, 2027 · 09:00 IST',
+            start: [2027, 3, 12, 9, 0],
+            end: [2027, 3, 12, 9, 30],
+            location: 'Bangaram / Agatti Boat Coordinator',
+            alarms: ['-PT15M'],
+            description: joinLines([
+              'Confirm Saturday Mar 13 lagoon swell and speedboat timing 24 hours before FLY91 IC 1703 (14:55):',
+              '• If moderate chop is forecast, shift Saturday boat from 09:30 to the early 07:30–08:00 departure.',
+              '• If a squall warning is issued, reposition to Agatti Island on Friday evening after sunset.',
+              w.boat_coord ? ('Boat Coordinator: ' + w.boat_coord) : '',
+              w.agatti_port ? ('Agatti Port / Resort Emergency: ' + w.agatti_port) : '',
+              w.fly91_desk ? ('FLY91 Desk: ' + w.fly91_desk) : ''
+            ])
+          }
+        ];
+
+        var stays = [
+          {
+            id: 'stay-goa-checkin',
+            group: 'stays',
+            summary: 'Check-In: North Goa Stay (3 Nights)',
+            displayDate: 'Sat, Mar 6, 2027 · 12:30–13:30 IST',
+            start: [2027, 3, 6, 12, 30],
+            end: [2027, 3, 6, 13, 30],
+            location: w.goa_stay || 'Assagao / Vagator, North Goa',
+            alarms: ['-PT30M'],
+            description: joinLines([
+              'Drop luggage from Mopa cab, check in for 3 nights (Mar 6–9), and collect 3-day scooter rental.',
+              w.goa_stay ? ('Stay Details: ' + w.goa_stay) : ''
+            ])
+          },
+          {
+            id: 'stay-agatti-checkin',
+            group: 'stays',
+            summary: 'Check-In: Agatti Island Beachfront Stay (2 Nights)',
+            displayDate: 'Tue, Mar 9, 2027 · 14:45–15:30 IST',
+            start: [2027, 3, 9, 14, 45],
+            end: [2027, 3, 9, 15, 30],
+            location: 'Agatti Island, Lakshadweep',
+            alarms: ['-PT15M'],
+            description: joinLines([
+              '10-minute island transfer from Agatti airstrip to beachfront stay (Mar 9–11).',
+              'Note: Agatti is a dry island (no alcohol). Confirm Day 5 morning scuba slot with resort.',
+              w.permit_number ? ('Entry Permit: ' + w.permit_number) : ''
+            ])
+          },
+          {
+            id: 'transfer-agatti-bangaram',
+            group: 'stays',
+            summary: 'Speedboat: Agatti -> Bangaram / Thinnakara (2 Nights)',
+            displayDate: 'Thu, Mar 11, 2027 · 09:00–10:30 IST',
+            start: [2027, 3, 11, 9, 0],
+            end: [2027, 3, 11, 10, 30],
+            location: 'Agatti Jetty -> Bangaram / Thinnakara Lagoon',
+            alarms: ['-PT45M'],
+            description: joinLines([
+              'Scenic turquoise lagoon speedboat transfer to Bangaram / Thinnakara for 2 nights (Mar 11–13).',
+              'Keep phones and permit copies inside the 10L dry bag during boat boarding.',
+              w.boat_coord ? ('Boat Coordinator: ' + w.boat_coord) : ''
+            ])
+          },
+          {
+            id: 'transfer-bangaram-agx',
+            group: 'stays',
+            summary: 'Return Speedboat: Bangaram -> Agatti Airport (AGX)',
+            displayDate: 'Sat, Mar 13, 2027 · 09:30–10:30 IST',
+            start: [2027, 3, 13, 9, 30],
+            end: [2027, 3, 13, 10, 30],
+            location: 'Bangaram Jetty -> Agatti Airport (AGX)',
+            alarms: ['-PT60M'],
+            description: joinLines([
+              '30–40 min speedboat + 10 min transfer to Agatti Airport terminal. Target arrival at AGX by 12:30 for 14:55 FLY91 IC 1703.',
+              w.boat_coord ? ('Boat Coordinator: ' + w.boat_coord) : '',
+              w.agatti_port ? ('Agatti Port / Emergency: ' + w.agatti_port) : ''
+            ])
+          }
+        ];
+
+        return {
+          flights: flights,
+          deadlines: deadlines,
+          stays: stays
+        };
+      }
+
+      function getSelectedCalendarEvents() {
+        var catalog = buildCalendarEventsCatalog();
+        var incFlights = (document.getElementById('cal-opt-flights') || { checked: true }).checked;
+        var incDeadlines = (document.getElementById('cal-opt-deadlines') || { checked: true }).checked;
+        var incStays = (document.getElementById('cal-opt-stays') || { checked: true }).checked;
+
+        var list = [];
+        if (incFlights) list = list.concat(catalog.flights);
+        if (incDeadlines) list = list.concat(catalog.deadlines);
+        if (incStays) list = list.concat(catalog.stays);
+
+        list.sort(function (a, b) {
+          var aTs = Date.UTC(a.start[0], a.start[1] - 1, a.start[2], a.start[3], a.start[4]);
+          var bTs = Date.UTC(b.start[0], b.start[1] - 1, b.start[2], b.start[3], b.start[4]);
+          return aTs - bTs;
+        });
+        return list;
+      }
+
+      function buildGoogleCalendarUrl(ev) {
+        var dtStart = istToUtcIcs(ev.start[0], ev.start[1], ev.start[2], ev.start[3], ev.start[4]);
+        var dtEnd = istToUtcIcs(ev.end[0], ev.end[1], ev.end[2], ev.end[3], ev.end[4]);
+        return (
+          'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+          '&text=' + encodeURIComponent(ev.summary) +
+          '&dates=' + encodeURIComponent(dtStart + '/' + dtEnd) +
+          '&location=' + encodeURIComponent(ev.location || '') +
+          '&details=' + encodeURIComponent(ev.description || '')
+        );
+      }
+
+      function buildIcsCalendarText(events) {
+        var now = new Date();
+        var dtStamp =
+          now.getUTCFullYear() +
+          pad2(now.getUTCMonth() + 1) +
+          pad2(now.getUTCDate()) +
+          'T' +
+          pad2(now.getUTCHours()) +
+          pad2(now.getUTCMinutes()) +
+          pad2(now.getUTCSeconds()) +
+          'Z';
+
+        var lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Astitva & Irya//Goa Lakshadweep Honeymoon Guide 2027//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          foldIcsLine('X-WR-CALNAME:Goa & Lakshadweep Honeymoon (Mar 2027)'),
+          'X-WR-TIMEZONE:Asia/Kolkata'
+        ];
+
+        for (var i = 0; i < events.length; i++) {
+          var ev = events[i];
+          var dtStart = istToUtcIcs(ev.start[0], ev.start[1], ev.start[2], ev.start[3], ev.start[4]);
+          var dtEnd = istToUtcIcs(ev.end[0], ev.end[1], ev.end[2], ev.end[3], ev.end[4]);
+          lines.push('BEGIN:VEVENT');
+          lines.push('UID:honeymoon-2027-' + ev.id + '@astitva-irya.local');
+          lines.push('DTSTAMP:' + dtStamp);
+          lines.push('DTSTART:' + dtStart);
+          lines.push('DTEND:' + dtEnd);
+          lines.push(foldIcsLine('SUMMARY:' + escapeIcsText(ev.summary)));
+          if (ev.location) {
+            lines.push(foldIcsLine('LOCATION:' + escapeIcsText(ev.location)));
+          }
+          if (ev.description) {
+            lines.push(foldIcsLine('DESCRIPTION:' + escapeIcsText(ev.description)));
+          }
+          var alarms = Array.isArray(ev.alarms) ? ev.alarms : [];
+          for (var a = 0; a < alarms.length; a++) {
+            lines.push('BEGIN:VALARM');
+            lines.push('ACTION:DISPLAY');
+            lines.push('TRIGGER:' + alarms[a]);
+            lines.push(foldIcsLine('DESCRIPTION:' + escapeIcsText(ev.summary)));
+            lines.push('END:VALARM');
+          }
+          lines.push('END:VEVENT');
+        }
+
+        lines.push('END:VCALENDAR');
+        return lines.join('\r\n') + '\r\n';
+      }
+
+      function syncCalendarModalUI() {
+        var w = state.wallet || {};
+        var savedPnrCount = [w.pnr_del_gox, w.pnr_gox_agx, w.pnr_return].filter(function (v) {
+          return String(v || '').trim().length > 0;
+        }).length;
+        var flightsSub = document.getElementById('cal-flights-sub');
+        if (flightsSub) {
+          flightsSub.textContent = savedPnrCount > 0
+            ? ('DEL → GOX → AGX → GOX → DEL · includes ' + savedPnrCount + ' saved Wallet PNR' + (savedPnrCount === 1 ? '' : 's') + ' & pre-flight alerts.')
+            : 'DEL → GOX → AGX → GOX → DEL with pre-flight alerts (add PNRs in Wallet anytime and re-export).';
+        }
+
+        var cashSnap = buildAiBudgetSnapshot();
+        var deadlinesSub = document.getElementById('cal-deadlines-sub');
+        if (deadlinesSub) {
+          deadlinesSub.textContent = 'Feb 18 Entry Permit cutoff, Mar 4 ATR-72 weigh-in, Mar 8 Goa cash (' + formatINR(cashSnap.islandCashNeeded) + '), and Mar 12 sea-swell check.';
+        }
+
+        var selected = getSelectedCalendarEvents();
+        var count = selected.length;
+        var downloadBtn = document.getElementById('btn-download-ics');
+        if (downloadBtn) {
+          downloadBtn.disabled = count === 0;
+          downloadBtn.textContent = count > 0 ? ('Download Calendar (' + count + ')') : 'Select at least 1 group';
+        }
+
+        var toggleLabel = document.getElementById('cal-preview-toggle-label');
+        if (toggleLabel) {
+          toggleLabel.textContent = 'Preview ' + count + ' event' + (count === 1 ? '' : 's') + ' & Google Calendar links';
+        }
+
+        var listEl = document.getElementById('cal-preview-list');
+        if (listEl) {
+          if (count === 0) {
+            listEl.innerHTML = '<div class="cal-preview-row"><div class="cal-preview-meta">Select a group above to preview calendar events.</div></div>';
+          } else {
+            var html = '';
+            for (var i = 0; i < selected.length; i++) {
+              var ev = selected[i];
+              html +=
+                '<div class="cal-preview-row">' +
+                  '<div class="cal-preview-copy">' +
+                    '<div class="cal-preview-title">' + escapeHtml(ev.summary) + '</div>' +
+                    '<div class="cal-preview-meta tabular">' + escapeHtml(ev.displayDate) + '</div>' +
+                  '</div>' +
+                  '<a class="cal-gcal-link" href="' + escapeHtml(buildGoogleCalendarUrl(ev)) + '" target="_blank" rel="noopener noreferrer" aria-label="Add ' + escapeHtml(ev.summary) + ' to Google Calendar">Google</a>' +
+                '</div>';
+            }
+            listEl.innerHTML = html;
+          }
+        }
+      }
+
+      function setCalendarModalOpen(open) {
+        var modal = document.getElementById('calendar-export-modal');
+        if (!modal) return;
+        if (open) {
+          closeToolsPopover();
+          syncCalendarModalUI();
+        }
+        modal.classList.toggle('is-open', Boolean(open));
+        modal.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
+
+      function exportTripCalendarIcs() {
+        var selected = getSelectedCalendarEvents();
+        if (selected.length === 0) {
+          showToast('Select at least one calendar group first.');
+          return;
+        }
+        var icsText = buildIcsCalendarText(selected);
+        downloadFile(icsText, 'Goa-Lakshadweep-Honeymoon-2027.ics', 'text/calendar;charset=utf-8');
+        setCalendarModalOpen(false);
+        showToast('Exported ' + selected.length + ' trip events (.ics) for Apple & Google Calendar.');
+      }
+
       /* ---------- Trip Assistant (Zero-Cost Gemini Backend) ---------- */
       var aiReceiptData = null;
       var aiPendingExpense = null;
@@ -11455,6 +12100,33 @@
           return;
         }
 
+        if (action === 'open-calendar-modal') {
+          setCalendarModalOpen(true);
+          return;
+        }
+
+        if (action === 'close-calendar-modal') {
+          setCalendarModalOpen(false);
+          return;
+        }
+
+        if (action === 'toggle-cal-preview') {
+          var calDrawer = document.getElementById('cal-preview-drawer');
+          var calToggle = document.getElementById('btn-toggle-cal-preview');
+          if (calDrawer && calToggle) {
+            var nextOpen = !calDrawer.classList.contains('is-open');
+            calDrawer.classList.toggle('is-open', nextOpen);
+            calDrawer.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
+            calToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+          }
+          return;
+        }
+
+        if (action === 'download-ics') {
+          exportTripCalendarIcs();
+          return;
+        }
+
         if (action === 'jump-booking-wallet') {
           jumpToBookingWallet();
           return;
@@ -11529,6 +12201,14 @@
       if (iosModalEl) {
         iosModalEl.addEventListener('click', function (e) {
           if (e.target === iosModalEl) setIOSInstallModalOpen(false);
+        });
+      }
+
+      /* Close Calendar Export sheet when clicking dark backdrop */
+      var calModalEl = document.getElementById('calendar-export-modal');
+      if (calModalEl) {
+        calModalEl.addEventListener('click', function (e) {
+          if (e.target === calModalEl) setCalendarModalOpen(false);
         });
       }
 
@@ -11797,6 +12477,11 @@
             setIOSInstallModalOpen(false);
             return;
           }
+          var calModal = document.getElementById('calendar-export-modal');
+          if (calModal && calModal.classList.contains('is-open')) {
+            setCalendarModalOpen(false);
+            return;
+          }
         }
         var el = e.target;
         if (!el) return;
@@ -11911,6 +12596,11 @@
 
         if (el.hasAttribute('data-wallet-review-cb')) {
           syncWalletReviewSaveButton();
+          return;
+        }
+
+        if (el.hasAttribute('data-cal-opt')) {
+          syncCalendarModalUI();
           return;
         }
 
@@ -12251,7 +12941,7 @@
 
       /* Centralized Bottom-Sheet & Modal Background Scroll Lock (iOS + Android) */
       (function initSheetScrollLock() {
-        var sheetIds = ['header-tools-popover', 'sync-sheet-modal', 'print-keepsake-modal', 'ios-install-modal'];
+        var sheetIds = ['header-tools-popover', 'sync-sheet-modal', 'print-keepsake-modal', 'calendar-export-modal', 'ios-install-modal'];
         function syncScrollLock() {
           var isPhone = window.innerWidth <= 768;
           var anyOpen = false;
