@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { handleAiRequest } from './server/geminiService.ts';
+import { handleAiRequest } from './api/ai.ts';
 
 dotenv.config();
 
