@@ -277,6 +277,8 @@ function initUpgrades(): void {
     const scheduleRoot = document.getElementById('itinerary-days-root');
     const searchRow = document.getElementById('itinerary-search-bar');
     const filterRow = document.getElementById('filter-row');
+    const filterDrawer = document.getElementById('itinerary-filter-drawer');
+    const filterToggleBtn = document.getElementById('btn-toggle-filters');
     const dayStrip = document.getElementById('day-strip');
     const btnSchedule = document.getElementById('btn-view-schedule');
     const btnMap = document.getElementById('btn-view-map');
@@ -293,6 +295,8 @@ function initUpgrades(): void {
     if (scheduleRoot) scheduleRoot.style.display = mapViewActive ? 'none' : '';
     if (searchRow) searchRow.style.display = mapViewActive ? 'none' : '';
     if (filterRow) filterRow.style.display = mapViewActive ? 'none' : '';
+    if (filterDrawer) filterDrawer.style.display = mapViewActive ? 'none' : '';
+    if (filterToggleBtn) filterToggleBtn.style.display = mapViewActive ? 'none' : '';
     if (dayStrip) dayStrip.style.display = mapViewActive ? 'none' : '';
 
     if (mapViewActive) {

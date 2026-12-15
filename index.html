@@ -3508,8 +3508,495 @@
       display: none;
     }
 
+    /* ---------- Calm Editorial Overhaul: Header Tools Menu, Mobile Bottom Nav, Collapsible Filters, Up Next & Breathing Room ---------- */
+    .header-actions {
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tools-menu-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .tools-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(296px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(28, 25, 23, 0.14);
+      padding: 8px;
+      z-index: 90;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transform-origin: top right;
+      transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s;
+    }
+
+    html[data-theme="dark"] .tools-popover {
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .tools-popover.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .tools-menu-item {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .tools-menu-item:hover,
+    .tools-menu-item:focus-visible {
+      background: var(--surface-soft);
+      outline: none;
+    }
+
+    .tools-menu-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tools-menu-right {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tools-menu-climate-sub {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .tools-menu-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 8px;
+    }
+
+    .header-climate-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .header-climate-meta:hover {
+      color: var(--ink);
+    }
+
+    /* Collapsible Search & Filter Drawer */
+    .controls-block {
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .filter-drawer-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .filter-drawer-toggle:hover {
+      background: var(--surface-soft);
+    }
+
+    .filter-drawer-toggle.has-active-filters {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      background: rgba(13, 148, 136, 0.08);
+    }
+
+    .filter-drawer-chevron {
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .filter-drawer-toggle[aria-expanded="true"] .filter-drawer-chevron {
+      transform: rotate(180deg);
+    }
+
+    .itinerary-filter-drawer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-top: 2px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .filter-drawer-utils {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Up Next Spotlight Card */
+    .up-next-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.04);
+    }
+
+    html[data-theme="dark"] .up-next-card {
+      box-shadow: none;
+    }
+
+    .up-next-card.is-complete {
+      background: var(--surface-soft);
+    }
+
+    .up-next-copy {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .up-next-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--teal-dark);
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .up-next-title {
+      font-family: var(--font-serif, Georgia, serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 4px;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    .up-next-hint {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .up-next-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .up-next-actions .btn {
+      min-height: 44px;
+      padding: 9px 15px;
+      white-space: nowrap;
+    }
+
+    /* Calm Editorial Stop Cards & Unified Cost/Note Drawer */
+    .stops-flow {
+      gap: 6px;
+    }
+
+    .stop-card {
+      padding: 20px 22px;
+      border-radius: 16px;
+      box-shadow: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .stop-title {
+      font-size: 18px;
+      line-height: 1.3;
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+
+    .stop-desc {
+      font-size: 14.5px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .highlights-box {
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+    }
+
+    .stop-cost-inline {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .stop-cost-inline.has-actual {
+      color: var(--teal-dark);
+    }
+
+    .stop-footer {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stop-drawer-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .stop-drawer-trigger:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .stop-drawer-trigger.has-content {
+      border-color: rgba(13, 148, 136, 0.45);
+      color: var(--teal-dark);
+      background: rgba(13, 148, 136, 0.08);
+    }
+
+    .stop-drawer-cost-section {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stop-drawer-cost-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stop-drawer-est-block {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stop-drawer-est-block strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* One-Handed Mobile Bottom Tab Bar (<= 768px) */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .main-tabs {
+        display: none;
+      }
+
+      body {
+        padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .site-header {
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+      }
+
+      .header-top {
+        gap: 12px;
+      }
+
+      .stop-card {
+        padding: 18px 16px;
+      }
+
+      .stop-drawer-trigger,
+      .map-link {
+        min-height: 44px;
+      }
+
+      .up-next-card {
+        padding: 16px;
+      }
+
+      .up-next-actions {
+        width: 100%;
+      }
+
+      .up-next-actions .btn {
+        flex: 1 1 120px;
+        justify-content: center;
+      }
+
+      .mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 80;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        align-items: stretch;
+        height: calc(64px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: rgba(250, 247, 242, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+      }
+
+      html[data-theme="dark"] .mobile-bottom-nav {
+        background: rgba(22, 20, 18, 0.94);
+      }
+
+      .mobile-tab-btn {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 48px;
+        padding: 6px 4px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        cursor: pointer;
+        transition: color 0.16s ease;
+      }
+
+      .mobile-tab-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 22%;
+        right: 22%;
+        height: 2.5px;
+        border-radius: 0 0 3px 3px;
+        background: var(--terracotta, #c26a4a);
+        transform: scaleX(0);
+        transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .mobile-tab-btn.is-active {
+        color: var(--ink);
+      }
+
+      .mobile-tab-btn.is-active::before {
+        transform: scaleX(1);
+      }
+
+      .mobile-tab-btn.is-active svg {
+        color: var(--terracotta, #c26a4a);
+      }
+
+      .mobile-tab-label {
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+
+      .mobile-tab-meta {
+        font-size: 10px;
+        color: var(--muted);
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tools-popover,
+      .filter-drawer-chevron,
+      .mobile-tab-btn::before {
+        transition: none !important;
+      }
+    }
+
     /* Offline Print / PDF Mode */
     @media print {
+      .mobile-bottom-nav,
+      .tools-menu-wrap,
+      .up-next-card,
+      .filter-drawer-toggle,
+      .itinerary-filter-drawer,
+      .stop-drawer-trigger {
+        display: none !important;
+      }
+
       @page {
         margin: 14mm 12mm;
         size: A4 portrait;
@@ -3782,19 +4269,17 @@
       <div class="header-top">
         <div>
           <p class="brand-kicker">Offline Honeymoon Pocket Guide</p>
-          <h1 class="site-title">Astitva &amp; Irya — Goa &amp; Lakshadweep Honeymoon</h1>
+          <h1 class="site-title">Astitva &amp; Irya — Goa &amp; Lakshadweep</h1>
           <p class="site-subtitle">March 6–13, 2027 · 7 Nights / 8 Days · Ex-Delhi NCR<span id="trip-countdown-text" class="trip-countdown-text tabular"></span></p>
-        </div>
-        <div class="header-actions">
           <button
             type="button"
-            class="btn btn-climate"
+            class="header-climate-meta no-print"
             id="climate-pill"
             data-action="toggle-climate"
             data-region="goa"
-            title="Switch between North Goa and Agatti March climate averages"
+            title="Tap to switch between North Goa and Agatti weather"
           >
-            <svg class="climate-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="climate-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2"></path><path d="M12 20v2"></path>
               <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
@@ -3803,43 +4288,11 @@
             </svg>
             <span id="climate-pill-text">Mar Avg · North Goa 31°C (Sunny, Dry)</span>
           </button>
+        </div>
+        <div class="header-actions no-print">
           <button
             type="button"
-            class="btn btn-theme-toggle"
-            id="btn-theme-toggle"
-            data-action="toggle-theme"
-            aria-pressed="false"
-            title="Toggle warm dark mode for night reading"
-          >
-            <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-            <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2"></path><path d="M12 20v2"></path>
-              <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
-              <path d="M2 12h2"></path><path d="M20 12h2"></path>
-              <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
-            </svg>
-            <span id="theme-toggle-label">Night</span>
-          </button>
-          <button
-            type="button"
-            class="btn btn-install-app"
-            id="btn-install-app"
-            data-action="install-pwa"
-            title="Install on your phone Home Screen for offline island access"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span id="install-app-label">Install App</span>
-          </button>
-          <button
-            type="button"
-            class="btn"
+            class="btn btn-teal"
             id="btn-cloud-sync"
             data-upgrade-action="open-sync-sheet"
             title="Live two-phone cloud sync & QR code pairing"
@@ -3849,14 +4302,102 @@
             </svg>
             <span id="cloud-sync-btn-label">Cloud Sync</span>
           </button>
-          <button type="button" class="btn btn-primary" data-upgrade-action="open-print-modal">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 6 2 18 2 18 9"></polyline>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-              <rect x="6" y="14" width="12" height="8"></rect>
-            </svg>
-            <span>Keepsake PDF / Print</span>
-          </button>
+          <div class="tools-menu-wrap" id="tools-menu-wrap">
+            <button
+              type="button"
+              class="btn"
+              id="btn-tools-menu"
+              data-action="toggle-tools-menu"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="header-tools-popover"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="1.5"></circle>
+                <circle cx="19" cy="12" r="1.5"></circle>
+                <circle cx="5" cy="12" r="1.5"></circle>
+              </svg>
+              <span>Tools</span>
+            </button>
+            <div class="tools-popover" id="header-tools-popover" role="menu" aria-label="Guide tools">
+              <button
+                type="button"
+                class="tools-menu-item"
+                role="menuitem"
+                id="btn-theme-toggle"
+                data-action="toggle-theme"
+                aria-pressed="false"
+              >
+                <span class="tools-menu-left">
+                  <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                  <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2"></path><path d="M12 20v2"></path>
+                    <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+                    <path d="M2 12h2"></path><path d="M20 12h2"></path>
+                    <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+                  </svg>
+                  <span>Appearance</span>
+                </span>
+                <span class="tools-menu-right" id="theme-toggle-label">Night</span>
+              </button>
+              <button
+                type="button"
+                class="tools-menu-item"
+                role="menuitem"
+                data-action="toggle-climate"
+              >
+                <span class="tools-menu-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2"></path><path d="M12 20v2"></path>
+                    <path d="M2 12h2"></path><path d="M20 12h2"></path>
+                  </svg>
+                  <span>
+                    Switch Weather Region
+                    <span class="tools-menu-climate-sub" id="tools-climate-sub">Goa / Agatti forecast</span>
+                  </span>
+                </span>
+                <span class="tools-menu-right">Switch</span>
+              </button>
+              <div class="tools-menu-sep" role="separator"></div>
+              <button
+                type="button"
+                class="tools-menu-item"
+                role="menuitem"
+                id="btn-install-app"
+                data-action="install-pwa"
+              >
+                <span class="tools-menu-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span id="install-app-label">Install Offline App</span>
+                </span>
+                <span class="tools-menu-right">Home Screen</span>
+              </button>
+              <button
+                type="button"
+                class="tools-menu-item"
+                role="menuitem"
+                data-upgrade-action="open-print-modal"
+              >
+                <span class="tools-menu-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                  </svg>
+                  <span>Keepsake PDF / Print</span>
+                </span>
+                <span class="tools-menu-right">PDF</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -3975,40 +4516,65 @@
               <button type="button" class="utility-toggle jump-today-btn" id="btn-jump-today" data-action="jump-today" style="display:none;">
                 Today
               </button>
-              <button type="button" class="utility-toggle" id="btn-show-all-days" data-action="toggle-all-days" aria-pressed="false">
-                Show All 8 Days
-              </button>
-              <button type="button" class="utility-toggle jump-checklist-btn" id="btn-jump-checklist" data-action="jump-checklist">
-                Day 1 Checklist (0/4)
+              <button
+                type="button"
+                class="filter-drawer-toggle no-print"
+                id="btn-toggle-filters"
+                data-action="toggle-filter-drawer"
+                aria-expanded="false"
+                aria-controls="itinerary-filter-drawer"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                </svg>
+                <span id="filter-drawer-toggle-label">Search &amp; Filter</span>
+                <svg class="filter-drawer-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
               </button>
             </div>
           </div>
 
           <div class="day-strip" id="day-strip" role="navigation" aria-label="Select itinerary day"></div>
 
-          <div class="search-row" id="itinerary-search-bar">
-            <div class="search-input-wrap">
-              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input
-                type="search"
-                id="itinerary-search-input"
-                class="search-input"
-                data-input="itinerary-search"
-                placeholder="Search stops, cafes, highlights, or notes across all 8 days…"
-                aria-label="Search stops across all 8 days"
-                autocomplete="off"
-              />
-              <button type="button" class="search-clear-btn" id="btn-clear-search" data-action="clear-search">Clear</button>
-            </div>
-            <div class="search-status-bar" id="search-status-bar" role="status" aria-live="polite">
-              <span id="search-status-text"></span>
+          <div class="itinerary-filter-drawer collapsible-grid no-print" id="itinerary-filter-drawer" aria-hidden="true">
+            <div class="collapsible-inner">
+              <div class="itinerary-filter-drawer-inner">
+                <div class="search-row" id="itinerary-search-bar">
+                  <div class="search-input-wrap">
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                      type="search"
+                      id="itinerary-search-input"
+                      class="search-input"
+                      data-input="itinerary-search"
+                      placeholder="Search stops, cafes, highlights, or notes across all 8 days…"
+                      aria-label="Search stops across all 8 days"
+                      autocomplete="off"
+                    />
+                    <button type="button" class="search-clear-btn" id="btn-clear-search" data-action="clear-search">Clear</button>
+                  </div>
+                  <div class="search-status-bar" id="search-status-bar" role="status" aria-live="polite">
+                    <span id="search-status-text"></span>
+                  </div>
+                </div>
+
+                <div class="filter-row" id="filter-row" role="group" aria-label="Filter stops by experience"></div>
+
+                <div class="filter-drawer-utils">
+                  <button type="button" class="utility-toggle" id="btn-show-all-days" data-action="toggle-all-days" aria-pressed="false">
+                    Show All 8 Days
+                  </button>
+                  <button type="button" class="utility-toggle jump-checklist-btn" id="btn-jump-checklist" data-action="jump-checklist">
+                    Day 1 Checklist (0/4)
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-
-          <div class="filter-row" id="filter-row" role="group" aria-label="Filter stops by experience"></div>
         </div>
 
         <!-- Interactive Google Maps Route Explorer (Goa & Lakshadweep) -->
@@ -4650,6 +5216,78 @@
       <span>100% offline-ready · All entries saved locally on this device</span>
     </footer>
   </div>
+
+  <!-- One-Handed Mobile Bottom Navigation Bar (Visible <= 768px) -->
+  <nav class="mobile-bottom-nav no-print" role="tablist" aria-label="Mobile trip sections">
+    <button
+      type="button"
+      role="tab"
+      id="mobile-tab-btn-itinerary"
+      aria-selected="true"
+      aria-controls="panel-itinerary"
+      class="mobile-tab-btn is-active"
+      data-action="switch-tab"
+      data-tab="itinerary"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      <span class="mobile-tab-label">Plan</span>
+      <span class="mobile-tab-meta tabular" id="mobile-tab-itinerary-count">0/27</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="mobile-tab-btn-logistics"
+      aria-selected="false"
+      aria-controls="panel-logistics"
+      class="mobile-tab-btn"
+      data-action="switch-tab"
+      data-tab="logistics"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path>
+      </svg>
+      <span class="mobile-tab-label">Flights</span>
+      <span class="mobile-tab-meta tabular">4 Legs</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="mobile-tab-btn-budget"
+      aria-selected="false"
+      aria-controls="panel-budget"
+      class="mobile-tab-btn"
+      data-action="switch-tab"
+      data-tab="budget"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+        <line x1="2" y1="10" x2="22" y2="10"></line>
+      </svg>
+      <span class="mobile-tab-label">Budget</span>
+      <span class="mobile-tab-meta tabular" id="mobile-tab-budget-badge">₹1.6L</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="mobile-tab-btn-assistant"
+      aria-selected="false"
+      aria-controls="panel-assistant"
+      class="mobile-tab-btn"
+      data-action="switch-tab"
+      data-tab="assistant"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+      </svg>
+      <span class="mobile-tab-label">Assistant</span>
+      <span class="mobile-tab-meta">AI</span>
+    </button>
+  </nav>
 
   <!-- Unified Cloud Sync & QR Phone Pairing Sheet -->
   <div class="ios-install-backdrop no-print" id="sync-sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sync-sheet-title" aria-hidden="true">
@@ -6305,15 +6943,27 @@
         container.innerHTML = html;
       }
 
+      function getStopDrawerButtonLabel(stopId) {
+        var parsedAct = parseActualValue(state.actuals[stopId]);
+        var hasNote = ((state.stopNotes[stopId] || '').trim().length > 0);
+        if (parsedAct !== null && hasNote) return formatINR(parsedAct) + ' · Note';
+        if (parsedAct !== null) return 'Logged ' + formatINR(parsedAct);
+        if (hasNote) return 'Edit Note';
+        return 'Cost & Note';
+      }
+
       function buildStopCardHtml(s, dayNum) {
         var rawVal = state.actuals[s.id] !== undefined ? String(state.actuals[s.id]) : '';
+        var parsedAct = parseActualValue(rawVal);
         var noteVal = state.stopNotes[s.id] || '';
         var hasNote = noteVal.trim().length > 0;
+        var hasContent = hasNote || parsedAct !== null;
         var mapsList = s.isCustom
           ? [{ label: 'Open in Maps', query: s.mapQuery }]
           : s.maps;
 
         var checkBoxSvg = '<span class="check-box" aria-hidden="true"><svg class="check-svg" viewBox="0 0 24 24"><path class="check-path" d="M5 12.5L10 17.2L19 7.2"></path></svg></span>';
+        var costInlineText = parsedAct !== null ? ('Logged ' + formatINR(parsedAct)) : ('Est. ' + formatINR(s.est));
 
         var html =
           '<article class="stop-card" data-stop-card="' + s.id + '" data-day="' + dayNum + '" data-tags="' + escapeHtml(s.tags.join(',')) + '">' +
@@ -6327,12 +6977,15 @@
                   '<span class="stop-slot">' + escapeHtml(s.slot) + '</span>' +
                   '<span aria-hidden="true">·</span>' +
                   '<span class="stop-time tabular">' + escapeHtml(s.time) + '</span>' +
+                  '<span aria-hidden="true">·</span>' +
+                  '<span class="stop-cost-inline tabular' + (parsedAct !== null ? ' has-actual' : '') + '" data-stop-cost-inline="' + s.id + '" data-stop-est="' + s.est + '">' + escapeHtml(costInlineText) + '</span>' +
                   (s.isCustom ? '<span aria-hidden="true">·</span><span class="custom-stop-tag">Custom Stop</span>' : '') +
-                  '<div class="stop-card-actions no-print">' +
-                    '<button type="button" class="stop-meta-btn' + (hasNote ? ' has-note' : '') + '" data-action="toggle-stop-note" data-item-id="' + s.id + '" data-note-btn="' + s.id + '" aria-expanded="false" aria-controls="stop-note-drawer-' + s.id + '">' + (hasNote ? 'Edit Note' : 'Note') + '</button>' +
-                    (s.isCustom ? '<button type="button" class="stop-meta-btn" data-action="toggle-edit-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-expanded="false" aria-controls="edit-custom-drawer-' + s.id + '">Edit</button>' : '') +
-                    (s.isCustom ? '<button type="button" class="remove-custom-btn" data-action="delete-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">Remove</button>' : '') +
-                  '</div>' +
+                  (s.isCustom ? (
+                    '<div class="stop-card-actions no-print">' +
+                      '<button type="button" class="stop-meta-btn" data-action="toggle-edit-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-expanded="false" aria-controls="edit-custom-drawer-' + s.id + '">Edit</button>' +
+                      '<button type="button" class="remove-custom-btn" data-action="delete-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">Remove</button>' +
+                    '</div>'
+                  ) : '') +
                 '</div>' +
                 '<h3 class="stop-title">' + escapeHtml(s.title) + '</h3>' +
                 '<p class="stop-desc">' + escapeHtml(s.desc) + '</p>' +
@@ -6367,34 +7020,35 @@
 
         html +=
                   '</div>' +
-                  '<div class="cost-logger">' +
-                    '<div class="cost-box">' +
-                      '<span class="cost-box-label">Est. Cost</span>' +
-                      '<span class="est-readout tabular">Est. ' + formatINR(s.est) + '</span>' +
+                  '<button type="button" class="stop-drawer-trigger no-print' + (hasContent ? ' has-content' : '') + '" data-action="toggle-stop-note" data-item-id="' + s.id + '" data-note-btn="' + s.id + '" aria-expanded="false" aria-controls="stop-note-drawer-' + s.id + '">' +
+                    escapeHtml(getStopDrawerButtonLabel(s.id)) +
+                  '</button>' +
+                '</div>';
+
+        /* Unified Expandable Cost & Personal Note Drawer */
+        html +=
+          '<div class="stop-note-drawer collapsible-grid no-print" id="stop-note-drawer-' + s.id + '" aria-hidden="true">' +
+            '<div class="collapsible-inner">' +
+              '<div class="stop-note-inner">' +
+                '<div class="stop-drawer-cost-section">' +
+                  '<div class="stop-drawer-cost-row">' +
+                    '<div class="stop-drawer-est-block">' +
+                      '<div>Estimated: <strong class="tabular">' + formatINR(s.est) + '</strong></div>' +
+                      (s.estNote ? '<div>' + escapeHtml(s.estNote) + '</div>' : '') +
                     '</div>' +
                     '<div class="cost-box">' +
-                      '<label class="cost-box-label" for="actual-itinerary-' + s.id + '">Actual ₹</label>' +
+                      '<label class="cost-box-label" for="actual-itinerary-' + s.id + '">Actual Spend (₹)</label>' +
                       '<div class="actual-input-wrap">' +
                         '<span class="actual-prefix" aria-hidden="true">₹</span>' +
                         '<input type="text" inputmode="numeric" id="actual-itinerary-' + s.id + '" class="actual-input tabular" data-input="actual" data-item-id="' + s.id + '" data-source="itinerary" placeholder="0" value="' + escapeHtml(rawVal) + '" />' +
                       '</div>' +
                     '</div>' +
                   '</div>' +
-                '</div>';
-
-        if (s.estNote) {
-          html += '<div class="est-breakdown-note">Breakdown: ' + escapeHtml(s.estNote) + '</div>';
-        }
-
-        /* Collapsible Auto-Saving Personal Note Drawer */
-        html +=
-          '<div class="stop-note-drawer collapsible-grid no-print" id="stop-note-drawer-' + s.id + '" aria-hidden="true">' +
-            '<div class="collapsible-inner">' +
-              '<div class="stop-note-inner">' +
+                '</div>' +
                 '<label for="stop-note-input-' + s.id + '" style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px;">Personal Note (reservation time, vendor contact, or reminder)</label>' +
                 '<textarea id="stop-note-input-' + s.id + '" class="stop-note-textarea" data-input="stop-note" data-item-id="' + s.id + '" maxlength="400" placeholder="e.g., Table booked for 7:30 PM under Astitva · Ask for garden seat">' + escapeHtml(noteVal) + '</textarea>' +
                 '<div class="stop-note-actions">' +
-                  '<span class="stop-note-hint">Auto-saves offline &amp; syncs with Irya</span>' +
+                  '<span class="stop-note-hint">Auto-saves offline &amp; syncs across both phones</span>' +
                   '<div style="display:flex;gap:8px;">' +
                     '<button type="button" class="btn btn-sm" data-action="clear-stop-note" data-item-id="' + s.id + '">Clear Note</button>' +
                     '<button type="button" class="btn btn-sm btn-teal" data-action="toggle-stop-note" data-item-id="' + s.id + '">Done</button>' +
@@ -6569,6 +7223,9 @@
                 '<div class="day-progress-fill" data-day-progress-fill="' + d.day + '"></div>' +
               '</div>' +
             '</div>';
+
+          /* Up Next Spotlight Card for this Day */
+          html += '<div class="up-next-card no-print" id="up-next-card-' + d.day + '" data-up-next-day="' + d.day + '"></div>';
 
           /* Empty Filter Notice for this Day */
           html +=
@@ -6917,6 +7574,11 @@
           btn.classList.remove('is-wind-choppy');
           text.textContent = CLIMATE_MODES[region];
         }
+
+        var toolsClimateSub = document.getElementById('tools-climate-sub');
+        if (toolsClimateSub) {
+          toolsClimateSub.textContent = text.textContent;
+        }
       }
 
       function syncTabsUI() {
@@ -6925,10 +7587,15 @@
           var t = tabs[i];
           var isActive = state.activeTab === t;
           var btn = document.getElementById('tab-btn-' + t);
+          var mobileBtn = document.getElementById('mobile-tab-btn-' + t);
           var panel = document.getElementById('panel-' + t);
           if (btn) {
             btn.classList.toggle('is-active', isActive);
             btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          }
+          if (mobileBtn) {
+            mobileBtn.classList.toggle('is-active', isActive);
+            mobileBtn.setAttribute('aria-selected', isActive ? 'true' : 'false');
           }
           if (panel) {
             panel.classList.toggle('is-active', isActive);
@@ -7184,7 +7851,86 @@
         }
 
         syncJumpChecklistButton();
+        syncFilterToggleLabel();
+        syncAllUpNextCards();
         syncTripClockUI();
+      }
+
+      function syncFilterToggleLabel() {
+        var btn = document.getElementById('btn-toggle-filters');
+        var labelEl = document.getElementById('filter-drawer-toggle-label');
+        if (!btn || !labelEl) return;
+        var activeCount = 0;
+        if (String(searchQuery || '').trim().length > 0) activeCount++;
+        if (state.activeFilter && state.activeFilter !== 'all') activeCount++;
+        if (state.showAllDays) activeCount++;
+        btn.classList.toggle('has-active-filters', activeCount > 0);
+        labelEl.textContent = activeCount > 0
+          ? ('Search & Filter · ' + activeCount)
+          : 'Search & Filter';
+      }
+
+      function renderUpNextCard(dayNum) {
+        var cardEl = document.getElementById('up-next-card-' + dayNum);
+        if (!cardEl) return;
+        var isSearching = String(searchQuery || '').trim().length > 0;
+        if (isSearching) {
+          cardEl.style.display = 'none';
+          return;
+        }
+        cardEl.style.display = '';
+
+        var dayStops = getStopsForDay(dayNum);
+        var nextStop = null;
+        for (var i = 0; i < dayStops.length; i++) {
+          if (!state.checkedStops[dayStops[i].id]) {
+            nextStop = dayStops[i];
+            break;
+          }
+        }
+
+        if (!nextStop) {
+          cardEl.classList.add('is-complete');
+          var nextDayBtn = dayNum < 8
+            ? '<button type="button" class="btn btn-teal" data-action="up-next-next-day" data-day="' + (dayNum + 1) + '">Continue to Day ' + (dayNum + 1) + '</button>'
+            : '';
+          cardEl.innerHTML =
+            '<div class="up-next-copy">' +
+              '<p class="up-next-kicker">Day ' + dayNum + ' Complete</p>' +
+              '<h3 class="up-next-title">All ' + dayStops.length + ' stops checked off</h3>' +
+              '<p class="up-next-hint">Everything planned for today is complete. Relax or log any final bills below.</p>' +
+            '</div>' +
+            (nextDayBtn ? '<div class="up-next-actions">' + nextDayBtn + '</div>' : '');
+          return;
+        }
+
+        cardEl.classList.remove('is-complete');
+        var primaryQuery = nextStop.isCustom
+          ? (nextStop.mapQuery || nextStop.title)
+          : ((nextStop.maps && nextStop.maps[0] && nextStop.maps[0].query) || nextStop.title);
+        var hintText = (nextStop.highlights && nextStop.highlights[0]) ? nextStop.highlights[0] : nextStop.desc;
+        cardEl.innerHTML =
+          '<div class="up-next-copy">' +
+            '<p class="up-next-kicker">' +
+              '<span>Up Next</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span>' + escapeHtml(nextStop.slot) + '</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span class="tabular">' + escapeHtml(nextStop.time) + '</span>' +
+            '</p>' +
+            '<h3 class="up-next-title">' + escapeHtml(nextStop.title) + '</h3>' +
+            '<p class="up-next-hint">' + escapeHtml(hintText) + '</p>' +
+          '</div>' +
+          '<div class="up-next-actions">' +
+            '<a class="btn" href="' + escapeHtml(mapsUrl(primaryQuery)) + '" target="_blank" rel="noopener noreferrer">Navigate</a>' +
+            '<button type="button" class="btn btn-teal" data-action="up-next-done" data-item-id="' + escapeHtml(nextStop.id) + '" data-day="' + dayNum + '">Mark Done</button>' +
+          '</div>';
+      }
+
+      function syncAllUpNextCards() {
+        for (var i = 0; i < DAYS.length; i++) {
+          renderUpNextCard(DAYS[i].day);
+        }
       }
 
       function syncJumpChecklistButton() {
@@ -7260,6 +8006,9 @@
 
         var tabItinCount = document.getElementById('tab-itinerary-count');
         if (tabItinCount) tabItinCount.textContent = totalStopsDone + '/' + totalStops;
+        var mobileItinCount = document.getElementById('mobile-tab-itinerary-count');
+        if (mobileItinCount) mobileItinCount.textContent = totalStopsDone + '/' + totalStops;
+        syncAllUpNextCards();
 
         var masterDone = 0;
         for (var m = 0; m < MASTER_CHECKLIST.length; m++) {
@@ -7421,6 +8170,13 @@
             activeCell.style.color = parsedActual !== null ? 'var(--teal-dark)' : 'var(--muted)';
             activeCell.style.fontWeight = parsedActual !== null ? '700' : '500';
           }
+
+          var costInline = document.querySelector('[data-stop-cost-inline="' + item.id + '"]');
+          if (costInline) {
+            costInline.textContent = parsedActual !== null ? ('Logged ' + formatINR(parsedActual)) : ('Est. ' + formatINR(item.est));
+            costInline.classList.toggle('has-actual', parsedActual !== null);
+            syncStopNoteUI(item.id);
+          }
         }
 
         /* Update per-day header Est, Actuals & Reset Amounts button */
@@ -7446,11 +8202,14 @@
         var kpiBufSub = document.getElementById('kpi-buffer-sub');
         var barFill = document.getElementById('kpi-bar-fill');
         var tabBudgetBadge = document.getElementById('tab-budget-badge');
+        var mobileBudgetBadge = document.getElementById('mobile-tab-budget-badge');
 
         var buffer = budgetCap - projectedTotal;
         var isOver = buffer < 0;
 
-        if (tabBudgetBadge) tabBudgetBadge.textContent = formatCapBadge(budgetCap);
+        var capBadgeText = formatCapBadge(budgetCap);
+        if (tabBudgetBadge) tabBudgetBadge.textContent = capBadgeText;
+        if (mobileBudgetBadge) mobileBudgetBadge.textContent = capBadgeText.replace(' Cap', '');
         if (kpiCapLabel) kpiCapLabel.textContent = 'Remaining Buffer (Cap: ' + formatINR(budgetCap) + ')';
 
         if (kpiEst) kpiEst.textContent = formatINR(estTotal);
@@ -7532,6 +8291,7 @@
       function syncStopNoteUI(stopId) {
         var val = (state.stopNotes[stopId] || '').trim();
         var hasNote = val.length > 0;
+        var hasActual = parseActualValue(state.actuals[stopId]) !== null;
         var preview = document.querySelector('[data-stop-note-preview="' + stopId + '"]');
         var textEl = document.querySelector('[data-stop-note-text="' + stopId + '"]');
         var btn = document.querySelector('[data-note-btn="' + stopId + '"]');
@@ -7539,7 +8299,8 @@
         if (textEl) textEl.textContent = val;
         if (btn) {
           btn.classList.toggle('has-note', hasNote);
-          btn.textContent = hasNote ? 'Edit Note' : 'Note';
+          btn.classList.toggle('has-content', hasNote || hasActual);
+          btn.textContent = getStopDrawerButtonLabel(stopId);
         }
       }
 
@@ -8316,8 +9077,21 @@
           });
       }
 
+      function closeToolsPopover() {
+        var toolsPop = document.getElementById('header-tools-popover');
+        var toolsBtn = document.getElementById('btn-tools-menu');
+        if (toolsPop) toolsPop.classList.remove('is-open');
+        if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'false');
+      }
+
       /* ---------- Centralized Document Event Delegation ---------- */
       document.addEventListener('click', function (e) {
+        var clickedToolsWrap = e.target && e.target.closest ? e.target.closest('#tools-menu-wrap') : null;
+        var clickedToolsItem = e.target && e.target.closest ? e.target.closest('.tools-menu-item') : null;
+        if (!clickedToolsWrap || clickedToolsItem) {
+          closeToolsPopover();
+        }
+
         var target = e.target.closest('[data-action]');
         if (!target) return;
         var action = target.getAttribute('data-action');
@@ -8340,6 +9114,9 @@
             state.activeTab = nextTab;
             saveState();
             syncTabsUI();
+            if (target.classList.contains('mobile-tab-btn')) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           }
           return;
         }
@@ -8430,6 +9207,57 @@
           return;
         }
 
+        if (action === 'toggle-tools-menu') {
+          var toolsPop = document.getElementById('header-tools-popover');
+          var toolsBtn = document.getElementById('btn-tools-menu');
+          if (toolsPop && toolsBtn) {
+            var openingTools = !toolsPop.classList.contains('is-open');
+            toolsPop.classList.toggle('is-open', openingTools);
+            toolsBtn.setAttribute('aria-expanded', openingTools ? 'true' : 'false');
+          }
+          return;
+        }
+
+        if (action === 'toggle-filter-drawer') {
+          var filterDrawerEl = document.getElementById('itinerary-filter-drawer');
+          var filterBtnEl = document.getElementById('btn-toggle-filters');
+          if (filterDrawerEl && filterBtnEl) {
+            var openingFilter = !filterDrawerEl.classList.contains('is-open');
+            filterDrawerEl.classList.toggle('is-open', openingFilter);
+            filterDrawerEl.setAttribute('aria-hidden', openingFilter ? 'false' : 'true');
+            filterBtnEl.setAttribute('aria-expanded', openingFilter ? 'true' : 'false');
+            if (openingFilter) {
+              var sInput = document.getElementById('itinerary-search-input');
+              if (sInput) setTimeout(function () { sInput.focus(); }, 120);
+            }
+          }
+          return;
+        }
+
+        if (action === 'up-next-done') {
+          var nextStopId = target.getAttribute('data-item-id');
+          if (nextStopId) {
+            state.checkedStops[nextStopId] = true;
+            saveState();
+            syncAllCheckboxesUI();
+            showToast('Stop marked done.');
+          }
+          return;
+        }
+
+        if (action === 'up-next-next-day') {
+          var targetNextDay = Number(target.getAttribute('data-day'));
+          if (targetNextDay >= 1 && targetNextDay <= 8) {
+            state.activeDay = targetNextDay;
+            state.showAllDays = false;
+            saveState();
+            syncDayAndFilterUI(true);
+            triggerDayEnterAnimation(targetNextDay);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          return;
+        }
+
         if (action === 'toggle-stop-note') {
           var noteStopId = target.getAttribute('data-item-id');
           var noteDrawer = document.getElementById('stop-note-drawer-' + noteStopId);
@@ -8440,8 +9268,13 @@
             noteDrawer.setAttribute('aria-hidden', openingNote ? 'false' : 'true');
             if (noteBtn) noteBtn.setAttribute('aria-expanded', openingNote ? 'true' : 'false');
             if (openingNote) {
+              var actualInput = document.getElementById('actual-itinerary-' + noteStopId);
               var noteInput = document.getElementById('stop-note-input-' + noteStopId);
-              if (noteInput) noteInput.focus();
+              if (actualInput && !actualInput.value) {
+                actualInput.focus();
+              } else if (noteInput) {
+                noteInput.focus();
+              }
             }
           }
           return;
@@ -9133,6 +9966,11 @@
 
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
+          var toolsPopEsc = document.getElementById('header-tools-popover');
+          if (toolsPopEsc && toolsPopEsc.classList.contains('is-open')) {
+            closeToolsPopover();
+            return;
+          }
           var iosModal = document.getElementById('ios-install-modal');
           if (iosModal && iosModal.classList.contains('is-open')) {
             setIOSInstallModalOpen(false);
