@@ -1,20 +1,37 @@
-# Firestore Security Specification — Honeymoon Pocket Guide
+# Security Specification — Pocket Travel Guide
 
-## 1. Data Invariants
+## 1. Firestore Data Invariants (`firestore.rules`)
 1. **Default Deny**: All unmatched paths are explicitly denied (`allow read, write: if false`).
 2. **PII & Private Pointer Isolation (`/users/{userId}`)**: A user profile document can only be read, created, updated, or deleted by the verified user whose `request.auth.uid == userId`. Collection `list` queries on `/users` are completely disabled (`allow list: if false`).
 3. **Couple Trip Space Membership (`/trips/{tripId}`)**:
    - `tripId` must match `^[A-Z0-9\-]+$` and be 6..32 characters long.
+   - Invite codes are generated client-side using CSPRNG (`crypto.getRandomValues()` in `src/shared/stateSchema.ts`) with an 8-character alphabet-aligned suffix (`~40 bits` entropy).
    - `inviteCode` must equal `tripId` and is immutable after creation.
    - `ownerUid` must equal `request.auth.uid` on creation and is immutable after creation.
-   - `memberUids` is a strictly bounded array (`1 <= size <= 4`) initialized to `[request.auth.uid]`.
+   - `memberUids` is validated element-by-element via `isValidMemberUids()` (`1 <= size <= 4`, every entry matches `isValidId()`), initialized to `[request.auth.uid]`.
    - Reads (`get`) are restricted solely to users in `resource.data.memberUids`; `list` queries on `/trips` are completely disabled to prevent trip scraping.
    - Updates are strictly partitioned into named actions (`UpdateTripState`, `JoinTrip`, `LeaveTrip`) using `affectedKeys().hasOnly(...)` and validated by `isValidSharedTrip(incoming())`.
-   - Deletions are restricted solely to `existing().ownerUid == request.auth.uid`.
+   - Deletions are restricted solely to `existing().ownerUid == request.auth.uid` (exposed cleanly via `CoupleCloudSync.deleteTripSpace()` and solo-owner leave).
 4. **Temporal & Structural Integrity**: `createdAt == request.time` on create (immutable thereafter); `updatedAt == request.time` on create and update; all writes require `request.auth.token.email_verified == true`.
-5. **Native Maps & Bounded Lists**: `statePayload` is stored as a native Firestore Map with strict key allowlists and bounded array sizes (`customStops.size() <= 40`, `customPacking.size() <= 40`).
+5. **Native Maps & Bounded Lists**: `statePayload` is stored as a native Firestore Map synced with `src/shared/stateSchema.ts` (`ALLOWED_STATE_KEYS`), including:
+   - Scalar bounds: `version (1..10)`, `activeDay (1..8)`, `atollTier in ['bangaram', 'thinnakara']`, `budgetCap (10000..5000000)`, `islandCashBuffer.size() <= 16`.
+   - Map key-count bounds: `checkedStops`, `actuals`, `paymentModes`, `stopNotes`, `skippedStops` (`<= 120`); `checkedDayItems`, `checkedPacking` (`<= 80`); `checkedMaster` (`<= 40`); `wallet` (`<= 30`); `stopOrder` (`<= 12`).
+   - Bounded lists: `customStops.size() <= 40` and `customPacking.size() <= 40`, verifying both boundary items (`[0]` and `[size - 1]`) are maps.
+   - Field-level dot-path + `deleteField()` updates (`computeStateDiff()`) keep concurrent offline edits from overwriting unrelated keys, and `flushPendingSync()` pushes pending changes on `visibilitychange`, `pagehide`, and `online`.
+6. **Error Privacy**: `handleFirestoreError()` omits user email and `providerData` from thrown error payloads.
 
-## 2. The "Dirty Dozen" Adversarial Payloads (Must Return PERMISSION_DENIED)
+## 2. Local-Only Offline Storage (`src/shared/docVault.ts`)
+- Boarding passes, entry permits, hotel vouchers, and ID images/PDFs are stored strictly in browser **IndexedDB** (`honeymoon_doc_vault_v1`).
+- Documents are validated for allowed MIME types (`image/jpeg`, `image/png`, `image/webp`, `application/pdf`) and size (`<= 5 MB`), and are **never** serialized into `localStorage`, `#sync=` codes, JSON backups, or Firestore.
+
+## 3. AI Endpoint Hardening (`api/ai.ts` & `server.ts`)
+- **Method & Payload Guards**: `POST` only (`405` otherwise); 5 MB cap enforced in both Express middleware and `readRequestBody()` streaming reads (`413`).
+- **Origin Guard**: Rejects `Sec-Fetch-Site: cross-site` browser requests (`403`) and supports optional comma-separated `ALLOWED_ORIGINS` allowlist.
+- **Rate Limiting**: Shared per-IP limiter (`20 requests / minute`, `429`) reused by Express and warm serverless instances. Note: serverless rate limiting is per instance unless backed by an external store or edge WAF.
+- **Input & Context Filtering**: Strict allowlists for AI modes, MIME types, base64 payload lengths, wallet keys, and stripped trip context (wallet PNRs and permit numbers are excluded from Concierge and Recap prompts).
+- **Health Probe (`api/health.ts`)**: Exposes only `{ ok, aiConfigured }` without revealing keys or configuration values.
+
+## 4. The "Dirty Dozen" Adversarial Payloads (Must Return PERMISSION_DENIED)
 1. **Unauthenticated read of `/trips/GOA-2027A`** — No auth token.
 2. **Unverified email write** — `email_verified: false` creating `/users/{uid}`.
 3. **Cross-user profile read** — User B reading `/users/{userA}`.
@@ -27,3 +44,14 @@
 10. **Member cap overflow** — 5th user attempting `JoinTrip` when `memberUids.size() == 4`.
 11. **Value poisoning** — Member writing a 200-character `displayName` or `customStops` array of 60 items.
 12. **Client timestamp forgery** — Creating or updating with a past/future `updatedAt` instead of `request.time`.
+
+## 5. Automated Verification
+- Static invariant checks: `npm run test:rules` (`firestore.rules.test.ts`).
+- Rules syntax & security lint: `npm run lint:rules` (`eslint firestore.rules`).
+- Unit tests for schema sanitization, CSPRNG codes, diffing, vault validation, and API guards: `npm test`.
+- CI pipeline: `.github/workflows/ci.yml` executes lint, tests, rules checks, and production build on Node 24.
+
+## 6. Known Residual Trade-Offs
+- **`JoinTrip` invite-code model**: Any verified Google user possessing an exact trip code can join up to the 4-member cap; keep invite codes private and share via QR/direct link only.
+- **Rules loop limitation**: Firestore Rules cannot iterate over arbitrary list lengths, so `customStops`/`customPacking` validate list size and both boundary elements (`[0]` and `[size - 1]`).
+- **Live emulator testing**: `firestore.rules.test.ts` runs standalone static checks with no external runtime; wiring `@firebase/rules-unit-testing` with the Firebase Emulator is recommended for full runtime evaluation.

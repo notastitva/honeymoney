@@ -1,7 +1,7 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
-const MODEL_NAME = 'gemini-4-hydrogen';
-const TRANSCRIBE_MODEL = 'gemini-3.5-transcribe';
+const MODEL_NAME = (process.env.GEMINI_MODEL || 'gemini-4-hydrogen').trim();
+const TRANSCRIBE_MODEL = (process.env.GEMINI_TRANSCRIBE_MODEL || 'gemini-3.5-transcribe').trim();
 const ALLOWED_MODES = new Set(['expense', 'concierge', 'recap', 'transcribe', 'wallet_scan']);
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ALLOWED_WALLET_DOC_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
@@ -22,6 +22,57 @@ const ALLOWED_SLOTS = new Set(['Morning', 'Afternoon', 'Evening', 'Night']);
 const ALLOWED_TAGS = new Set(['cafes', 'sunset', 'nightlife', 'scuba', 'bioluminescence']);
 const MAX_IMAGE_BASE64_CHARS = 3_600_000;
 const MAX_AUDIO_BASE64_CHARS = 2_800_000;
+const MAX_REQUEST_BODY_BYTES = 5 * 1024 * 1024;
+
+/* Best-effort per-IP rate limiter (20 AI requests / minute) shared by Express & warm serverless instances */
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 20;
+const ipHits = new Map<string, number[]>();
+
+export function isAiRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const prev = (ipHits.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (prev.length >= RATE_MAX_REQUESTS) {
+    ipHits.set(ip, prev);
+    return true;
+  }
+  prev.push(now);
+  ipHits.set(ip, prev);
+  if (ipHits.size > 500) {
+    for (const [key, list] of ipHits.entries()) {
+      if (!list.length || now - list[list.length - 1] >= RATE_WINDOW_MS) {
+        ipHits.delete(key);
+      }
+    }
+  }
+  return false;
+}
+
+export function isOriginAllowed(headers?: Record<string, string | string[] | undefined>): boolean {
+  if (!headers) return true;
+  const fetchSiteRaw = headers['sec-fetch-site'];
+  const fetchSite = Array.isArray(fetchSiteRaw) ? fetchSiteRaw[0] : fetchSiteRaw;
+  if (typeof fetchSite === 'string' && fetchSite.toLowerCase() === 'cross-site') {
+    return false;
+  }
+  const allowlistRaw = (process.env.ALLOWED_ORIGINS || '').trim();
+  if (!allowlistRaw) return true;
+  const originRaw = headers['origin'];
+  const origin = (Array.isArray(originRaw) ? originRaw[0] : originRaw || '').trim();
+  if (!origin) return true;
+  const allowed = allowlistRaw.split(',').map((o) => o.trim()).filter(Boolean);
+  return allowed.includes(origin);
+}
+
+function getHeaderIp(headers?: Record<string, string | string[] | undefined>): string {
+  if (!headers) return 'unknown';
+  const fwd = headers['x-forwarded-for'];
+  const first = (Array.isArray(fwd) ? fwd[0] : fwd || '').split(',')[0]?.trim();
+  if (first) return first;
+  const realIp = headers['x-real-ip'];
+  const cleanReal = (Array.isArray(realIp) ? realIp[0] : realIp || '').trim();
+  return cleanReal || 'unknown';
+}
 
 export interface AiHandlerResult {
   status: number;
@@ -31,6 +82,8 @@ export interface AiHandlerResult {
 interface VercelLikeRequest {
   method?: string;
   body?: unknown;
+  headers?: Record<string, string | string[] | undefined>;
+  socket?: { remoteAddress?: string };
   [Symbol.asyncIterator]?: () => AsyncIterator<Uint8Array | string>;
 }
 
@@ -45,13 +98,10 @@ function createGeminiClient(): GoogleGenAI | null {
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     return null;
   }
+  const userAgent = (process.env.GEMINI_USER_AGENT || '').trim();
   return new GoogleGenAI({
     apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
+    ...(userAgent ? { httpOptions: { headers: { 'User-Agent': userAgent } } } : {}),
   });
 }
 
@@ -640,23 +690,42 @@ async function runWalletScan(ai: GoogleGenAI, reqObj: Record<string, unknown>): 
   };
 }
 
+class PayloadTooLargeError extends Error {
+  constructor() {
+    super('Request body exceeds maximum allowed size (5 MB).');
+    this.name = 'PayloadTooLargeError';
+  }
+}
+
 async function readRequestBody(req: VercelLikeRequest): Promise<unknown> {
   if (req.body !== undefined && req.body !== null) {
     if (typeof req.body === 'string') {
+      if (Buffer.byteLength(req.body, 'utf8') > MAX_REQUEST_BODY_BYTES) {
+        throw new PayloadTooLargeError();
+      }
       return JSON.parse(req.body);
     }
     if (typeof Buffer !== 'undefined' && Buffer.isBuffer(req.body)) {
+      if (req.body.byteLength > MAX_REQUEST_BODY_BYTES) {
+        throw new PayloadTooLargeError();
+      }
       return JSON.parse(req.body.toString('utf8'));
     }
     return req.body;
   }
 
   if (typeof req[Symbol.asyncIterator] === 'function') {
-    const chunks: string[] = [];
+    const chunks: Buffer[] = [];
+    let totalBytes = 0;
     for await (const chunk of req as AsyncIterable<Uint8Array | string>) {
-      chunks.push(typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'));
+      const buf = typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.from(chunk);
+      totalBytes += buf.byteLength;
+      if (totalBytes > MAX_REQUEST_BODY_BYTES) {
+        throw new PayloadTooLargeError();
+      }
+      chunks.push(buf);
     }
-    const raw = chunks.join('').trim();
+    const raw = Buffer.concat(chunks).toString('utf8').trim();
     return raw ? JSON.parse(raw) : {};
   }
 
@@ -670,11 +739,26 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
     return;
   }
 
+  if (!isOriginAllowed(req.headers)) {
+    res.status(403).json({ error: 'Cross-site requests to Trip Assistant are not allowed.' });
+    return;
+  }
+
+  const clientIp = getHeaderIp(req.headers) || String(req.socket?.remoteAddress || 'unknown');
+  if (isAiRateLimited(clientIp)) {
+    res.status(429).json({ error: 'Too many requests in a minute — please pause briefly and try again.' });
+    return;
+  }
+
   try {
     let body: unknown;
     try {
       body = await readRequestBody(req);
-    } catch {
+    } catch (err) {
+      if (err instanceof PayloadTooLargeError) {
+        res.status(413).json({ error: err.message });
+        return;
+      }
       res.status(400).json({ error: 'Malformed JSON body.' });
       return;
     }

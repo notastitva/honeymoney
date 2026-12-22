@@ -1,8 +1,15 @@
 /**
  * Phase 0 Security Specification Test Suite (Dirty Dozen Invariants)
- * Verifies that all 12 adversarial payloads fail against firestore.rules.
- * Run against Firebase Rules Unit Testing / Emulator when available.
+ * Verifies all 12 adversarial payloads and validates corresponding guards in firestore.rules.
+ * Runs standalone via `npm run test:rules` (node --import tsx --test firestore.rules.test.ts).
+ * Can also be run against Firebase Rules Emulator when @firebase/rules-unit-testing is configured.
  */
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 export interface AdversarialTestCase {
   id: number;
@@ -119,3 +126,58 @@ export const DIRTY_DOZEN_CASES: AdversarialTestCase[] = [
     expected: 'PERMISSION_DENIED',
   },
 ];
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rules = fs.readFileSync(path.join(__dirname, 'firestore.rules'), 'utf8');
+
+describe('firestore.rules Dirty Dozen invariants', () => {
+  it('defines all 12 adversarial test cases expecting PERMISSION_DENIED', () => {
+    assert.equal(DIRTY_DOZEN_CASES.length, 12);
+    for (const tc of DIRTY_DOZEN_CASES) {
+      assert.equal(tc.expected, 'PERMISSION_DENIED', `Case ${tc.id} (${tc.name})`);
+    }
+  });
+
+  it('enforces global default deny', () => {
+    assert.match(rules, /match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;/);
+  });
+
+  it('requires authentication and email verification for writes', () => {
+    assert.match(rules, /request\.auth != null/);
+    assert.match(rules, /request\.auth\.token\.email_verified == true/);
+  });
+
+  it('disables collection listing on /users and /trips', () => {
+    const listDenies = rules.match(/allow list: if false;/g) || [];
+    assert.equal(listDenies.length, 2);
+  });
+
+  it('restricts /users get/write strictly to owner UID', () => {
+    assert.match(rules, /request\.auth\.uid == userId/);
+    assert.match(rules, /data\.displayName\.size\(\) <= 80/);
+  });
+
+  it('restricts /trips reads to members and bounds memberUids to 1..4 valid IDs', () => {
+    assert.match(rules, /request\.auth\.uid in existing\(\)\.memberUids/);
+    assert.match(rules, /function isValidMemberUids\(list\)/);
+    assert.match(rules, /list\.size\(\) <= 4/);
+    assert.match(rules, /isValidId\(list\[0\]\)/);
+    assert.match(rules, /isValidId\(list\[3\]\)/);
+  });
+
+  it('locks immutable ownership, inviteCode, and server timestamps', () => {
+    assert.match(rules, /incoming\(\)\.ownerUid == existing\(\)\.ownerUid/);
+    assert.match(rules, /incoming\(\)\.inviteCode == existing\(\)\.inviteCode/);
+    assert.match(rules, /incoming\(\)\.createdAt == existing\(\)\.createdAt/);
+    assert.match(rules, /incoming\(\)\.updatedAt == request\.time/);
+    assert.match(rules, /affectedKeys\(\)\.hasOnly\(/);
+  });
+
+  it('validates both boundary items of customStops and customPacking bounded lists', () => {
+    assert.match(rules, /payload\.customStops\.size\(\) <= 40/);
+    assert.match(rules, /payload\.customStops\[payload\.customStops\.size\(\) - 1\] is map/);
+    assert.match(rules, /payload\.customPacking\.size\(\) <= 40/);
+    assert.match(rules, /payload\.customPacking\[payload\.customPacking\.size\(\) - 1\] is map/);
+  });
+});

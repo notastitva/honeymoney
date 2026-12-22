@@ -62,6 +62,8 @@ service cloud.firestore {
           'wallet',
           'paymentModes',
           'stopNotes',
+          'skippedStops',
+          'stopOrder',
           'customStops',
           'customPacking',
           'savedRecap'
@@ -79,15 +81,23 @@ service cloud.firestore {
         && (!('wallet' in payload) || (payload.wallet is map && payload.wallet.size() <= 30))
         && (!('paymentModes' in payload) || (payload.paymentModes is map && payload.paymentModes.size() <= 120))
         && (!('stopNotes' in payload) || (payload.stopNotes is map && payload.stopNotes.size() <= 120))
+        && (!('skippedStops' in payload) || (payload.skippedStops is map && payload.skippedStops.size() <= 120))
+        && (!('stopOrder' in payload) || (payload.stopOrder is map && payload.stopOrder.size() <= 12))
         && (!('customStops' in payload) || (
           payload.customStops is list
           && payload.customStops.size() <= 40
-          && (payload.customStops.size() == 0 || payload.customStops[0] is map)
+          && (payload.customStops.size() == 0 || (
+            payload.customStops[0] is map
+            && payload.customStops[payload.customStops.size() - 1] is map
+          ))
         ))
         && (!('customPacking' in payload) || (
           payload.customPacking is list
           && payload.customPacking.size() <= 40
-          && (payload.customPacking.size() == 0 || payload.customPacking[0] is map)
+          && (payload.customPacking.size() == 0 || (
+            payload.customPacking[0] is map
+            && payload.customPacking[payload.customPacking.size() - 1] is map
+          ))
         ))
         && (!('savedRecap' in payload) || (
           payload.savedRecap is map
@@ -98,14 +108,21 @@ service cloud.firestore {
         ));
     }
 
+    function isValidMemberUids(list) {
+      return list is list
+        && list.size() >= 1
+        && list.size() <= 4
+        && isValidId(list[0])
+        && (list.size() < 2 || isValidId(list[1]))
+        && (list.size() < 3 || isValidId(list[2]))
+        && (list.size() < 4 || isValidId(list[3]));
+    }
+
     function isValidSharedTrip(data, tripId) {
       return data.keys().hasAll(['ownerUid', 'memberUids', 'inviteCode', 'statePayload', 'updatedBy', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['ownerUid', 'memberUids', 'inviteCode', 'statePayload', 'updatedBy', 'createdAt', 'updatedAt'])
         && isValidId(data.ownerUid)
-        && data.memberUids is list
-        && data.memberUids.size() >= 1
-        && data.memberUids.size() <= 4
-        && data.memberUids[0] is string
+        && isValidMemberUids(data.memberUids)
         && data.ownerUid in data.memberUids
         && isValidTripCode(data.inviteCode)
         && data.inviteCode == tripId

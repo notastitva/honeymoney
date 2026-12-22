@@ -1,5 +1,8 @@
 /* Honeymoon Pocket Guide — Lightweight Relative-Path Offline Service Worker */
-const CACHE_NAME = 'honeymoon-guide-shell-v2';
+const CACHE_NAME = 'honeymoon-guide-shell-v3';
+/* __PRECACHE_MANIFEST_START__ */
+const BUILD_ASSETS = [];
+/* __PRECACHE_MANIFEST_END__ */
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,7 +11,8 @@ const CORE_ASSETS = [
   './apple-touch-icon.png',
   './pwa-192x192.png',
   './pwa-512x512.png',
-  './pwa-maskable-512x512.png'
+  './pwa-maskable-512x512.png',
+  ...BUILD_ASSETS
 ];
 
 self.addEventListener('install', (event) => {

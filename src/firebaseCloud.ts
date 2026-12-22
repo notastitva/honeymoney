@@ -10,9 +10,10 @@ import {
 import {
   arrayRemove,
   arrayUnion,
+  deleteDoc,
+  deleteField,
   doc,
   getDoc,
-  getDocFromServer,
   getFirestore,
   initializeFirestore,
   onSnapshot,
@@ -25,6 +26,15 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
+import {
+  TRIP_CODE_RE,
+  computeStateDiff,
+  generateTripCode,
+  normalizeTripCode,
+  sanitizeStateForFirestore,
+} from './shared/stateSchema.ts';
+
+export { normalizeTripCode, sanitizeStateForFirestore };
 
 export enum OperationType {
   CREATE = 'create',
@@ -84,35 +94,15 @@ export function handleFirestoreError(
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
       userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
       emailVerified: auth.currentUser?.emailVerified,
       isAnonymous: auth.currentUser?.isAnonymous,
       tenantId: auth.currentUser?.tenantId,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
     },
     operationType,
     path,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  console.error('Firestore Error:', errInfo.operationType, errInfo.path, errInfo.error);
   throw new Error(JSON.stringify(errInfo));
-}
-
-async function testConnection(): Promise<void> {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-    }
-  }
-}
-
-if (typeof window !== 'undefined') {
-  void testConnection();
 }
 
 export interface CloudSyncStatus {
@@ -131,97 +121,6 @@ type StateProvider = () => Record<string, unknown>;
 type RemoteStateApplier = (payload: Record<string, unknown>) => void;
 type StatusListener = (status: CloudSyncStatus) => void;
 
-const TRIP_CODE_RE = /^[A-Z0-9\-]{6,32}$/;
-const ALLOWED_STATE_KEYS = [
-  'version',
-  'activeDay',
-  'atollTier',
-  'budgetCap',
-  'islandCashBuffer',
-  'checkedStops',
-  'checkedDayItems',
-  'checkedMaster',
-  'checkedPacking',
-  'actuals',
-  'wallet',
-  'paymentModes',
-  'stopNotes',
-  'customStops',
-  'customPacking',
-  'savedRecap',
-] as const;
-
-function clampMap(raw: unknown, maxEntries: number): Record<string, unknown> {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const entries = Object.entries(raw as Record<string, unknown>).slice(0, maxEntries);
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of entries) {
-    if (v !== undefined) out[k] = v;
-  }
-  return out;
-}
-
-export function sanitizeStateForFirestore(raw: Record<string, unknown>): Record<string, unknown> {
-  const version = Math.max(1, Math.min(10, Math.round(Number(raw.version) || 2)));
-  const activeDay = Math.max(1, Math.min(8, Math.round(Number(raw.activeDay) || 1)));
-  const atollTier = raw.atollTier === 'thinnakara' ? 'thinnakara' : 'bangaram';
-  const budgetCap = Math.max(10000, Math.min(5000000, Math.round(Number(raw.budgetCap) || 160000)));
-  const islandCashBuffer = String(raw.islandCashBuffer ?? '').replace(/[^0-9]/g, '').slice(0, 16);
-
-  const customStops = Array.isArray(raw.customStops) ? raw.customStops.slice(0, 40) : [];
-  const customPacking = Array.isArray(raw.customPacking) ? raw.customPacking.slice(0, 40) : [];
-
-  const payload: Record<string, unknown> = {
-    version,
-    activeDay,
-    atollTier,
-    budgetCap,
-    islandCashBuffer,
-    checkedStops: clampMap(raw.checkedStops, 120),
-    checkedDayItems: clampMap(raw.checkedDayItems, 80),
-    checkedMaster: clampMap(raw.checkedMaster, 40),
-    checkedPacking: clampMap(raw.checkedPacking, 80),
-    actuals: clampMap(raw.actuals, 120),
-    wallet: clampMap(raw.wallet, 30),
-    paymentModes: clampMap(raw.paymentModes, 120),
-    stopNotes: clampMap(raw.stopNotes, 120),
-    customStops,
-    customPacking,
-  };
-
-  const recap = raw.savedRecap as { headline?: unknown; body?: unknown; style?: unknown } | null | undefined;
-  if (recap && typeof recap === 'object' && typeof recap.body === 'string' && recap.body.trim()) {
-    payload.savedRecap = {
-      headline: String(recap.headline || '').trim().slice(0, 120),
-      body: recap.body.trim().slice(0, 3500),
-      style: recap.style === 'whatsapp' ? 'whatsapp' : 'journal',
-    };
-  }
-
-  // Strictly enforce allowlist synchronicity with firestore.rules
-  const strict: Record<string, unknown> = {};
-  for (const key of ALLOWED_STATE_KEYS) {
-    if (payload[key] !== undefined) strict[key] = payload[key];
-  }
-  return strict;
-}
-
-function generateTripCode(): string {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let suffix = '';
-  for (let i = 0; i < 6; i++) {
-    suffix += alphabet[Math.floor(Math.random() * alphabet.length)];
-  }
-  return 'GOA-' + suffix;
-}
-
-export function normalizeTripCode(raw: string): string {
-  return String(raw || '')
-    .toUpperCase()
-    .replace(/[^A-Z0-9\-]/g, '')
-    .slice(0, 32);
-}
-
 export class CoupleCloudSync {
   private getLocalState: StateProvider;
   private applyRemoteState: RemoteStateApplier;
@@ -234,6 +133,7 @@ export class CoupleCloudSync {
   private unsubTrip: Unsubscribe | null = null;
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
   private lastSyncedDigest = '';
+  private lastSyncedState: Record<string, unknown> | null = null;
   private applyingRemote = false;
   private pendingJoinCode = '';
 
@@ -250,6 +150,28 @@ export class CoupleCloudSync {
     onAuthStateChanged(auth, (u) => {
       void this.handleAuthChanged(u);
     });
+
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          this.flushPendingSync();
+        }
+      });
+      window.addEventListener('pagehide', () => this.flushPendingSync());
+      window.addEventListener('online', () => this.flushPendingSync());
+    }
+  }
+
+  private setCloudHint(signedIn: boolean): void {
+    try {
+      if (signedIn) {
+        window.localStorage.setItem('honeymoon_cloud_was_signed_in_v1', '1');
+      } else {
+        window.localStorage.removeItem('honeymoon_cloud_was_signed_in_v1');
+      }
+    } catch {
+      /* Ignore storage errors */
+    }
   }
 
   private detectPendingJoinFromUrl(): void {
@@ -303,6 +225,7 @@ export class CoupleCloudSync {
     this.activeTripCode = '';
     this.memberCount = 0;
     this.isOwner = false;
+    this.setCloudHint(Boolean(u));
 
     if (!u) {
       this.emit('idle', 'Sign in with Google to sync automatically between both phones.');
@@ -430,6 +353,7 @@ export class CoupleCloudSync {
       handleFirestoreError(err, OperationType.CREATE, tripPath);
     }
 
+    this.lastSyncedState = statePayload;
     this.lastSyncedDigest = JSON.stringify(statePayload);
     await this.upsertUserProfile(code);
     this.attachTripListener(code);
@@ -448,7 +372,7 @@ export class CoupleCloudSync {
 
     const code = normalizeTripCode(rawCode);
     if (!TRIP_CODE_RE.test(code)) {
-      this.emit('error', 'Enter a valid Couple Code (e.g., GOA-XXXXXX).');
+      this.emit('error', 'Enter a valid Couple Code (e.g., GOA-XXXXXXXX).');
       return;
     }
 
@@ -491,28 +415,70 @@ export class CoupleCloudSync {
     this.attachTripListener(code);
   }
 
+  public async deleteTripSpace(): Promise<void> {
+    if (!this.user || !this.activeTripCode) return;
+    if (!this.isOwner) {
+      this.emit('error', 'Only the owner who created this Trip Space can delete it.');
+      return;
+    }
+    const code = this.activeTripCode;
+    this.cleanupTripListener();
+    try {
+      await deleteDoc(doc(db, 'trips', code));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `trips/${code}`);
+    }
+    await this.upsertUserProfile('');
+    this.activeTripCode = '';
+    this.memberCount = 0;
+    this.isOwner = false;
+    this.lastSyncedState = null;
+    this.lastSyncedDigest = '';
+    this.emit('idle', `Deleted Trip Space ${code}. Local edits remain saved on this phone.`);
+  }
+
   public async leaveTripSpace(): Promise<void> {
     if (!this.user || !this.activeTripCode) return;
     const uid = this.user.uid;
     const code = this.activeTripCode;
-    this.cleanupTripListener();
 
-    if (!this.isOwner) {
-      try {
-        await updateDoc(doc(db, 'trips', code), {
-          memberUids: arrayRemove(uid),
-          updatedBy: uid,
-          updatedAt: serverTimestamp(),
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, `trips/${code}`);
-      }
+    if (this.isOwner && this.memberCount <= 1) {
+      await this.deleteTripSpace();
+      return;
+    }
+
+    if (this.isOwner) {
+      this.emit(
+        'idle',
+        'Other partner(s) are still linked. Disconnected this device — the shared Trip Space stays active until deleted by the owner.'
+      );
+      this.cleanupTripListener();
+      await this.upsertUserProfile('');
+      this.activeTripCode = '';
+      this.memberCount = 0;
+      this.isOwner = false;
+      this.lastSyncedState = null;
+      this.lastSyncedDigest = '';
+      return;
+    }
+
+    this.cleanupTripListener();
+    try {
+      await updateDoc(doc(db, 'trips', code), {
+        memberUids: arrayRemove(uid),
+        updatedBy: uid,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `trips/${code}`);
     }
 
     await this.upsertUserProfile('');
     this.activeTripCode = '';
     this.memberCount = 0;
     this.isOwner = false;
+    this.lastSyncedState = null;
+    this.lastSyncedDigest = '';
     this.emit('idle', 'Disconnected from that Trip Space. Create a new one or enter a Couple Code.');
   }
 
@@ -540,8 +506,10 @@ export class CoupleCloudSync {
             : null;
 
         if (remotePayload) {
-          const digest = JSON.stringify(sanitizeStateForFirestore(remotePayload));
+          const sanitizedRemote = sanitizeStateForFirestore(remotePayload);
+          const digest = JSON.stringify(sanitizedRemote);
           if (digest !== this.lastSyncedDigest) {
+            this.lastSyncedState = sanitizedRemote;
             this.lastSyncedDigest = digest;
             this.applyingRemote = true;
             try {
@@ -581,8 +549,18 @@ export class CoupleCloudSync {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
 
     this.debounceTimer = setTimeout(() => {
+      this.debounceTimer = null;
       void this.pushLocalStateNow();
     }, 1500);
+  }
+
+  public flushPendingSync(): void {
+    if (!this.user || !this.activeTripCode || this.applyingRemote) return;
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = null;
+      void this.pushLocalStateNow();
+    }
   }
 
   private async pushLocalStateNow(): Promise<void> {
@@ -595,20 +573,34 @@ export class CoupleCloudSync {
     const code = this.activeTripCode;
     const tripPath = `trips/${code}`;
     const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const prevState = this.lastSyncedState;
 
     this.emit(isOffline ? 'offline' : 'saving', isOffline ? 'Offline — changes queued locally.' : 'Syncing edits…');
 
     try {
-      this.lastSyncedDigest = digest;
-      await updateDoc(doc(db, 'trips', code), {
-        statePayload,
+      const updateBody: Record<string, unknown> = {
         updatedBy: uid,
         updatedAt: serverTimestamp(),
-      });
+      };
+
+      if (prevState) {
+        const diff = computeStateDiff(prevState, statePayload);
+        if (diff.length === 0) return;
+        for (const entry of diff) {
+          updateBody[entry.path] = entry.isDelete ? deleteField() : entry.value;
+        }
+      } else {
+        updateBody.statePayload = statePayload;
+      }
+
+      this.lastSyncedState = statePayload;
+      this.lastSyncedDigest = digest;
+      await updateDoc(doc(db, 'trips', code), updateBody);
       if (!isOffline) {
         this.emit('synced', `Live synced · ${this.memberCount || 1} ${(this.memberCount || 1) === 1 ? 'phone' : 'phones'} linked`);
       }
     } catch (err) {
+      this.lastSyncedState = prevState;
       this.lastSyncedDigest = '';
       try {
         handleFirestoreError(err, OperationType.UPDATE, tripPath);

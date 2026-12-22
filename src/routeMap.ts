@@ -32,23 +32,31 @@ interface RouteSummary {
   polylines: google.maps.Polyline[];
 }
 
-// Section 8 Case A: Tier 1 global Demo Key quota detection at module root
+const CONFIGURED_MAP_ID = String(import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID').trim() || 'DEMO_MAP_ID';
+const ATTRIBUTION_ID = String(import.meta.env.VITE_GOOGLE_MAPS_ATTRIBUTION_ID || '').trim();
+
+// Tier 1 Demo Key quota detection at module root (idempotent; skipped for custom production map IDs)
 if (typeof window !== 'undefined') {
   const w = window as unknown as Record<string, unknown>;
-  const prevAuthFail = typeof w.gm_authFailure === 'function' ? (w.gm_authFailure as () => void) : null;
-  w.gm_authFailure = () => {
-    if (prevAuthFail) prevAuthFail();
-    window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-  };
-
-  const origConsoleError = console.error;
-  console.error = (...args: unknown[]) => {
-    origConsoleError.apply(console, args);
-    const msg = args.map((a) => String(a)).join(' ');
-    if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
+  if (!w.__honeymoonGmpAuthPatched) {
+    w.__honeymoonGmpAuthPatched = true;
+    const prevAuthFail = typeof w.gm_authFailure === 'function' ? (w.gm_authFailure as () => void) : null;
+    w.gm_authFailure = () => {
+      if (prevAuthFail) prevAuthFail();
       window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    };
+
+    if (CONFIGURED_MAP_ID === 'DEMO_MAP_ID') {
+      const origConsoleError = console.error;
+      console.error = (...args: unknown[]) => {
+        origConsoleError.apply(console, args);
+        const msg = args.map((a) => String(a)).join(' ');
+        if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
+          window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+        }
+      };
     }
-  };
+  }
 }
 
 function isQuotaError(err: unknown): boolean {
@@ -159,12 +167,12 @@ export class HoneymoonRouteMap {
       this.map = new Map(this.containerEl, {
         center: REGION_VIEWPORTS.goa.center,
         zoom: REGION_VIEWPORTS.goa.zoom,
-        mapId: 'DEMO_MAP_ID',
+        mapId: CONFIGURED_MAP_ID,
         mapTypeControl: true,
         streetViewControl: false,
         fullscreenControl: true,
-        internalUsageAttributionIds: ['gmp_mcp_codeassist_v1_aistudio'],
-      } as google.maps.MapOptions & { internalUsageAttributionIds: string[] });
+        ...(ATTRIBUTION_ID ? { internalUsageAttributionIds: [ATTRIBUTION_ID] } : {}),
+      } as google.maps.MapOptions & { internalUsageAttributionIds?: string[] });
 
       this.mapsLoaded = true;
       return true;
