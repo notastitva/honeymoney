@@ -32,11 +32,6 @@ import {
   istToUtcIcs,
   pad2,
 } from './calendar.ts';
-import {
-  base64UrlToBytes,
-  bytesToBase64Url,
-  extractCodeToken,
-} from './syncCodec.ts';
 import { DEFAULT_BUDGET_CAP, sanitizeStateForFirestore } from '../shared/stateSchema.ts';
 import { TRIP_CONFIG } from '../data/tripConfig.js';
 import { buildForecastSummaryText, parseForecastPayload } from '../shared/weatherMarine.ts';
@@ -61,6 +56,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
       var undoStack = [];
       var MAX_UNDO_STEPS = 10;
       var deferredInstallPrompt = null;
+      var liveWeather = { goa: null, agatti: null };
 
       /* ---------- SafeStorage Adapter with Health Detection ---------- */
       var SafeStorage = {
@@ -249,7 +245,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
             : base.islandCashBuffer;
           return {
             version: 2,
-            activeTab: ['itinerary', 'logistics', 'budget', 'assistant'].indexOf(parsed.activeTab) !== -1 ? parsed.activeTab : base.activeTab,
+            activeTab: ['itinerary', 'logistics', 'budget'].indexOf(parsed.activeTab) !== -1 ? parsed.activeTab : base.activeTab,
             activeDay: Number(parsed.activeDay) >= 1 && Number(parsed.activeDay) <= 8 ? Number(parsed.activeDay) : 1,
             showAllDays: Boolean(parsed.showAllDays),
             activeFilter: typeof parsed.activeFilter === 'string' ? parsed.activeFilter : 'all',
@@ -920,182 +916,110 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         var parsedAct = parseActualValue(rawVal);
         var noteVal = state.stopNotes[s.id] || '';
         var hasNote = noteVal.trim().length > 0;
-        var hasContent = hasNote || parsedAct !== null;
         var mapsList = s.isCustom
-          ? [{ label: 'Open in Maps', query: s.mapQuery }]
+          ? [{ label: 'Maps', query: s.mapQuery }]
           : s.maps;
+        var primaryMap = mapsList && mapsList[0] ? mapsList[0] : { label: 'Maps', query: s.title };
 
         var isSkipped = Boolean(state.skippedStops && state.skippedStops[s.id]);
         var checkBoxSvg = '<span class="check-box" aria-hidden="true"><svg class="check-svg" viewBox="0 0 24 24"><path class="check-path" d="M5 12.5L10 17.2L19 7.2"></path></svg></span>';
-        var costInlineText = parsedAct !== null ? ('Logged ' + formatINR(parsedAct)) : ('Est. ' + formatINR(s.est));
+        var costInlineText = parsedAct !== null ? formatINR(parsedAct) : (s.est ? formatINR(s.est) : '');
 
         var html =
-          '<article class="stop-card' + (isSkipped ? ' is-skipped' : '') + '" data-stop-card="' + s.id + '" data-day="' + dayNum + '" data-tags="' + escapeHtml(s.tags.join(',')) + '">' +
+          '<article class="stop-card is-compact' + (isSkipped ? ' is-skipped' : '') + '" data-stop-card="' + s.id + '" data-day="' + dayNum + '" data-tags="' + escapeHtml(s.tags.join(',')) + '">' +
             '<div class="stop-layout">' +
-              '<label class="check-hit" title="Mark stop completed">' +
-                '<input type="checkbox" data-check-type="stop" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-label="Mark ' + escapeHtml(s.title) + ' completed" />' +
-                checkBoxSvg +
-              '</label>' +
-              '<div class="stop-body">' +
-                '<h3 class="stop-title">' + escapeHtml(s.title) + '</h3>' +
-                '<div class="stop-top-meta">' +
-                  '<span class="stop-slot">' + escapeHtml(s.slot) + '</span>' +
-                  '<span aria-hidden="true">·</span>' +
-                  '<span class="stop-time tabular">' + escapeHtml(s.time) + '</span>' +
-                  '<span aria-hidden="true">·</span>' +
-                  '<span class="stop-cost-inline tabular' + (parsedAct !== null ? ' has-actual' : '') + '" data-stop-cost-inline="' + s.id + '" data-stop-est="' + s.est + '">' + escapeHtml(costInlineText) + '</span>' +
-                  (s.isCustom ? '<span aria-hidden="true">·</span><span class="custom-stop-tag">Custom Stop</span>' : '') +
-                  (isSkipped ? '<span aria-hidden="true">·</span><span class="stop-skip-badge">Skipped</span>' : '') +
-                  '<div class="stop-card-actions no-print">' +
-                    '<button type="button" class="stop-reorder-btn" data-action="move-stop" data-dir="up" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-label="Move stop up" title="Move up">↑</button>' +
-                    '<button type="button" class="stop-reorder-btn" data-action="move-stop" data-dir="down" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-label="Move stop down" title="Move down">↓</button>' +
-                    '<button type="button" class="stop-meta-btn" data-action="toggle-skip-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">' + (isSkipped ? 'Restore' : 'Skip') + '</button>' +
-                    (s.isCustom ? (
-                      '<button type="button" class="stop-meta-btn" data-action="toggle-edit-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-expanded="false" aria-controls="edit-custom-drawer-' + s.id + '">Edit</button>' +
-                      '<button type="button" class="remove-custom-btn" data-action="delete-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">Remove</button>'
-                    ) : '') +
-                  '</div>' +
-                '</div>' +
-                '<p class="stop-desc">' + escapeHtml(s.desc) + '</p>' +
-                '<div class="highlights-box">' +
-                  '<p class="highlights-label">What to Try &amp; Highlights</p>' +
-                  '<ul class="highlights-list">';
+              '<div class="stop-row-summary">' +
+                '<label class="check-hit" title="Mark done">' +
+                  '<input type="checkbox" data-check-type="stop" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-label="Mark ' + escapeHtml(s.title) + ' done" />' +
+                  checkBoxSvg +
+                '</label>' +
+                '<button type="button" class="stop-row-toggle" data-action="toggle-stop-details" data-item-id="' + s.id + '" aria-expanded="false" aria-controls="stop-details-' + s.id + '">' +
+                  '<span class="stop-row-main">' +
+                    '<h3 class="stop-row-title">' + escapeHtml(s.title) + '</h3>' +
+                    '<span class="stop-row-meta tabular">' +
+                      '<span>' + escapeHtml(s.time) + '</span>' +
+                      (costInlineText ? '<span aria-hidden="true">·</span><span class="stop-cost-inline' + (parsedAct !== null ? ' has-actual' : '') + '" data-stop-cost-inline="' + s.id + '" data-stop-est="' + s.est + '">' + escapeHtml(costInlineText) + '</span>' : '') +
+                      (hasNote ? '<span aria-hidden="true">·</span><span>Note</span>' : '') +
+                      (isSkipped ? '<span aria-hidden="true">·</span><span class="stop-skip-badge">Skipped</span>' : '') +
+                    '</span>' +
+                  '</span>' +
+                  '<svg class="stop-expand-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+                '</button>' +
+                '<a class="stop-map-icon-btn no-print" href="' + escapeHtml(mapsUrl(primaryMap.query)) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + escapeHtml(s.title) + ' in Maps" title="Open in Maps">' +
+                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>' +
+                    '<circle cx="12" cy="10" r="3"></circle>' +
+                  '</svg>' +
+                '</a>' +
+              '</div>' +
 
-        for (var h = 0; h < s.highlights.length; h++) {
-          html += '<li>' + escapeHtml(s.highlights[h]) + '</li>';
+              '<div class="stop-details-panel collapsible-grid" id="stop-details-' + s.id + '" aria-hidden="true">' +
+                '<div class="collapsible-inner">' +
+                  '<div class="stop-details-inner">' +
+                    '<p class="stop-desc">' + escapeHtml(s.desc) + '</p>';
+
+        if (s.highlights && s.highlights.length) {
+          html += '<div class="highlights-box"><p class="highlights-label">Highlights</p><ul class="highlights-list">';
+          for (var h = 0; h < s.highlights.length; h++) {
+            html += '<li>' + escapeHtml(s.highlights[h]) + '</li>';
+          }
+          html += '</ul></div>';
         }
 
         html +=
-                  '</ul>' +
-                '</div>' +
-                '<div class="stop-note-preview' + (hasNote ? ' has-note' : '') + '" data-stop-note-preview="' + s.id + '">' +
-                  '<span class="stop-note-preview-label">Note:</span>' +
-                  '<span data-stop-note-text="' + s.id + '">' + escapeHtml(noteVal) + '</span>' +
-                '</div>' +
-                '<div class="stop-footer">' +
-                  '<div class="maps-group">';
-
-        for (var m = 0; m < mapsList.length; m++) {
-          html +=
-            '<a class="map-link" href="' + escapeHtml(mapsUrl(mapsList[m].query)) + '" target="_blank" rel="noopener noreferrer">' +
-              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>' +
-                '<circle cx="12" cy="10" r="3"></circle>' +
-              '</svg>' +
-              '<span>' + escapeHtml(mapsList[m].label) + '</span>' +
-            '</a>';
-        }
-
-        html +=
-                  '</div>' +
-                  '<button type="button" class="stop-drawer-trigger no-print' + (hasContent ? ' has-content' : '') + '" data-action="toggle-stop-note" data-item-id="' + s.id + '" data-note-btn="' + s.id + '" aria-expanded="false" aria-controls="stop-note-drawer-' + s.id + '">' +
-                    escapeHtml(getStopDrawerButtonLabel(s.id)) +
-                  '</button>' +
-                '</div>';
-
-        /* Unified Expandable Cost & Personal Note Drawer */
-        html +=
-          '<div class="stop-note-drawer collapsible-grid no-print" id="stop-note-drawer-' + s.id + '" aria-hidden="true">' +
-            '<div class="collapsible-inner">' +
-              '<div class="stop-note-inner">' +
-                '<div class="stop-drawer-cost-section">' +
-                  '<div class="stop-drawer-cost-row">' +
-                    '<div class="stop-drawer-est-block">' +
-                      '<div>Estimated: <strong class="tabular">' + formatINR(s.est) + '</strong></div>' +
-                      (s.estNote ? '<div>' + escapeHtml(s.estNote) + '</div>' : '') +
-                    '</div>' +
-                    '<div class="cost-box">' +
-                      '<label class="cost-box-label" for="actual-itinerary-' + s.id + '">Actual Spend (₹)</label>' +
-                      '<div class="actual-input-wrap">' +
-                        '<span class="actual-prefix" aria-hidden="true">₹</span>' +
-                        '<input type="text" inputmode="numeric" id="actual-itinerary-' + s.id + '" class="actual-input tabular" data-input="actual" data-item-id="' + s.id + '" data-source="itinerary" placeholder="0" value="' + escapeHtml(rawVal) + '" />' +
+                    '<div class="stop-drawer-cost-section mt-sm">' +
+                      '<div class="stop-drawer-cost-row">' +
+                        '<div class="stop-drawer-est-block">Est. <strong class="tabular">' + formatINR(s.est) + '</strong></div>' +
+                        '<div class="cost-box">' +
+                          '<label class="cost-box-label" for="actual-itinerary-' + s.id + '">Spent (₹)</label>' +
+                          '<div class="actual-input-wrap">' +
+                            '<span class="actual-prefix" aria-hidden="true">₹</span>' +
+                            '<input type="text" inputmode="numeric" id="actual-itinerary-' + s.id + '" class="actual-input tabular" data-input="actual" data-item-id="' + s.id + '" data-source="itinerary" placeholder="0" value="' + escapeHtml(rawVal) + '" />' +
+                          '</div>' +
+                        '</div>' +
                       '</div>' +
                     '</div>' +
-                  '</div>' +
-                '</div>' +
-                '<label for="stop-note-input-' + s.id + '" style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px;">Personal Note (reservation time, vendor contact, or reminder)</label>' +
-                '<textarea id="stop-note-input-' + s.id + '" class="stop-note-textarea" data-input="stop-note" data-item-id="' + s.id + '" maxlength="400" placeholder="e.g., Table booked for 7:30 PM under Astitva · Ask for garden seat">' + escapeHtml(noteVal) + '</textarea>' +
-                '<div class="stop-note-actions">' +
-                  '<span class="stop-note-hint">Auto-saves offline &amp; syncs across both phones</span>' +
-                  '<div style="display:flex;gap:8px;">' +
-                    '<button type="button" class="btn btn-sm" data-action="clear-stop-note" data-item-id="' + s.id + '">Clear Note</button>' +
-                    '<button type="button" class="btn btn-sm btn-teal" data-action="toggle-stop-note" data-item-id="' + s.id + '">Done</button>' +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-          '</div>';
+                    '<label for="stop-note-input-' + s.id + '" class="sr-only">Personal note</label>' +
+                    '<textarea id="stop-note-input-' + s.id + '" class="stop-note-textarea mt-sm" data-input="stop-note" data-item-id="' + s.id + '" maxlength="400" placeholder="Add a note (reservation, tip, contact)…">' + escapeHtml(noteVal) + '</textarea>' +
+                    '<div class="stop-secondary-actions no-print">' +
+                      '<button type="button" class="stop-reorder-btn" data-action="move-stop" data-dir="up" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-label="Move up" title="Move up">↑</button>' +
+                      '<button type="button" class="stop-reorder-btn" data-action="move-stop" data-dir="down" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-label="Move down" title="Move down">↓</button>' +
+                      '<button type="button" class="stop-meta-btn" data-action="toggle-skip-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">' + (isSkipped ? 'Restore' : 'Skip') + '</button>' +
+                      (hasNote ? '<button type="button" class="stop-meta-btn" data-action="clear-stop-note" data-item-id="' + s.id + '">Clear Note</button>' : '') +
+                      (s.isCustom ? (
+                        '<button type="button" class="stop-meta-btn" data-action="toggle-edit-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '" aria-expanded="false" aria-controls="edit-custom-drawer-' + s.id + '">Edit</button>' +
+                        '<button type="button" class="remove-custom-btn" data-action="delete-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">Remove</button>'
+                      ) : '') +
+                    '</div>';
 
-        /* Collapsible Inline Edit Form for Custom Stops */
         if (s.isCustom) {
           var curTag = (s.tags && s.tags[0]) || 'cafes';
           var curHighlights = (s.highlights || []).join(', ');
           html +=
-            '<div class="edit-custom-drawer collapsible-grid no-print" id="edit-custom-drawer-' + s.id + '" aria-hidden="true">' +
-              '<div class="collapsible-inner">' +
-                '<div class="edit-custom-inner">' +
-                  '<form data-edit-custom-form="' + s.id + '" data-day="' + dayNum + '" novalidate>' +
-                    '<h4 class="add-stop-form-title" style="margin-bottom:10px;">Edit Custom Stop</h4>' +
-                    '<div class="add-stop-grid">' +
-                      '<div class="form-field span-2">' +
-                        '<label for="ec-title-' + s.id + '">Stop Name *</label>' +
-                        '<input type="text" id="ec-title-' + s.id + '" name="title" class="text-input" value="' + escapeHtml(s.title) + '" required />' +
+                    '<div class="edit-custom-drawer collapsible-grid no-print" id="edit-custom-drawer-' + s.id + '" aria-hidden="true">' +
+                      '<div class="collapsible-inner">' +
+                        '<div class="edit-custom-inner">' +
+                          '<form data-edit-custom-form="' + s.id + '" data-day="' + dayNum + '" novalidate>' +
+                            '<div class="add-stop-grid">' +
+                              '<div class="form-field span-2"><label for="ec-title-' + s.id + '">Name</label><input type="text" id="ec-title-' + s.id + '" name="title" class="text-input" value="' + escapeHtml(s.title) + '" required /></div>' +
+                              '<div class="form-field"><label for="ec-slot-' + s.id + '">Slot</label><select id="ec-slot-' + s.id + '" name="slot" class="form-select"><option value="Morning"' + (s.slot === 'Morning' ? ' selected' : '') + '>Morning</option><option value="Afternoon"' + (s.slot === 'Afternoon' ? ' selected' : '') + '>Afternoon</option><option value="Evening"' + (s.slot === 'Evening' ? ' selected' : '') + '>Evening</option><option value="Night"' + (s.slot === 'Night' ? ' selected' : '') + '>Night</option></select></div>' +
+                              '<div class="form-field"><label for="ec-time-' + s.id + '">Time</label><input type="text" id="ec-time-' + s.id + '" name="time" class="text-input" value="' + escapeHtml(s.time) + '" /></div>' +
+                              '<div class="form-field"><label for="ec-est-' + s.id + '">Est. ₹</label><input type="text" inputmode="numeric" id="ec-est-' + s.id + '" name="est" class="text-input tabular" value="' + escapeHtml(String(s.est || 0)) + '" /></div>' +
+                              '<div class="form-field"><label for="ec-day-' + s.id + '">Day</label><select id="ec-day-' + s.id + '" name="targetDay" class="form-select">' + DAYS.map(function (dOpt) { return '<option value="' + dOpt.day + '"' + (dOpt.day === dayNum ? ' selected' : '') + '>Day ' + dOpt.day + '</option>'; }).join('') + '</select></div>' +
+                              '<input type="hidden" name="tag" value="' + escapeHtml(curTag) + '" />' +
+                              '<input type="hidden" name="mapQuery" value="' + escapeHtml(s.mapQuery || s.title) + '" />' +
+                              '<input type="hidden" name="highlights" value="' + escapeHtml(curHighlights) + '" />' +
+                            '</div>' +
+                            '<div class="add-stop-actions"><button type="submit" class="btn btn-sm btn-teal">Save</button><button type="button" class="btn btn-sm" data-action="toggle-edit-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">Cancel</button></div>' +
+                          '</form>' +
+                        '</div>' +
                       '</div>' +
-                      '<div class="form-field">' +
-                        '<label for="ec-slot-' + s.id + '">Time Slot</label>' +
-                        '<select id="ec-slot-' + s.id + '" name="slot" class="form-select">' +
-                          '<option value="Morning"' + (s.slot === 'Morning' ? ' selected' : '') + '>Morning</option>' +
-                          '<option value="Afternoon"' + (s.slot === 'Afternoon' ? ' selected' : '') + '>Afternoon</option>' +
-                          '<option value="Evening"' + (s.slot === 'Evening' ? ' selected' : '') + '>Evening</option>' +
-                          '<option value="Night"' + (s.slot === 'Night' ? ' selected' : '') + '>Night</option>' +
-                        '</select>' +
-                      '</div>' +
-                      '<div class="form-field">' +
-                        '<label for="ec-time-' + s.id + '">Time Window</label>' +
-                        '<input type="text" id="ec-time-' + s.id + '" name="time" class="text-input" value="' + escapeHtml(s.time) + '" />' +
-                      '</div>' +
-                      '<div class="form-field">' +
-                        '<label for="ec-tag-' + s.id + '">Experience Category</label>' +
-                        '<select id="ec-tag-' + s.id + '" name="tag" class="form-select">' +
-                          '<option value="cafes"' + (curTag === 'cafes' ? ' selected' : '') + '>Cafes &amp; Food</option>' +
-                          '<option value="sunset"' + (curTag === 'sunset' ? ' selected' : '') + '>Sunset &amp; Beach</option>' +
-                          '<option value="nightlife"' + (curTag === 'nightlife' ? ' selected' : '') + '>Nightlife &amp; Casino</option>' +
-                          '<option value="scuba"' + (curTag === 'scuba' ? ' selected' : '') + '>Scuba &amp; Lagoon</option>' +
-                          '<option value="bioluminescence"' + (curTag === 'bioluminescence' ? ' selected' : '') + '>Bioluminescence</option>' +
-                        '</select>' +
-                      '</div>' +
-                      '<div class="form-field">' +
-                        '<label for="ec-map-' + s.id + '">Maps Location</label>' +
-                        '<input type="text" id="ec-map-' + s.id + '" name="mapQuery" class="text-input" value="' + escapeHtml(s.mapQuery || '') + '" />' +
-                      '</div>' +
-                      '<div class="form-field span-2">' +
-                        '<label for="ec-try-' + s.id + '">What to Try / Highlights (comma-separated)</label>' +
-                        '<input type="text" id="ec-try-' + s.id + '" name="highlights" class="text-input" value="' + escapeHtml(curHighlights) + '" />' +
-                      '</div>' +
-                      '<div class="form-field">' +
-                        '<label for="ec-est-' + s.id + '">Est. ₹</label>' +
-                        '<input type="text" inputmode="numeric" id="ec-est-' + s.id + '" name="est" class="text-input tabular" value="' + escapeHtml(String(s.est || 0)) + '" />' +
-                      '</div>' +
-                      '<div class="form-field">' +
-                        '<label for="ec-day-' + s.id + '">Move to Day</label>' +
-                        '<select id="ec-day-' + s.id + '" name="targetDay" class="form-select">' +
-                          DAYS.map(function (dOpt) {
-                            return '<option value="' + dOpt.day + '"' + (dOpt.day === dayNum ? ' selected' : '') + '>Day ' + dOpt.day + ' · ' + escapeHtml(dOpt.shortDate) + '</option>';
-                          }).join('') +
-                        '</select>' +
-                      '</div>' +
-                    '</div>' +
-                    '<div class="add-stop-actions">' +
-                      '<button type="submit" class="btn btn-sm btn-teal">Save Changes</button>' +
-                      '<button type="button" class="btn btn-sm" data-action="toggle-edit-custom-stop" data-item-id="' + s.id + '" data-day="' + dayNum + '">Cancel</button>' +
-                    '</div>' +
-                  '</form>' +
-                '</div>' +
-              '</div>' +
-            '</div>';
+                    '</div>';
         }
 
         html +=
+                  '</div>' +
+                '</div>' +
               '</div>' +
             '</div>' +
           '</article>';
@@ -1182,18 +1106,14 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
                     '<span class="day-metric-value tabular is-teal" data-day-actual="' + d.day + '">₹0</span>' +
                   '</div>' +
                 '</div>' +
-                '<div class="day-reset-bar no-print">' +
-                  '<button type="button" class="checklist-reset-btn" data-action="reset-day-stops" data-day="' + d.day + '" data-default-label="Reset Stops" data-confirm-label="Confirm Stops?" disabled>Reset Stops</button>' +
-                  '<button type="button" class="checklist-reset-btn" data-action="reset-day-amounts" data-day="' + d.day + '" data-default-label="Reset Amounts" data-confirm-label="Confirm Amounts?" disabled>Reset Amounts</button>' +
-                '</div>' +
+
               '</div>' +
               '<div class="day-progress-track" aria-hidden="true">' +
                 '<div class="day-progress-fill" data-day-progress-fill="' + d.day + '"></div>' +
               '</div>' +
             '</div>';
 
-          /* Up Next Spotlight Card for this Day */
-          html += '<div class="up-next-card no-print" id="up-next-card-' + d.day + '" data-up-next-day="' + d.day + '"></div>';
+
 
           /* Empty Filter Notice for this Day */
           html +=
@@ -1279,7 +1199,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
                 '<h3 class="checklist-title">Checklist for Day ' + d.day + '</h3>' +
                 '<div class="checklist-head-right">' +
                   '<span class="checklist-progress tabular" data-day-checklist-count="' + d.day + '">0/' + d.checklist.length + ' done</span>' +
-                  '<button type="button" class="checklist-reset-btn no-print" data-action="reset-day-checklist" data-day="' + d.day + '" disabled>Reset</button>' +
+                  
                 '</div>' +
               '</div>' +
               '<ul class="checklist-items">';
@@ -1559,7 +1479,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
       }
 
       function syncTabsUI() {
-        var tabs = ['itinerary', 'logistics', 'budget', 'assistant'];
+        var tabs = ['itinerary', 'logistics', 'budget'];
         for (var i = 0; i < tabs.length; i++) {
           var t = tabs[i];
           var isActive = state.activeTab === t;
@@ -2330,8 +2250,43 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         var rCash = document.getElementById('readiness-cash-val');
         if (rCash) rCash.textContent = formatINR(islandCashTotal + cashBufNum);
 
-        var rMile = document.getElementById('readiness-milestone-text');
-        if (rMile) {
+        var heroCapEl = document.getElementById('hero-cap-display');
+        if (heroCapEl) heroCapEl.textContent = formatINR(getBudgetCap());
+
+        var chartCardEl = document.getElementById('daily-spend-chart-card');
+        if (chartCardEl) chartCardEl.classList.toggle('is-hidden', actualTotal <= 0);
+
+        /* Render clean read-friendly Booking Details list */
+        var wSummaryEl = document.getElementById('wallet-summary-list');
+        if (wSummaryEl) {
+          var filledRows = allWalletKeys.filter(function (f) {
+            return String((state.wallet && state.wallet[f.key]) || '').trim().length > 0;
+          });
+          if (!filledRows.length) {
+            wSummaryEl.innerHTML = '<p class="wallet-summary-empty">No booking details yet — upload a ticket or permit above and we\'ll fill these automatically.</p>';
+          } else {
+            wSummaryEl.innerHTML = filledRows.map(function (f) {
+              var v = String(state.wallet[f.key] || '').trim();
+              var tel = f.isPhone ? sanitizePhoneForTel(v) : '';
+              return (
+                '<div class="wallet-summary-row">' +
+                  '<div class="wallet-summary-copy">' +
+                    '<span class="wallet-summary-label">' + escapeHtml(f.label) + '</span>' +
+                    '<span class="wallet-summary-val tabular">' + escapeHtml(v) + '</span>' +
+                  '</div>' +
+                  '<div class="wallet-field-actions no-print">' +
+                    (tel ? '<a class="btn btn-sm" href="tel:' + escapeHtml(tel) + '">Call</a>' : '') +
+                    '<button type="button" class="wallet-copy-btn" data-action="copy-wallet" data-wallet-key="' + escapeHtml(f.key) + '">Copy</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+          }
+        }
+
+        /* Compact 1-line Bookings readiness bar */
+        var bReady = document.getElementById('bookings-readiness-line');
+        if (bReady) {
           var todayIso = getLocalDateKey(new Date());
           var nextM = null;
           for (var mi = 0; mi < TRIP_CONFIG.milestones.length; mi++) {
@@ -2340,9 +2295,13 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
               break;
             }
           }
-          rMile.textContent = nextM
-            ? ('Next milestone: ' + nextM.date + ' — ' + nextM.label)
-            : 'All scheduled trip milestones have passed — enjoy your keepsake notes!';
+          var parts = [
+            pnrCount + '/3 flight PNRs',
+            permitSaved ? 'Permit saved' : 'Permit pending',
+            packedCnt + '/' + packList.length + ' packed'
+          ];
+          if (nextM) parts.push('Next: ' + nextM.date + ' ' + nextM.label);
+          bReady.textContent = parts.join(' · ');
         }
 
         /* Update sticky mobile daybar */
@@ -3088,7 +3047,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
               var errMsg = (data && data.error)
                 ? String(data.error)
                 : ((res.status === 404 || res.status === 405)
-                  ? 'GitHub Pages only serves static files, so Trip Assistant cannot run there. Open your Vercel URL ($0 Hobby plan) to use AI features.'
+                  ? 'Auto-extraction is not available on this host yet. Files stay saved offline and you can edit details anytime.'
                   : 'Trip Assistant could not complete that request right now (HTTP ' + res.status + ').');
               throw new Error(errMsg);
             }
@@ -4239,6 +4198,88 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           return;
         }
 
+        if (action === 'toggle-stop-details') {
+          var detId = target.getAttribute('data-item-id');
+          var detPanel = detId ? document.getElementById('stop-details-' + detId) : null;
+          if (detPanel) {
+            var openingDet = !detPanel.classList.contains('is-open');
+            detPanel.classList.toggle('is-open', openingDet);
+            detPanel.setAttribute('aria-hidden', openingDet ? 'false' : 'true');
+            target.setAttribute('aria-expanded', openingDet ? 'true' : 'false');
+          }
+          return;
+        }
+
+        if (action === 'toggle-accordion') {
+          var accId = target.getAttribute('data-target');
+          var accEl = accId ? document.getElementById(accId) : null;
+          if (accEl) {
+            var openingAcc = !accEl.classList.contains('is-open');
+            accEl.classList.toggle('is-open', openingAcc);
+            accEl.setAttribute('aria-hidden', openingAcc ? 'false' : 'true');
+            target.setAttribute('aria-expanded', openingAcc ? 'true' : 'false');
+          }
+          return;
+        }
+
+        if (action === 'toggle-wallet-edit') {
+          var wDrawer = document.getElementById('wallet-manual-drawer');
+          var wLbl = document.getElementById('wallet-edit-label');
+          if (wDrawer) {
+            var openingW = !wDrawer.classList.contains('is-open');
+            wDrawer.classList.toggle('is-open', openingW);
+            wDrawer.setAttribute('aria-hidden', openingW ? 'false' : 'true');
+            target.setAttribute('aria-expanded', openingW ? 'true' : 'false');
+            if (wLbl) wLbl.textContent = openingW ? 'Done editing' : 'Edit details manually';
+          }
+          return;
+        }
+
+        if (action === 'open-reset-modal') {
+          closeToolsPopover();
+          openManagedModal(document.getElementById('reset-data-modal'));
+          return;
+        }
+
+        if (action === 'close-reset-modal') {
+          closeManagedModal(document.getElementById('reset-data-modal'));
+          return;
+        }
+
+        if (action === 'apply-reset-selection') {
+          var doChecks = Boolean(document.getElementById('reset-opt-checks') && document.getElementById('reset-opt-checks').checked);
+          var doAmounts = Boolean(document.getElementById('reset-opt-amounts') && document.getElementById('reset-opt-amounts').checked);
+          var doNotes = Boolean(document.getElementById('reset-opt-notes') && document.getElementById('reset-opt-notes').checked);
+          if (!doChecks && !doAmounts && !doNotes) {
+            showToast('Select at least one option to reset.');
+            return;
+          }
+          captureUndoSnapshot('Reset selected data');
+          if (doChecks) {
+            state.checkedStops = {};
+            state.checkedDayItems = {};
+            state.checkedMaster = {};
+            state.checkedPacking = {};
+          }
+          if (doAmounts) {
+            state.actuals = {};
+          }
+          if (doNotes) {
+            state.stopNotes = {};
+            state.skippedStops = {};
+            state.stopOrder = {};
+          }
+          saveState();
+          refreshEntireUIFromState(false);
+          closeManagedModal(document.getElementById('reset-data-modal'));
+          ['reset-opt-checks', 'reset-opt-amounts', 'reset-opt-notes'].forEach(function (id) {
+            var cb = document.getElementById(id);
+            if (cb) cb.checked = false;
+          });
+          showToast('Selected data cleared.', { undoable: true });
+          return;
+        }
+
         if (action === 'toggle-skip-stop') {
           var skId = target.getAttribute('data-item-id');
           var skDay = Number(target.getAttribute('data-day'));
@@ -4974,6 +5015,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           state.wallet[wKey] = el.value;
           saveState();
           syncPhoneLink(wKey, el.value);
+          syncTotalsInPlace();
           return;
         }
 
@@ -5303,8 +5345,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         }
       });
 
-      window.addEventListener('hashchange', checkIncomingHashSync);
-
       /* ---------- Boot ---------- */
       applyTheme(SafeStorage.get(THEME_KEY) === 'dark' ? 'dark' : 'light', false);
       loadCachedWeather();
@@ -5430,8 +5470,49 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           saveState();
           syncAllCheckboxesUI();
         },
+        extractFromUploadedDoc: function (doc) {
+          if (!doc || !doc.dataUrl || !doc.mimeType) return Promise.resolve();
+          var allowed = { 'image/jpeg': true, 'image/png': true, 'image/webp': true, 'application/pdf': true };
+          if (!allowed[doc.mimeType]) {
+            return Promise.resolve();
+          }
+          var commaIdx = doc.dataUrl.indexOf(',');
+          var base64Data = commaIdx !== -1 ? doc.dataUrl.slice(commaIdx + 1) : doc.dataUrl;
+          if (!base64Data || base64Data.length > 3500000) {
+            setAiStatus('ai-wallet-scan-status', 'Saved offline — file is too large for automatic reading.', false);
+            return Promise.resolve();
+          }
+          aiBusy.walletScan = true;
+          setAiStatus('ai-wallet-scan-status', 'Reading "' + (doc.name || 'document') + '" for booking details…', false);
+          return postAiEndpoint({
+            mode: 'wallet_scan',
+            text: '',
+            currentWallet: state.wallet || {},
+            document: { mimeType: doc.mimeType, data: base64Data }
+          }).then(function (data) {
+            if (!data || !data.scan) return;
+            aiPendingWalletScan = data.scan;
+            populateWalletScanReview(data.scan);
+            var count = Array.isArray(data.scan.fields) ? data.scan.fields.length : 0;
+            setAiStatus(
+              'ai-wallet-scan-status',
+              count > 0
+                ? ('Found ' + count + ' detail' + (count === 1 ? '' : 's') + ' — tap Save Details to fill your bookings.')
+                : 'File saved offline — no booking details found automatically.',
+              false
+            );
+          }).catch(function (err) {
+            setAiStatus(
+              'ai-wallet-scan-status',
+              'File saved offline. ' + ((err && err.message) ? err.message : 'You can tap Extract later when online.'),
+              false
+            );
+          }).finally(function () {
+            aiBusy.walletScan = false;
+          });
+        },
         switchTab: function (tab) {
-          if (['itinerary', 'logistics', 'budget', 'assistant'].indexOf(tab) !== -1) {
+          if (['itinerary', 'logistics', 'budget'].indexOf(tab) !== -1) {
             state.activeTab = tab;
             saveState();
             syncTabsUI();
@@ -5578,6 +5659,18 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         }
       });
 
+      var resetModalEl = document.getElementById('reset-data-modal');
+      if (resetModalEl) {
+        resetModalEl.addEventListener('click', function (ev) {
+          if (ev.target === resetModalEl) closeManagedModal(resetModalEl);
+        });
+      }
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && resetModalEl && resetModalEl.classList.contains('is-open')) {
+          closeManagedModal(resetModalEl);
+        }
+      });
+
       /* Sticky mobile day/progress indicator on scroll */
       var stickyBar = document.getElementById('mobile-sticky-daybar');
       var siteHeader = document.querySelector('.site-header');
@@ -5593,6 +5686,5 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
       }
 
       /* Non-blocking background tasks after synchronous offline render */
-      checkIncomingHashSync();
       fetchAllLiveWeatherNonBlocking();
     })();

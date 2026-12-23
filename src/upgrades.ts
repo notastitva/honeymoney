@@ -11,14 +11,13 @@ import {
 } from './shared/docVault';
 import { closeManagedModal, openManagedModal } from './shared/modalFocus';
 import { renderRouteDirectoryHtml } from './shared/routeDirectory';
-import { HybridVoiceInput } from './voiceInput';
 
 interface HoneymoonBridge {
   getState: () => Record<string, unknown>;
   applyCloudState: (remotePayload: Record<string, unknown>) => void;
   getStopsForMap: (scope: string) => RouteStopItem[];
-  getOfflineShareUrl: () => Promise<string>;
   toggleStopChecked: (stopId: string) => void;
+  extractFromUploadedDoc?: (doc: { name: string; mimeType: string; dataUrl: string }) => Promise<void>;
   formatINR: (n: number) => string;
   escapeHtml: (s: string) => string;
   showToast: (msg: string, opts?: Record<string, unknown>) => void;
@@ -36,12 +35,6 @@ declare global {
       refreshQrCard: () => void;
       getCloudTripCode: () => string;
       refreshVaultList: () => Promise<void>;
-      saveVaultFromDataUrl: (meta: {
-        name: string;
-        mimeType: string;
-        dataUrl: string;
-        category?: VaultDocument['category'];
-      }) => Promise<void>;
     };
   }
 }
@@ -89,18 +82,11 @@ function initUpgrades(): void {
   let currentMapScope = 'goa';
   let mapViewActive = false;
   let routeMap: HoneymoonRouteMap | null = null;
-  let activeQrMode: 'cloud' | 'offline' = 'cloud';
   let latestCloudStatus: CloudSyncStatus | null = null;
   let cloudSync: CoupleCloudSync | null = null;
   let cloudLoadPromise: Promise<CoupleCloudSync | null> | null = null;
 
-  /* ---------- Google Maps Demo Key Quota Banner Listener ---------- */
-  window.addEventListener('gmp-quota-exceeded', () => {
-    const banner = document.getElementById('gmp-quota-banner');
-    if (banner) banner.classList.add('is-visible');
-  });
-
-  /* ---------- 1. Lazy-Loaded Firebase Two-Phone Live Cloud Sync ---------- */
+  /* ---------- 1. Lazy-Loaded Firebase Live Cloud Sync ---------- */
   function renderCloudSyncUI(status: CloudSyncStatus): void {
     const headerBtnLabel = document.getElementById('cloud-sync-btn-label');
     const signedOutPane = document.getElementById('cloud-signed-out-pane');
@@ -112,14 +98,12 @@ function initUpgrades(): void {
     const leaveBtn = document.getElementById('btn-cloud-leave-space');
 
     if (headerBtnLabel) {
-      headerBtnLabel.textContent = status.signedIn && status.tripCode ? 'Cloud Synced' : 'Cloud Sync';
+      headerBtnLabel.textContent = status.signedIn && status.tripCode ? 'Synced' : 'Sync';
     }
-    if (signedOutPane) signedOutPane.style.display = status.signedIn ? 'none' : '';
-    if (signedInPane) signedInPane.style.display = status.signedIn ? '' : 'none';
+    if (signedOutPane) signedOutPane.classList.toggle('is-hidden', status.signedIn);
+    if (signedInPane) signedInPane.classList.toggle('is-hidden', !status.signedIn);
     if (userLabel) {
-      userLabel.textContent = status.displayName
-        ? `Signed in as ${status.displayName}`
-        : 'Signed in with Google';
+      userLabel.textContent = status.displayName ? `Signed in as ${status.displayName}` : 'Signed in';
     }
     if (statusText) {
       statusText.textContent = status.message;
@@ -129,17 +113,16 @@ function initUpgrades(): void {
       codeDisplay.textContent = status.tripCode || '—';
     }
     if (leaveBtn) {
-      leaveBtn.textContent =
-        status.isOwner && status.memberCount <= 1 ? 'Delete Trip Space' : 'Disconnect';
+      leaveBtn.textContent = status.isOwner && status.memberCount <= 1 ? 'Delete Space' : 'Disconnect';
     }
 
     const pendingCode = cloudSync ? cloudSync.getPendingJoinCode() : hasPendingJoinParam();
     if (pendingBanner) {
       if (!status.signedIn && pendingCode) {
-        pendingBanner.textContent = `Invite code ${pendingCode} detected! Sign in with Google below to join automatically.`;
-        pendingBanner.style.display = '';
+        pendingBanner.textContent = `Invite code ${pendingCode} found — sign in below to join.`;
+        pendingBanner.classList.remove('is-hidden');
       } else {
-        pendingBanner.style.display = 'none';
+        pendingBanner.classList.add('is-hidden');
       }
     }
   }
@@ -154,16 +137,12 @@ function initUpgrades(): void {
           () => bridge.getState(),
           (remotePayload) => {
             bridge.applyCloudState(remotePayload);
-            if (mapViewActive) {
-              void renderCurrentMapScope();
-            }
+            if (mapViewActive) void renderCurrentMapScope();
           },
           (status) => {
             latestCloudStatus = status;
             renderCloudSyncUI(status);
-            if (activeQrMode === 'cloud') {
-              void refreshQrDisplay();
-            }
+            void refreshQrDisplay();
           }
         );
         return cloudSync;
@@ -179,73 +158,42 @@ function initUpgrades(): void {
 
   bridge.onLocalStateSaved = () => {
     cloudSync?.notifyLocalChange();
-    if (activeQrMode === 'offline') {
-      void refreshQrDisplay();
-    }
   };
 
-  /* Auto-load Firebase immediately only when returning signed-in user or scanning ?join=CODE */
-  const initialJoinCode = hasPendingJoinParam();
-  if (initialJoinCode) {
+  if (hasPendingJoinParam()) {
     void ensureCloudSync();
     openManagedModal(document.getElementById('sync-sheet-modal'));
   } else if (hadPriorCloudSession()) {
     void ensureCloudSync();
   }
 
-  /* ---------- 2. Lazy-Loaded Offline & Cloud QR Code Pairing ---------- */
+  /* ---------- 2. Lazy-Loaded Cloud Invite QR Code ---------- */
   async function refreshQrDisplay(): Promise<void> {
     const qrBox = document.getElementById('sync-qr-svg-box');
     const qrCaption = document.getElementById('sync-qr-caption');
-    const btnCloud = document.getElementById('btn-qr-mode-cloud');
-    const btnOffline = document.getElementById('btn-qr-mode-offline');
     if (!qrBox || !qrCaption) return;
 
-    if (btnCloud) {
-      btnCloud.classList.toggle('is-active', activeQrMode === 'cloud');
-      btnCloud.setAttribute('aria-pressed', activeQrMode === 'cloud' ? 'true' : 'false');
-    }
-    if (btnOffline) {
-      btnOffline.classList.toggle('is-active', activeQrMode === 'offline');
-      btnOffline.setAttribute('aria-pressed', activeQrMode === 'offline' ? 'true' : 'false');
-    }
-
-    const { generateQrSvg } = await import('./qrSync');
-
-    if (activeQrMode === 'cloud') {
-      const code = cloudSync ? cloudSync.getCurrentTripCode() : '';
-      if (!code) {
-        qrBox.innerHTML = '<div class="qr-placeholder-note">Sign in with Google above to generate your live Couple Invite QR code.</div>';
-        qrCaption.textContent = 'Or switch to "Offline Snapshot QR" to sync without internet.';
-        return;
-      }
-      const inviteUrl = `${getBaseShareUrl()}?join=${encodeURIComponent(code)}`;
-      const res = await generateQrSvg(
-        inviteUrl,
-        `Scan on your partner's phone camera to join live Couple Trip Space (${code}).`
-      );
-      qrBox.innerHTML = res.ok ? res.svg : `<div class="qr-placeholder-note">${escapeSafe(res.caption)}</div>`;
-      qrCaption.textContent = res.caption;
+    const code = cloudSync ? cloudSync.getCurrentTripCode() : '';
+    if (!code) {
+      qrBox.innerHTML = '';
+      qrCaption.textContent = '';
       return;
     }
 
-    const offlineUrl = await bridge.getOfflineShareUrl();
-    const res = await generateQrSvg(
-      offlineUrl,
-      'Scan offline to transfer a snapshot of your current checks, notes, and budget.'
-    );
+    const { generateQrSvg } = await import('./qrSync');
+    const inviteUrl = `${getBaseShareUrl()}?join=${encodeURIComponent(code)}`;
+    const res = await generateQrSvg(inviteUrl, `Scan on your partner's phone to join (${code}).`);
     qrBox.innerHTML = res.ok ? res.svg : `<div class="qr-placeholder-note">${escapeSafe(res.caption)}</div>`;
     qrCaption.textContent = res.caption;
   }
 
-  /* ---------- 3. Interactive Google Maps Route Explorer ---------- */
+  /* ---------- 3. Route Map ---------- */
   function renderMapStopDrawer(stop: RouteStopItem, formattedAddress?: string, googleMapsURI?: string): void {
     const drawer = document.getElementById('route-stop-drawer');
     if (!drawer) return;
 
     const navUrl =
-      googleMapsURI ||
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.mapQuery)}`;
+      googleMapsURI || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.mapQuery)}`;
     const costText =
       stop.actual !== null
         ? `Actual ${bridge.formatINR(stop.actual)} · Est. ${bridge.formatINR(stop.est)}`
@@ -254,17 +202,17 @@ function initUpgrades(): void {
     drawer.innerHTML =
       '<div class="map-drawer-head">' +
         '<div>' +
-          `<div class="map-drawer-kicker">Day ${stop.day} · ${escapeSafe(stop.dayDate)} · ${escapeSafe(stop.slot)} · ${escapeSafe(stop.time)}</div>` +
+          `<div class="map-drawer-kicker">Day ${stop.day} · ${escapeSafe(stop.slot)} · ${escapeSafe(stop.time)}</div>` +
           `<h3 class="map-drawer-title">${escapeSafe(stop.title)}</h3>` +
         '</div>' +
-        '<button type="button" class="btn btn-sm" data-upgrade-action="close-map-drawer" aria-label="Close stop details">Close</button>' +
+        '<button type="button" class="btn btn-sm" data-upgrade-action="close-map-drawer">Close</button>' +
       '</div>' +
       (formattedAddress ? `<p class="map-drawer-addr">${escapeSafe(formattedAddress)}</p>` : '') +
       `<p class="map-drawer-desc">${escapeSafe(stop.desc)}</p>` +
-      `<div class="map-drawer-meta tabular">${escapeSafe(costText)}${stop.note ? ' · Note: ' + escapeSafe(stop.note) : ''}</div>` +
+      `<div class="map-drawer-meta tabular">${escapeSafe(costText)}</div>` +
       '<div class="map-drawer-actions">' +
-        `<button type="button" class="btn ${stop.checked ? '' : 'btn-teal'}" data-upgrade-action="map-toggle-check" data-stop-id="${escapeSafe(stop.id)}">${stop.checked ? 'Visited ✓ (Undo)' : 'Mark Visited'}</button>` +
-        `<a class="btn btn-primary" href="${escapeSafe(navUrl)}" target="_blank" rel="noopener noreferrer">Navigate in Google Maps</a>` +
+        `<button type="button" class="btn btn-sm ${stop.checked ? '' : 'btn-teal'}" data-upgrade-action="map-toggle-check" data-stop-id="${escapeSafe(stop.id)}">${stop.checked ? 'Visited ✓' : 'Mark Visited'}</button>` +
+        `<a class="btn btn-sm btn-primary" href="${escapeSafe(navUrl)}" target="_blank" rel="noopener noreferrer">Open in Maps</a>` +
       '</div>';
     drawer.classList.add('is-open');
   }
@@ -301,20 +249,18 @@ function initUpgrades(): void {
     if (!routeMap) {
       routeMap = new HoneymoonRouteMap(
         canvasEl,
-        (stop, place) => {
-          renderMapStopDrawer(stop, place?.formattedAddress, place?.googleMapsURI);
-        },
+        (stop, place) => renderMapStopDrawer(stop, place?.formattedAddress, place?.googleMapsURI),
         (msg, isOfflineFallback) => {
           if (statusEl) {
             statusEl.textContent = msg;
-            statusEl.style.display = msg ? '' : 'none';
+            statusEl.classList.toggle('is-hidden', !msg);
           }
           canvasEl.style.display = isOfflineFallback ? 'none' : '';
         },
         (metaText) => {
           if (metaEl) {
             metaEl.textContent = metaText;
-            metaEl.style.display = metaText ? '' : 'none';
+            metaEl.classList.toggle('is-hidden', !metaText);
           }
         }
       );
@@ -327,44 +273,38 @@ function initUpgrades(): void {
     mapViewActive = mode === 'map';
     const mapPanel = document.getElementById('itinerary-route-map-panel');
     const scheduleRoot = document.getElementById('itinerary-days-root');
-    const searchRow = document.getElementById('itinerary-search-bar');
-    const filterRow = document.getElementById('filter-row');
+    const dayStrip = document.getElementById('day-strip');
     const filterDrawer = document.getElementById('itinerary-filter-drawer');
     const filterToggleBtn = document.getElementById('btn-toggle-filters');
-    const dayStrip = document.getElementById('day-strip');
-    const swipeHint = document.querySelector('.mobile-swipe-hint') as HTMLElement | null;
     const btnSchedule = document.getElementById('btn-view-schedule');
     const btnMap = document.getElementById('btn-view-map');
 
-    if (btnSchedule) {
-      btnSchedule.classList.toggle('is-active', !mapViewActive);
-      btnSchedule.setAttribute('aria-pressed', !mapViewActive ? 'true' : 'false');
-    }
     if (btnMap) {
-      btnMap.classList.toggle('is-active', mapViewActive);
+      btnMap.classList.toggle('is-hidden', mapViewActive);
       btnMap.setAttribute('aria-pressed', mapViewActive ? 'true' : 'false');
+    }
+    if (btnSchedule) {
+      btnSchedule.classList.toggle('is-hidden', !mapViewActive);
+      btnSchedule.setAttribute('aria-pressed', !mapViewActive ? 'true' : 'false');
     }
     if (mapPanel) mapPanel.classList.toggle('is-active', mapViewActive);
     if (scheduleRoot) scheduleRoot.style.display = mapViewActive ? 'none' : '';
-    if (searchRow) searchRow.style.display = mapViewActive ? 'none' : '';
-    if (filterRow) filterRow.style.display = mapViewActive ? 'none' : '';
+    if (dayStrip) dayStrip.style.display = mapViewActive ? 'none' : '';
     if (filterDrawer) filterDrawer.style.display = mapViewActive ? 'none' : '';
     if (filterToggleBtn) filterToggleBtn.style.display = mapViewActive ? 'none' : '';
-    if (dayStrip) dayStrip.style.display = mapViewActive ? 'none' : '';
-    if (swipeHint) swipeHint.style.display = mapViewActive ? 'none' : '';
 
     if (mapViewActive) {
       void renderCurrentMapScope();
     }
   }
 
-  /* ---------- 4. Offline Boarding-Pass & Permit Document Vault (IndexedDB) ---------- */
+  /* ---------- 4. Unified Upload Once → Save Offline + Auto-Extract Details ---------- */
   const VAULT_CATEGORY_LABELS: Record<VaultDocument['category'], string> = {
     boarding_pass: 'Boarding Pass',
     permit: 'Entry Permit',
     hotel: 'Hotel Voucher',
     id_proof: 'ID Proof',
-    other: 'Other',
+    other: 'Document',
   };
 
   async function refreshVaultList(): Promise<void> {
@@ -375,11 +315,11 @@ function initUpgrades(): void {
     try {
       const docs = await listVaultDocuments();
       if (countEl) {
-        countEl.textContent = `${docs.length} saved locally`;
+        countEl.textContent = docs.length === 1 ? '1 file' : `${docs.length} files`;
       }
       if (!docs.length) {
         listEl.innerHTML =
-          '<p class="vault-empty-note">No offline documents saved yet. Store boarding passes, hotel vouchers, or your Lakshadweep Entry Permit here so they open instantly without signal.</p>';
+          '<p class="vault-empty-note">No files yet. Upload a boarding pass, permit, or hotel PDF once — we keep it offline and pull out the key details automatically.</p>';
         return;
       }
 
@@ -398,35 +338,15 @@ function initUpgrades(): void {
                   `<span class="vault-doc-meta">${escapeSafe(VAULT_CATEGORY_LABELS[doc.category] || 'Document')} · ${escapeSafe(formatFileSize(doc.sizeBytes))}</span>` +
                 '</span>' +
               '</button>' +
-              `<button type="button" class="btn btn-sm vault-del-btn" data-upgrade-action="vault-delete" data-doc-id="${escapeSafe(doc.id)}" aria-label="Delete ${escapeSafe(doc.name)}">Remove</button>` +
+              `<button type="button" class="btn btn-sm" data-upgrade-action="vault-extract" data-doc-id="${escapeSafe(doc.id)}" title="Read booking details from this file">Extract</button>` +
+              `<button type="button" class="btn btn-sm" data-upgrade-action="vault-delete" data-doc-id="${escapeSafe(doc.id)}" aria-label="Remove ${escapeSafe(doc.name)}">Remove</button>` +
             '</div>'
           );
         })
         .join('');
     } catch (err) {
-      listEl.innerHTML = `<p class="vault-empty-note">${escapeSafe(err instanceof Error ? err.message : 'Offline document storage is unavailable.')}</p>`;
+      listEl.innerHTML = `<p class="vault-empty-note">${escapeSafe(err instanceof Error ? err.message : 'Offline file storage is unavailable.')}</p>`;
     }
-  }
-
-  async function saveVaultFromDataUrl(meta: {
-    name: string;
-    mimeType: string;
-    dataUrl: string;
-    category?: VaultDocument['category'];
-  }): Promise<void> {
-    const base64Part = meta.dataUrl.includes(',') ? meta.dataUrl.split(',')[1] : meta.dataUrl;
-    const approxBytes = Math.round((base64Part.length * 3) / 4);
-    const id = `doc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    await saveVaultDocument({
-      id,
-      name: meta.name.slice(0, 100),
-      category: meta.category || 'other',
-      mimeType: meta.mimeType,
-      sizeBytes: approxBytes,
-      dataUrl: meta.dataUrl,
-      addedAt: Date.now(),
-    });
-    await refreshVaultList();
   }
 
   async function openVaultViewer(docId: string): Promise<void> {
@@ -438,7 +358,7 @@ function initUpgrades(): void {
 
     const doc = await getVaultDocument(docId);
     if (!doc) {
-      bridge.showToast('Document could not be found.');
+      bridge.showToast('File not found.');
       return;
     }
     if (titleEl) titleEl.textContent = doc.name;
@@ -468,7 +388,7 @@ function initUpgrades(): void {
           bridge.showToast('Could not read that file.');
           return;
         }
-        saveVaultDocument({
+        const docObj: VaultDocument = {
           id: `doc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
           name: file.name,
           category,
@@ -476,13 +396,21 @@ function initUpgrades(): void {
           sizeBytes: file.size,
           dataUrl,
           addedAt: Date.now(),
-        })
-          .then(() => {
-            bridge.showToast(`Saved "${file.name}" offline on this device.`);
-            return refreshVaultList();
+        };
+        saveVaultDocument(docObj)
+          .then(async () => {
+            bridge.showToast(`Saved "${file.name}" privately on this phone.`);
+            await refreshVaultList();
+            if (bridge.extractFromUploadedDoc && navigator.onLine !== false) {
+              await bridge.extractFromUploadedDoc({
+                name: docObj.name,
+                mimeType: docObj.mimeType,
+                dataUrl: docObj.dataUrl,
+              });
+            }
           })
           .catch((err: unknown) => {
-            bridge.showToast(err instanceof Error ? err.message : 'Could not save document.');
+            bridge.showToast(err instanceof Error ? err.message : 'Could not save file.');
           });
       };
       reader.readAsDataURL(file);
@@ -492,54 +420,9 @@ function initUpgrades(): void {
 
   void refreshVaultList();
 
-  /* ---------- 5. Hybrid Voice Input for Expense & Concierge ---------- */
-  const voiceInput = new HybridVoiceInput();
-
-  function handleVoiceToggle(targetInputId: string, statusElId: string, btnEl: HTMLElement): void {
-    const inputEl = document.getElementById(targetInputId) as HTMLInputElement | null;
-    const statusEl = document.getElementById(statusElId);
-    if (!inputEl) return;
-
-    voiceInput.toggle(targetInputId, {
-      onListeningChange: (listening, mode) => {
-        btnEl.classList.toggle('is-listening', listening);
-        btnEl.setAttribute('aria-pressed', listening ? 'true' : 'false');
-        btnEl.setAttribute(
-          'aria-label',
-          listening ? 'Stop voice input' : 'Speak using microphone'
-        );
-        const labelSpan = btnEl.querySelector('.mic-btn-label');
-        if (labelSpan) {
-          labelSpan.textContent =
-            mode === 'transcribing' ? 'Transcribing…' : listening ? 'Stop' : 'Speak';
-        }
-      },
-      onTranscript: (text) => {
-        inputEl.value = text;
-        inputEl.focus();
-      },
-      onStatus: (msg, isError) => {
-        if (statusEl) {
-          statusEl.textContent = msg;
-          statusEl.classList.toggle('is-error', isError);
-        }
-      },
-    });
-  }
-
-  /* ---------- 6. Polished Printable Keepsake PDF & 1-Page Cheat Sheet Modal ---------- */
+  /* ---------- 5. Print / Cheat Sheet Modal ---------- */
   function openPrintModal(): void {
-    const modal = document.getElementById('print-keepsake-modal');
-    const recapHint = document.getElementById('print-recap-availability');
-    const st = bridge.getState();
-    const savedRecap = st.savedRecap as { headline?: string; body?: string } | undefined;
-    if (recapHint) {
-      recapHint.textContent =
-        savedRecap && savedRecap.body
-          ? `Ready: "${savedRecap.headline || 'Honeymoon Memory Recap'}"`
-          : 'Generate a Memory Recap in Trip Assistant first to include it here.';
-    }
-    openManagedModal(modal);
+    openManagedModal(document.getElementById('print-keepsake-modal'));
   }
 
   function closePrintModal(): void {
@@ -548,25 +431,8 @@ function initUpgrades(): void {
 
   function executeKeepsakePrint(): void {
     const incNotes = (document.getElementById('print-opt-notes') as HTMLInputElement | null)?.checked ?? true;
-    const incRecap = (document.getElementById('print-opt-recap') as HTMLInputElement | null)?.checked ?? true;
     const incWallet = (document.getElementById('print-opt-wallet') as HTMLInputElement | null)?.checked ?? false;
     const cheatSheetOnly = (document.getElementById('print-opt-cheatsheet') as HTMLInputElement | null)?.checked ?? false;
-
-    const st = bridge.getState();
-    const savedRecap = st.savedRecap as { headline?: string; body?: string } | undefined;
-    const recapSection = document.getElementById('print-recap-keepsake');
-    const recapTitle = document.getElementById('print-recap-title');
-    const recapBody = document.getElementById('print-recap-body');
-
-    if (recapSection && recapTitle && recapBody) {
-      if (!cheatSheetOnly && incRecap && savedRecap && savedRecap.body) {
-        recapTitle.textContent = savedRecap.headline || 'Our Honeymoon Memory Keepsake';
-        recapBody.textContent = savedRecap.body;
-        recapSection.classList.add('is-populated');
-      } else {
-        recapSection.classList.remove('is-populated');
-      }
-    }
 
     document.body.classList.toggle('print-hide-notes', !incNotes);
     document.body.classList.toggle('print-include-wallet', incWallet || cheatSheetOnly);
@@ -574,9 +440,7 @@ function initUpgrades(): void {
     document.body.classList.add('print-keepsake-active');
 
     closePrintModal();
-    setTimeout(() => {
-      window.print();
-    }, 80);
+    setTimeout(() => window.print(), 80);
   }
 
   window.addEventListener('afterprint', () => {
@@ -588,7 +452,7 @@ function initUpgrades(): void {
     );
   });
 
-  /* ---------- Delegated Event Listeners ---------- */
+  /* ---------- Delegated Listeners ---------- */
   document.addEventListener('click', (e) => {
     const target = (e.target as HTMLElement | null)?.closest('[data-upgrade-action]') as HTMLElement | null;
     if (!target) return;
@@ -600,48 +464,41 @@ function initUpgrades(): void {
       void refreshQrDisplay();
       return;
     }
-
     if (action === 'close-sync-sheet') {
       closeManagedModal(document.getElementById('sync-sheet-modal'));
       return;
     }
-
     if (action === 'cloud-sign-in') {
       void ensureCloudSync().then((sync) => {
         if (!sync) {
-          bridge.showToast('Cloud Sync is unavailable in this browser mode — use Manual Link & Code Backup below.');
+          bridge.showToast('Cloud Sync is unavailable right now — use Download Backup (.json) below.');
           return;
         }
         return sync.signIn();
       });
       return;
     }
-
     if (action === 'cloud-sign-out') {
       if (cloudSync) void cloudSync.signOutUser();
       return;
     }
-
     if (action === 'cloud-create-space') {
       void ensureCloudSync().then((sync) => sync?.createTripSpace());
       return;
     }
-
     if (action === 'cloud-leave-space') {
       if (cloudSync) void cloudSync.leaveTripSpace();
       return;
     }
-
     if (action === 'cloud-copy-code') {
       const code = cloudSync ? cloudSync.getCurrentTripCode() : '';
       if (!code) {
-        bridge.showToast('Sign in first to get your Couple Code.');
+        bridge.showToast('Sign in first to get your join code.');
         return;
       }
-      bridge.copyToClipboard(code, `Couple Code ${code} copied!`);
+      bridge.copyToClipboard(code, `Join code ${code} copied.`);
       return;
     }
-
     if (action === 'cloud-copy-invite') {
       const code = cloudSync ? cloudSync.getCurrentTripCode() : '';
       if (!code) {
@@ -649,106 +506,86 @@ function initUpgrades(): void {
         return;
       }
       const inviteUrl = `${getBaseShareUrl()}?join=${encodeURIComponent(code)}`;
-      bridge.copyToClipboard(inviteUrl, 'Cloud Invite link copied — send to your partner!');
+      bridge.copyToClipboard(inviteUrl, 'Invite link copied.');
       return;
     }
-
-    if (action === 'set-qr-mode') {
-      activeQrMode = target.getAttribute('data-mode') === 'offline' ? 'offline' : 'cloud';
-      void refreshQrDisplay();
-      return;
-    }
-
     if (action === 'set-itinerary-view') {
-      const mode = target.getAttribute('data-view') === 'map' ? 'map' : 'schedule';
-      setItineraryViewMode(mode);
+      setItineraryViewMode(target.getAttribute('data-view') === 'map' ? 'map' : 'schedule');
       return;
     }
-
     if (action === 'map-scope') {
       currentMapScope = target.getAttribute('data-scope') || 'goa';
-      const drawer = document.getElementById('route-stop-drawer');
-      if (drawer) drawer.classList.remove('is-open');
+      document.getElementById('route-stop-drawer')?.classList.remove('is-open');
       void renderCurrentMapScope();
       return;
     }
-
     if (action === 'map-focus-stop') {
       const stopId = target.getAttribute('data-stop-id') || '';
-      const stops = bridge.getStopsForMap(currentMapScope);
-      const found = stops.find((s) => s.id === stopId);
+      const found = bridge.getStopsForMap(currentMapScope).find((s) => s.id === stopId);
       if (found) {
-        if (routeMap) {
-          routeMap.focusStop(found);
-        } else {
-          renderMapStopDrawer(found);
-        }
+        if (routeMap) routeMap.focusStop(found);
+        else renderMapStopDrawer(found);
       }
       return;
     }
-
     if (action === 'close-map-drawer') {
-      const drawer = document.getElementById('route-stop-drawer');
-      if (drawer) drawer.classList.remove('is-open');
+      document.getElementById('route-stop-drawer')?.classList.remove('is-open');
       return;
     }
-
     if (action === 'map-toggle-check') {
       const stopId = target.getAttribute('data-stop-id') || '';
       if (stopId) {
         bridge.toggleStopChecked(stopId);
-        const stops = bridge.getStopsForMap(currentMapScope);
-        const updated = stops.find((s) => s.id === stopId);
+        const updated = bridge.getStopsForMap(currentMapScope).find((s) => s.id === stopId);
         if (updated) renderMapStopDrawer(updated);
         void renderCurrentMapScope();
       }
       return;
     }
-
-    if (action === 'voice-expense') {
-      handleVoiceToggle('ai-expense-note', 'ai-expense-status', target);
-      return;
-    }
-
-    if (action === 'voice-concierge') {
-      handleVoiceToggle('ai-concierge-input', 'ai-concierge-status', target);
-      return;
-    }
-
     if (action === 'open-print-modal') {
       openPrintModal();
       return;
     }
-
     if (action === 'close-print-modal') {
       closePrintModal();
       return;
     }
-
     if (action === 'run-keepsake-print') {
       executeKeepsakePrint();
       return;
     }
-
     if (action === 'vault-view') {
       const docId = target.getAttribute('data-doc-id') || '';
       if (docId) void openVaultViewer(docId);
       return;
     }
-
+    if (action === 'vault-extract') {
+      const docId = target.getAttribute('data-doc-id') || '';
+      if (docId && bridge.extractFromUploadedDoc) {
+        void getVaultDocument(docId).then((doc) => {
+          if (doc && bridge.extractFromUploadedDoc) {
+            return bridge.extractFromUploadedDoc({
+              name: doc.name,
+              mimeType: doc.mimeType,
+              dataUrl: doc.dataUrl,
+            });
+          }
+        });
+      }
+      return;
+    }
     if (action === 'vault-delete') {
       const docId = target.getAttribute('data-doc-id') || '';
       if (docId) {
         void deleteVaultDocument(docId)
           .then(() => {
-            bridge.showToast('Document removed from offline vault.');
+            bridge.showToast('File removed.');
             return refreshVaultList();
           })
-          .catch(() => bridge.showToast('Could not remove document.'));
+          .catch(() => bridge.showToast('Could not remove file.'));
       }
       return;
     }
-
     if (action === 'close-vault-viewer') {
       closeManagedModal(document.getElementById('vault-viewer-modal'));
       return;
@@ -759,43 +596,37 @@ function initUpgrades(): void {
     const sel = e.target as HTMLSelectElement | null;
     if (sel && sel.id === 'route-map-day-select') {
       currentMapScope = sel.value || 'all';
-      const drawer = document.getElementById('route-stop-drawer');
-      if (drawer) drawer.classList.remove('is-open');
+      document.getElementById('route-stop-drawer')?.classList.remove('is-open');
       void renderCurrentMapScope();
     }
   });
 
   document.addEventListener('submit', (e) => {
     const form = e.target as HTMLFormElement | null;
-    if (!form) return;
-    if (form.hasAttribute('data-cloud-join-form')) {
-      e.preventDefault();
-      const input = document.getElementById('cloud-join-input') as HTMLInputElement | null;
-      const code = input ? input.value.trim() : '';
-      if (!code) {
-        bridge.showToast('Enter a Couple Code first.');
-        input?.focus();
+    if (!form || !form.hasAttribute('data-cloud-join-form')) return;
+    e.preventDefault();
+    const input = document.getElementById('cloud-join-input') as HTMLInputElement | null;
+    const code = input ? input.value.trim() : '';
+    if (!code) {
+      bridge.showToast('Enter a join code first.');
+      input?.focus();
+      return;
+    }
+    void ensureCloudSync().then((sync) => {
+      if (!sync) {
+        bridge.showToast('Cloud Sync is unavailable right now.');
         return;
       }
-      void ensureCloudSync().then((sync) => {
-        if (!sync) {
-          bridge.showToast('Cloud Sync is unavailable — use Manual Link & Code Backup below.');
-          return;
-        }
-        return sync.joinTripSpace(code);
-      });
-      if (input) input.value = '';
-    }
+      return sync.joinTripSpace(code);
+    });
+    if (input) input.value = '';
   });
 
-  /* Close modals on dark backdrop click or Escape key (with focus restoration) */
   ['sync-sheet-modal', 'print-keepsake-modal', 'vault-viewer-modal'].forEach((modalId) => {
     const el = document.getElementById(modalId);
     if (el) {
       el.addEventListener('click', (ev) => {
-        if (ev.target === el) {
-          closeManagedModal(el);
-        }
+        if (ev.target === el) closeManagedModal(el);
       });
     }
   });
@@ -804,9 +635,7 @@ function initUpgrades(): void {
     if (e.key === 'Escape') {
       ['sync-sheet-modal', 'print-keepsake-modal', 'vault-viewer-modal'].forEach((modalId) => {
         const el = document.getElementById(modalId);
-        if (el && el.classList.contains('is-open')) {
-          closeManagedModal(el);
-        }
+        if (el && el.classList.contains('is-open')) closeManagedModal(el);
       });
     }
   });
@@ -824,61 +653,21 @@ function initUpgrades(): void {
     },
     getCloudTripCode: () => latestCloudStatus?.tripCode || '',
     refreshVaultList,
-    saveVaultFromDataUrl,
   };
 
-  /* Handle PWA Launch Shortcuts (?tab=logistics, ?view=map, ?action=log-expense) */
+  /* Handle PWA Launch Shortcuts */
   try {
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
     const viewParam = params.get('view');
-    const actionParam = params.get('action');
-    if (tabParam && bridge.switchTab && ['itinerary', 'logistics', 'budget', 'assistant'].includes(tabParam)) {
+    if (tabParam && bridge.switchTab && ['itinerary', 'logistics', 'budget'].includes(tabParam)) {
       bridge.switchTab(tabParam);
     }
     if (viewParam === 'map') {
       setItineraryViewMode('map');
     }
-    if (actionParam === 'log-expense' && bridge.switchTab) {
-      bridge.switchTab('assistant');
-      setTimeout(() => document.getElementById('ai-expense-note')?.focus(), 180);
-    }
   } catch {
     /* Ignore malformed query params */
-  }
-
-  /* If the user already switched to Route Map before upgrades finished loading, initialize live map now */
-  const mapPanelInit = document.getElementById('itinerary-route-map-panel');
-  if (mapPanelInit && mapPanelInit.classList.contains('is-active')) {
-    mapViewActive = true;
-    void renderCurrentMapScope();
-  }
-
-  /* Lightweight non-blocking health probe updating both desktop & mobile badges */
-  if (typeof navigator === 'undefined' || navigator.onLine !== false) {
-    const badges = [
-      document.getElementById('tab-assistant-status'),
-      document.getElementById('mobile-tab-assistant-status'),
-    ].filter((el): el is HTMLElement => Boolean(el));
-    fetch('./api/health', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { ok?: boolean; aiConfigured?: boolean } | null) => {
-        if (!badges.length || !data) return;
-        const text = data.ok && data.aiConfigured ? 'Ready' : data.ok ? 'No Key' : 'AI';
-        const title = data.ok && data.aiConfigured
-          ? 'Trip Assistant backend is online and configured.'
-          : 'Trip Assistant endpoint is online, but GEMINI_API_KEY is not configured.';
-        badges.forEach((b) => {
-          b.textContent = b.id === 'tab-assistant-status' && text === 'Ready' ? 'AI Ready' : text;
-          b.title = title;
-        });
-      })
-      .catch(() => {
-        badges.forEach((b) => {
-          b.textContent = 'Offline';
-          b.title = 'Trip Assistant requires a server/serverless host with /api/ai.';
-        });
-      });
   }
 }
 

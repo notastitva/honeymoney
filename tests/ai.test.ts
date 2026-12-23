@@ -36,16 +36,19 @@ describe('api/health & api/ai', () => {
     else delete process.env.GEMINI_API_KEY;
   });
 
-  it('rejects malformed payloads and unsupported modes', async () => {
+  it('rejects malformed payloads and removed/unsupported AI modes', async () => {
     assert.equal((await handleAiRequest(null)).status, 400);
     assert.equal((await handleAiRequest({ mode: 'unknown' })).status, 400);
+    assert.equal((await handleAiRequest({ mode: 'concierge', question: 'hi' })).status, 400);
+    assert.equal((await handleAiRequest({ mode: 'recap' })).status, 400);
+    assert.equal((await handleAiRequest({ mode: 'transcribe' })).status, 400);
   });
 
-  it('returns 503 when GEMINI_API_KEY is not configured', async () => {
+  it('returns 503 for allowed modes when GEMINI_API_KEY is not configured', async () => {
     const prev = process.env.GEMINI_API_KEY;
     delete process.env.GEMINI_API_KEY;
-    const res = await handleAiRequest({ mode: 'concierge', question: 'Hi' });
-    assert.equal(res.status, 503);
+    assert.equal((await handleAiRequest({ mode: 'expense', note: 'Lunch 500' })).status, 503);
+    assert.equal((await handleAiRequest({ mode: 'wallet_scan', text: 'PNR ABC123' })).status, 503);
     if (prev !== undefined) process.env.GEMINI_API_KEY = prev;
   });
 

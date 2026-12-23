@@ -17,8 +17,6 @@ export const LIVE_WEATHER_COORDS = {
   agatti: { lat: 10.86, lon: 72.19, label: 'Agatti' }
 };
 
-var liveWeather = { goa: null, agatti: null };
-
 export const PAYMENT_MODE_ORDER = ['prepaid', 'goa_upi', 'island_cash'];
 export const PAYMENT_MODE_LABELS = {
   prepaid: 'Pre-Paid',

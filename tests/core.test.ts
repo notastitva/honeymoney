@@ -14,7 +14,6 @@ import {
   parseActualValue,
   sanitizePhoneForTel,
 } from '../src/core/format.ts';
-import { base64UrlToBytes, bytesToBase64Url, extractCodeToken } from '../src/core/syncCodec.ts';
 import { renderRouteDirectoryHtml } from '../src/shared/routeDirectory.ts';
 
 describe('format helpers', () => {
@@ -47,14 +46,12 @@ describe('format helpers', () => {
 
 describe('calendar helpers', () => {
   it('converts IST timestamps accurately to UTC ICS format', () => {
-    // 2027-03-06 10:00 IST == 2027-03-06 04:30 UTC
     assert.equal(istToUtcIcs(2027, 3, 6, 10, 0), '20270306T043000Z');
   });
 
   it('escapes ICS special characters and folds lines > 73 chars', () => {
     assert.equal(escapeIcsText('a, b; c\\d\ne'), 'a\\, b\\; c\\\\d\\ne');
-    const longLine = 'DESCRIPTION:' + 'x'.repeat(120);
-    const folded = foldIcsLine(longLine);
+    const folded = foldIcsLine('DESCRIPTION:' + 'x'.repeat(120));
     const parts = folded.split('\r\n');
     assert.ok(parts.length >= 2);
     assert.ok(parts[0].length <= 73);
@@ -80,23 +77,6 @@ describe('calendar helpers', () => {
     const url = buildGoogleCalendarUrl(ev);
     assert.ok(url.startsWith('https://calendar.google.com/calendar/render?action=TEMPLATE'));
     assert.ok(url.includes('dates=20270306T033000Z%2F20270306T060000Z'));
-  });
-});
-
-describe('syncCodec helpers', () => {
-  it('round-trips base64url bytes cleanly', () => {
-    const sample = new Uint8Array([0, 1, 2, 250, 251, 255]);
-    const encoded = bytesToBase64Url(sample);
-    assert.equal(encoded.includes('='), false);
-    assert.equal(encoded.includes('+'), false);
-    assert.equal(encoded.includes('/'), false);
-    assert.deepEqual(base64UrlToBytes(encoded), sample);
-  });
-
-  it('extracts tokens from URLs and prefixed codes', () => {
-    assert.equal(extractCodeToken('https://example.com/#sync=abc%2D123&x=1'), 'abc-123');
-    assert.equal(extractCodeToken('HONEYMOON27- xyz 789'), 'xyz789');
-    assert.equal(extractCodeToken('   '), '');
   });
 });
 

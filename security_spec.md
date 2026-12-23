@@ -22,13 +22,14 @@
 
 ## 2. Local-Only Offline Storage (`src/shared/docVault.ts`)
 - Boarding passes, entry permits, hotel vouchers, and ID images/PDFs are stored strictly in browser **IndexedDB** (`honeymoon_doc_vault_v1`).
-- Documents are validated for allowed MIME types (`image/jpeg`, `image/png`, `image/webp`, `application/pdf`) and size (`<= 5 MB`), and are **never** serialized into `localStorage`, `#sync=` codes, JSON backups, or Firestore.
+- Documents are validated for allowed MIME types (`image/jpeg`, `image/png`, `image/webp`, `application/pdf`) and size (`<= 5 MB`), and are **never** serialized into `localStorage`, JSON backups, or Firestore.
+- When online and configured, uploaded documents are sent transiently to `POST ./api/ai` (`mode: 'wallet_scan'`) solely to extract booking fields for user confirmation before updating wallet state.
 
 ## 3. AI Endpoint Hardening (`api/ai.ts` & `server.ts`)
+- **Minimal Surface**: Supports **only** `wallet_scan` (uploaded ticket/permit extraction) and `expense` (quick expense / receipt logger). Removed `concierge`, `recap`, and `transcribe` modes return HTTP `400`.
 - **Method & Payload Guards**: `POST` only (`405` otherwise); 5 MB cap enforced in both Express middleware and `readRequestBody()` streaming reads (`413`).
 - **Origin Guard**: Rejects `Sec-Fetch-Site: cross-site` browser requests (`403`) and supports optional comma-separated `ALLOWED_ORIGINS` allowlist.
 - **Rate Limiting**: Shared per-IP limiter (`20 requests / minute`, `429`) reused by Express and warm serverless instances. Note: serverless rate limiting is per instance unless backed by an external store or edge WAF.
-- **Input & Context Filtering**: Strict allowlists for AI modes, MIME types, base64 payload lengths, wallet keys, and stripped trip context (wallet PNRs and permit numbers are excluded from Concierge and Recap prompts).
 - **Health Probe (`api/health.ts`)**: Exposes only `{ ok, aiConfigured }` without revealing keys or configuration values.
 
 ## 4. The "Dirty Dozen" Adversarial Payloads (Must Return PERMISSION_DENIED)
@@ -48,7 +49,7 @@
 ## 5. Automated Verification
 - Static invariant checks: `npm run test:rules` (`firestore.rules.test.ts`).
 - Rules syntax & security lint: `npm run lint:rules` (`eslint firestore.rules`).
-- Unit tests for schema sanitization, CSPRNG codes, diffing, vault validation, and API guards: `npm test`.
+- Unit tests for schema sanitization, CSPRNG codes, diffing, vault validation, removed AI modes, and API guards: `npm test`.
 - CI pipeline: `.github/workflows/ci.yml` executes lint, tests, rules checks, and production build on Node 24.
 
 ## 6. Known Residual Trade-Offs

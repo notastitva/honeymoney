@@ -540,19 +540,29 @@ button {
 
 .day-pill {
   flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 14px;
+  min-height: 38px;
+  padding: 0 9px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+@media (min-width: 1024px) {
+  .simple-controls-top .day-strip {
+    gap: 5px;
+    scrollbar-width: none;
+  }
+  .simple-controls-top .day-strip::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .day-pill:hover {
@@ -4279,7 +4289,7 @@ html[data-theme="dark"] .up-next-card {
     bottom: 0;
     z-index: 80;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     align-items: stretch;
     height: calc(64px + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -5574,7 +5584,7 @@ html[data-theme="dark"] .up-next-card {
 }
 
 .is-hidden {
-  display: none;
+  display: none !important;
 }
 
 .mt-sm {
@@ -6017,5 +6027,339 @@ html[data-theme="dark"] .up-next-card {
   body.print-cheatsheet-mode #wallet-section-card {
     display: block !important;
     break-inside: avoid;
+  }
+}
+
+/* ---------- Simplified 3-Tab Calm UI ---------- */
+.simple-controls {
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.simple-controls-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.simple-controls-top .day-strip {
+  flex: 1 1 auto;
+  margin-bottom: 0;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.simple-controls-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.accordion-pad {
+  padding: 4px 18px 18px;
+}
+
+.protocol-toggle-btn[aria-expanded="true"] .protocol-chevron,
+.protocol-toggle-btn[aria-expanded="true"] .packing-chevron {
+  transform: rotate(180deg);
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  opacity: 0.92;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+/* ---------- Compact Tap-to-Expand Stop Rows ---------- */
+.stop-row-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.stop-row-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.stop-row-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stop-row-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.stop-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--subtle);
+}
+
+.stop-row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.stop-expand-chevron {
+  color: var(--subtle);
+  transition: transform 0.16s ease;
+  flex-shrink: 0;
+}
+
+.stop-row-toggle[aria-expanded="true"] .stop-expand-chevron {
+  transform: rotate(180deg);
+}
+
+.stop-card.is-compact {
+  padding: 12px 14px;
+}
+
+.stop-card.is-compact .stop-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.stop-card.is-compact .stop-details-panel .stop-details-inner {
+  padding: 12px 0 2px 38px;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+}
+
+.stop-card.is-done .stop-row-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.stop-card.is-skipped .stop-row-title {
+  text-decoration: line-through;
+  color: var(--subtle);
+}
+
+.stop-secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.stop-map-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--teal-dark);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.stop-map-icon-btn:hover {
+  background: var(--teal-soft);
+  border-color: var(--teal-border);
+}
+
+/* ---------- Bookings Readiness 1-Liner & Unified Wallet ---------- */
+.readiness-oneliner {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.wallet-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wallet-summary-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wallet-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.wallet-summary-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wallet-summary-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--subtle);
+}
+
+.wallet-summary-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.wallet-summary-empty {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  font-size: 13px;
+  color: var(--subtle);
+}
+
+.vault-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.vault-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+}
+
+.vault-section-label {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.vault-section-count {
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet-manual-wrap {
+  margin-top: 14px;
+}
+
+.inline-disclosure-btn {
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teal-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Calm Budget Hero & Quick Expense ---------- */
+.budget-hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.budget-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.budget-hero-num {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: clamp(1.6rem, 4vw, 2.15rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.budget-hero-of {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--subtle);
+}
+
+.budget-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.budget-hero-meta strong {
+  color: var(--ink);
+}
+
+.quick-expense-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.quick-expense-row .text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .simple-controls-top {
+    flex-wrap: wrap;
+  }
+  .simple-controls-actions {
+    margin-left: auto;
   }
 }
