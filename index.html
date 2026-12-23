@@ -178,10 +178,9 @@
             <div class="day-strip" id="day-strip" role="navigation" aria-label="Select day"></div>
             <div class="simple-controls-actions">
               <button type="button" class="btn btn-sm jump-today-btn is-hidden" id="btn-jump-today" data-action="jump-today">Today</button>
-              <button type="button" class="btn btn-sm" id="btn-view-map" data-upgrade-action="set-itinerary-view" data-view="map" aria-pressed="false">Map</button>
               <button type="button" class="btn btn-sm is-hidden" id="btn-view-schedule" data-upgrade-action="set-itinerary-view" data-view="schedule" aria-pressed="true">List</button>
-              <button type="button" class="btn btn-sm" id="btn-toggle-filters" data-action="toggle-filter-drawer" aria-expanded="false" aria-controls="itinerary-filter-drawer" aria-label="Search stops">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <button type="button" class="btn btn-sm trip-menu-toggle-btn" id="btn-toggle-filters" data-action="toggle-filter-drawer" aria-expanded="false" aria-controls="itinerary-filter-drawer" aria-label="Search, filter &amp; view options" title="Search, filter &amp; view options">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="8"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
@@ -198,7 +197,7 @@
                       <circle cx="11" cy="11" r="8"></circle>
                       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="search" id="itinerary-search-input" class="search-input" data-input="itinerary-search" placeholder="Search places, food, or notes…" aria-label="Search stops" autocomplete="off" />
+                    <input type="search" id="itinerary-search-input" class="search-input" data-input="itinerary-search" placeholder="Search places, food…" aria-label="Search stops" autocomplete="off" />
                     <button type="button" class="search-clear-btn" id="btn-clear-search" data-action="clear-search">Clear</button>
                   </div>
                   <div class="search-status-bar" id="search-status-bar" role="status" aria-live="polite">
@@ -207,6 +206,7 @@
                 </div>
                 <div class="filter-row" id="filter-row" role="group" aria-label="Filter stops"></div>
                 <div class="filter-drawer-utils">
+                  <button type="button" class="btn btn-sm" id="btn-view-map" data-upgrade-action="set-itinerary-view" data-view="map" aria-pressed="false">Map Directory</button>
                   <button type="button" class="btn btn-sm" id="btn-show-all-days" data-action="toggle-all-days" aria-pressed="false">Show All 8 Days</button>
                 </div>
               </div>

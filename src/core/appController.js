@@ -870,7 +870,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
                     '<div class="add-stop-grid">' +
                       '<div class="form-field span-2">' +
                         '<label for="cs-title-' + d.day + '">Stop Name *</label>' +
-                        '<input type="text" id="cs-title-' + d.day + '" name="title" class="text-input" placeholder="e.g., Iced latte at Mojigao or Souvenir shopping" required />' +
+                        '<input type="text" id="cs-title-' + d.day + '" name="title" class="text-input" placeholder="e.g., Coffee at Mojigao" required />' +
                       '</div>' +
                       '<div class="form-field">' +
                         '<label for="cs-slot-' + d.day + '">Time Slot</label>' +
@@ -903,13 +903,15 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
                         '<label for="cs-try-' + d.day + '">What to Try / Quick Note (comma-separated for multiple)</label>' +
                         '<input type="text" id="cs-try-' + d.day + '" name="highlights" class="text-input" placeholder="e.g., Cold brew, coconut tart, sunset seating" />' +
                       '</div>' +
-                      '<div class="form-field">' +
-                        '<label for="cs-est-' + d.day + '">Est. ₹</label>' +
-                        '<input type="text" inputmode="numeric" id="cs-est-' + d.day + '" name="est" class="text-input tabular" placeholder="0" />' +
-                      '</div>' +
-                      '<div class="form-field">' +
-                        '<label for="cs-actual-' + d.day + '">Actual ₹ (if already spent)</label>' +
-                        '<input type="text" inputmode="numeric" id="cs-actual-' + d.day + '" name="actual" class="text-input tabular" placeholder="0" />' +
+                      '<div class="add-stop-pair span-2">' +
+                        '<div class="form-field">' +
+                          '<label for="cs-est-' + d.day + '">Est. ₹</label>' +
+                          '<input type="text" inputmode="numeric" id="cs-est-' + d.day + '" name="est" class="text-input tabular" placeholder="0" />' +
+                        '</div>' +
+                        '<div class="form-field">' +
+                          '<label for="cs-actual-' + d.day + '">Actual ₹ (optional)</label>' +
+                          '<input type="text" inputmode="numeric" id="cs-actual-' + d.day + '" name="actual" class="text-input tabular" placeholder="0" />' +
+                        '</div>' +
                       '</div>' +
                     '</div>' +
                     '<div class="add-stop-actions">' +

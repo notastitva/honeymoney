@@ -276,8 +276,17 @@ function initUpgrades(): void {
     if (mapPanel) mapPanel.classList.toggle('is-active', mapViewActive);
     if (scheduleRoot) scheduleRoot.style.display = mapViewActive ? 'none' : '';
     if (dayStrip) dayStrip.style.display = mapViewActive ? 'none' : '';
-    if (filterDrawer) filterDrawer.style.display = mapViewActive ? 'none' : '';
-    if (filterToggleBtn) filterToggleBtn.style.display = mapViewActive ? 'none' : '';
+    if (filterDrawer) {
+      filterDrawer.style.display = mapViewActive ? 'none' : '';
+      if (mapViewActive) {
+        filterDrawer.classList.remove('is-open');
+        filterDrawer.setAttribute('aria-hidden', 'true');
+      }
+    }
+    if (filterToggleBtn) {
+      filterToggleBtn.style.display = mapViewActive ? 'none' : '';
+      if (mapViewActive) filterToggleBtn.setAttribute('aria-expanded', 'false');
+    }
 
     if (mapViewActive) {
       renderCurrentMapScope();

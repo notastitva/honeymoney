@@ -2985,6 +2985,12 @@ button {
   }
 }
 
+.add-stop-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
 .form-field {
   display: flex;
   flex-direction: column;
@@ -3217,8 +3223,8 @@ button {
 }
 
 .stop-meta-btn {
-  min-height: 34px;
-  padding: 0 10px;
+  min-height: 38px;
+  padding: 0 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: transparent;
@@ -3941,20 +3947,54 @@ html[data-theme="dark"] .tools-popover {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px 16px;
-  margin-top: 2px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  padding: 12px 0 2px;
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.itinerary-filter-drawer .search-row {
+  margin-bottom: 0;
+}
+
+.itinerary-filter-drawer .filter-row {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  gap: 6px;
+}
+
+.itinerary-filter-drawer .filter-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: 12.5px;
 }
 
 .filter-drawer-utils {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding-top: 4px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
+}
+
+.filter-drawer-utils .btn {
+  width: 100%;
+  min-height: 38px;
+  justify-content: center;
+}
+
+.trip-menu-toggle-btn {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 10px;
+  justify-content: center;
+}
+
+.trip-menu-toggle-btn[aria-expanded="true"] {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal-dark);
 }
 
 /* Calm Editorial Stop Cards & Unified Cost/Note Drawer */
@@ -4044,7 +4084,7 @@ html[data-theme="dark"] .tools-popover {
 .stop-drawer-cost-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
@@ -4285,12 +4325,20 @@ html[data-theme="dark"] .tools-popover {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     padding: 0 4px 10px;
     margin-bottom: 6px;
     border-bottom: 1px solid var(--border);
     font-size: 15px;
     font-weight: 700;
     color: var(--ink);
+  }
+
+  .sheet-mobile-header .btn {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 14px;
   }
 
   .tools-sheet-backdrop {
@@ -4659,14 +4707,26 @@ html[data-theme="dark"] .tools-popover {
   /* Header Actions: Full-width 50/50 Split */
   .header-actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     width: 100%;
+    align-items: center;
   }
 
-  .header-actions .tools-menu-wrap,
-  .header-actions .btn {
+  .header-actions > .btn {
     width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  .header-actions > .tools-menu-wrap {
+    width: auto;
+  }
+
+  .header-actions > .tools-menu-wrap > #btn-tools-menu {
+    width: 42px;
+    min-height: 42px;
+    padding: 0;
     justify-content: center;
   }
 
@@ -5466,10 +5526,9 @@ html[data-theme="dark"] .tools-popover {
     justify-content: space-between;
     gap: 10px;
     padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(28, 25, 23, 0.08);
     font-size: 12.5px;
     font-weight: 600;
     color: var(--ink);
@@ -5507,14 +5566,14 @@ html[data-theme="dark"] .tools-popover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0 6px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -5990,7 +6049,7 @@ html[data-theme="dark"] .tools-popover {
 }
 
 .stop-card.is-compact .stop-details-panel .stop-details-inner {
-  padding: 12px 0 2px 38px;
+  padding: 12px 0 2px;
   border-top: 1px solid var(--border);
   margin-top: 10px;
 }
@@ -6009,7 +6068,7 @@ html[data-theme="dark"] .tools-popover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px dashed var(--border);
