@@ -613,3 +613,94 @@ export const DAYS = [
     ]
   }
 ];
+
+export const PHASE_CHECKLISTS = [
+  {
+    id: 'pre',
+    label: 'Pre-Trip',
+    subtitle: 'Bookings, permits & packing before takeoff',
+    groups: [
+      {
+        id: 'pre_bookings',
+        label: 'Bookings & Permits',
+        items: [
+          { id: 'mc_1', checkType: 'master', text: 'Book 2N Bangaram/Thinnakara via SPORTS' },
+          { id: 'mc_2', checkType: 'master', text: 'Book 2N Agatti full-board + scuba slot' },
+          { id: 'mc_3', checkType: 'master', text: 'Book 3N North Goa stay in Assagao/Vagator' },
+          { id: 'mc_4', checkType: 'master', text: 'Book DEL → GOX → AGX → DEL flights' },
+          { id: 'mc_5', checkType: 'master', text: 'Apply for Lakshadweep Entry Permit ≥14 days prior listing Agatti, Bangaram & Thinnakara' }
+        ]
+      },
+      {
+        id: 'pre_packing',
+        label: 'Pack Before Leaving',
+        items: [
+          { id: 'pk_1', checkType: 'packing', text: 'Original physical Aadhaar / Passport / DL (mandatory for Goa casino & Agatti airport)' },
+          { id: 'pk_2', checkType: 'packing', text: '2 printed copies of Lakshadweep Entry Permit (listing Agatti, Bangaram & Thinnakara)' },
+          { id: 'pk_3', checkType: 'packing', text: 'Weigh bags under ATR-72 limit: ≤15 kg check-in + ≤7 kg cabin per passenger' },
+          { id: 'pk_4', checkType: 'packing', text: 'Goa casino smart-casuals & closed shoes (no shorts or flip-flops after 19:00)' },
+          { id: 'pk_5', checkType: 'packing', text: 'Reef-safe sunscreen (SPF 50+), UV sunglasses & soothing aloe gel' },
+          { id: 'pk_6', checkType: 'packing', text: 'Waterproof phone pouch + 10L dry bag for speedboats & sandbank transfers' },
+          { id: 'pk_7', checkType: 'packing', text: 'Water shoes / strapped sandals for coral edges & lagoon boat landings' },
+          { id: 'pk_8', checkType: 'packing', text: '2 sets quick-dry swimwear, UV rash guard & compact microfiber towel' },
+          { id: 'pk_9', checkType: 'packing', text: 'Light windbreaker or shawl for breezy Goa scooter rides & morning boats' },
+          { id: 'pk_10', checkType: 'packing', text: 'Active BSNL / Airtel SIM, 20,000 mAh power bank & charging cables (cabin bag only)' },
+          { id: 'pk_11', checkType: 'packing', text: 'Motion-sickness tablets (for lagoon boats), ORS sachets & basic first-aid kit' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'mid',
+    label: 'Mid-Trip',
+    subtitle: 'On-the-ground logistics & timing reminders',
+    groups: [
+      {
+        id: 'mid_goa',
+        label: 'Goa · Days 1–3',
+        items: [
+          { id: 'd1_c1', checkType: 'day-item', day: 1, text: 'Book prepaid Mopa cab for luggage transfer' },
+          { id: 'd1_c2', checkType: 'day-item', day: 1, text: 'Inspect scooter brakes, lights & 2 helmets' },
+          { id: 'd1_c3', checkType: 'day-item', day: 1, text: 'Reach Vagator Beach by 17:30 for sunset' },
+          { id: 'd1_c4', checkType: 'day-item', day: 1, text: 'Confirm dinner table at Gunpowder or Sublime' },
+          { id: 'd2_c1', checkType: 'day-item', day: 2, text: 'Visit Padaria Prazeres before 18:00 (closed Mondays)' },
+          { id: 'd2_c2', checkType: 'day-item', day: 2, text: 'Walk across to Caranzalem Beach for 18:15 sunset' },
+          { id: 'd3_c3', checkType: 'day-item', day: 3, text: 'Park scooter at stay & take round-trip cab to Panaji' },
+          { id: 'pk_12', checkType: 'packing', text: 'Withdraw physical ₹ cash in Goa before Day 4 flight (scarce ATMs in Lakshadweep)' }
+        ]
+      },
+      {
+        id: 'mid_islands',
+        label: 'Islands · Days 4–6',
+        items: [
+          { id: 'd4_c1', checkType: 'day-item', day: 4, text: 'Return Goa scooter & helmets by 10:30 AM' },
+          { id: 'd4_c4', checkType: 'day-item', day: 4, text: "Confirm tomorrow morning's scuba dive slot with resort" },
+          { id: 'd5_c3', checkType: 'day-item', day: 5, text: "Confirm tomorrow's 09:30 speedboat to Bangaram/Thinnakara" },
+          { id: 'd5_c4', checkType: 'day-item', day: 5, text: 'Pack small overnight daypack if leaving main suitcase on Agatti' },
+          { id: 'd6_c2', checkType: 'day-item', day: 6, text: 'Check low-tide timing for the Bangaram–Thinnakara sandbank walk' },
+          { id: 'd6_c3', checkType: 'day-item', day: 6, text: 'Turn off all phone flashlights during bioluminescence walk' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'end',
+    label: 'End of Trip',
+    subtitle: 'Wrap-up, boat check-out & return flights (Days 7–8)',
+    groups: [
+      {
+        id: 'end_return',
+        label: 'Return · Days 7–8',
+        items: [
+          { id: 'd7_c1', checkType: 'day-item', day: 7, text: 'Pack bags tonight before sleep for early morning boat' },
+          { id: 'd7_c2', checkType: 'day-item', day: 7, text: 'Set 07:30 alarm for breakfast & boat check-out' },
+          { id: 'd7_c3', checkType: 'day-item', day: 7, text: 'Settle any bar/activity extras before morning departure' },
+          { id: 'd8_c1', checkType: 'day-item', day: 8, text: 'Board 09:30 return speedboat to Agatti' },
+          { id: 'd8_c2', checkType: 'day-item', day: 8, text: 'Re-check bags at Mopa (GOX) after 17:05 landing (separate PNRs)' },
+          { id: 'd8_c3', checkType: 'day-item', day: 8, text: 'Board IndiGo 6E 2413 at 22:00 for Delhi' }
+        ]
+      }
+    ]
+  }
+];
+

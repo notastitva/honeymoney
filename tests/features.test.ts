@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatFileSize, validateVaultInput } from '../src/shared/docVault.ts';
+import { dataUrlToBlob, formatFileSize, isSafeVaultDataUrl, validateVaultInput } from '../src/shared/docVault.ts';
 import { renderDailySpendChartSvg } from '../src/shared/spendChart.ts';
 import { buildForecastSummaryText, formatSunsetTime, parseForecastPayload } from '../src/shared/weatherMarine.ts';
 import { TRIP_CONFIG } from '../src/data/tripConfig.js';
@@ -8,15 +8,23 @@ import { computeStateDiff, sanitizeStateForFirestore } from '../src/shared/state
 
 describe('docVault validation & formatting', () => {
   it('accepts valid PDF and image documents under 5 MB', () => {
-    assert.equal(validateVaultInput({ name: 'permit.pdf', mimeType: 'application/pdf', sizeBytes: 120_000 }), null);
-    assert.equal(validateVaultInput({ name: 'pass.png', mimeType: 'image/png', sizeBytes: 800_000 }), null);
+    assert.equal(validateVaultInput({ name: 'permit.pdf', mimeType: 'application/pdf', sizeBytes: 120_000, dataUrl: 'data:application/pdf;base64,JVBERi0=' }), null);
+    assert.equal(validateVaultInput({ name: 'pass.png', mimeType: 'image/png', sizeBytes: 800_000, dataUrl: 'data:image/png;base64,iVBORw0=' }), null);
   });
 
-  it('rejects unsupported types and oversized or empty files', () => {
+  it('rejects unsupported types, mismatched/unsafe data URLs, and oversized or empty files', () => {
     assert.ok(validateVaultInput({ name: 'bad.exe', mimeType: 'application/octet-stream', sizeBytes: 100 }));
     assert.ok(validateVaultInput({ name: 'big.pdf', mimeType: 'application/pdf', sizeBytes: 6 * 1024 * 1024 }));
     assert.ok(validateVaultInput({ name: 'empty.pdf', mimeType: 'application/pdf', sizeBytes: 0 }));
     assert.ok(validateVaultInput({ name: '   ', mimeType: 'application/pdf', sizeBytes: 10 }));
+    assert.equal(isSafeVaultDataUrl('javascript:alert(1)', 'application/pdf'), false);
+    assert.equal(isSafeVaultDataUrl('data:text/html;base64,PHNjcmlwdD4=', 'application/pdf'), false);
+    assert.equal(isSafeVaultDataUrl('data:image/png;base64,abc', 'application/pdf'), false);
+    assert.equal(isSafeVaultDataUrl('data:application/pdf;base64,JVBERi0=', 'application/pdf'), true);
+    assert.ok(validateVaultInput({ name: 'xss.pdf', mimeType: 'application/pdf', sizeBytes: 100, dataUrl: 'data:text/html;base64,PHNjcmlwdD4=' }));
+    const blob = dataUrlToBlob('data:application/pdf;base64,JVBERi0=', 'application/pdf');
+    assert.ok(blob && blob.type === 'application/pdf' && blob.size > 0);
+    assert.equal(dataUrlToBlob('data:text/html;base64,PHNjcmlwdD4=', 'application/pdf'), null);
   });
 
   it('formats file sizes cleanly', () => {

@@ -214,9 +214,9 @@
           </div>
         </div>
 
-        <!-- Route Map Panel -->
-        <div id="itinerary-route-map-panel" class="route-map-panel no-print" aria-label="Route map">
-          <div class="route-map-scope-row" role="group" aria-label="Map region">
+        <!-- Route Directory Panel (Free, Offline-First — no Maps API key needed) -->
+        <div id="itinerary-route-map-panel" class="route-map-panel no-print" aria-label="Route stop directory">
+          <div class="route-map-scope-row" role="group" aria-label="Route region">
             <button type="button" class="route-scope-btn is-active" data-upgrade-action="map-scope" data-scope="goa" aria-pressed="true">Goa</button>
             <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="lakshadweep" aria-pressed="false">Islands</button>
             <button type="button" class="route-scope-btn" data-upgrade-action="map-scope" data-scope="all" aria-pressed="false">All</button>
@@ -233,12 +233,8 @@
               <option value="8">Day 8</option>
             </select>
           </div>
-          <p class="route-map-meta tabular is-hidden" id="route-map-meta"></p>
-          <p class="route-map-status is-hidden" id="route-map-status" role="status" aria-live="polite"></p>
-          <div class="route-map-stage">
-            <div id="route-map-canvas" role="region" aria-label="Interactive route map"></div>
-            <div id="route-stop-drawer" class="map-stop-drawer" aria-live="polite"></div>
-          </div>
+          <p class="route-map-status" id="route-map-status" role="status" aria-live="polite">Tap any stop for details, or tap Maps for free turn-by-turn directions.</p>
+          <div id="route-stop-drawer" class="map-stop-drawer" aria-live="polite"></div>
           <div id="route-map-stop-list" class="map-stop-list" aria-label="Stops list"></div>
         </div>
 
@@ -254,8 +250,6 @@
       <section id="panel-logistics" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-logistics">
         <h2 class="print-section-heading">Flights &amp; Booking Summary</h2>
 
-        <p class="readiness-oneliner no-print" id="bookings-readiness-line"></p>
-
         <!-- Flights Card -->
         <article class="section-card">
           <div class="wallet-head-row">
@@ -263,7 +257,13 @@
               <h2 class="section-title">Flights</h2>
               <p class="section-subtitle">Keep 15 kg check-in &amp; 7 kg cabin for the island flight</p>
             </div>
-            <button type="button" class="btn btn-sm no-print" id="btn-flights-export-cal" data-action="open-calendar-modal">Add to Calendar</button>
+            <div class="wallet-top-actions no-print">
+              <button type="button" class="btn btn-sm" id="btn-share-trip-summary" data-action="share-trip-summary">Share Summary</button>
+              <button type="button" class="btn btn-sm" id="btn-flights-export-cal" data-action="open-calendar-modal">
+                <span>Add to Calendar</span>
+                <span class="cal-added-badge is-hidden" id="cal-added-badge">Added</span>
+              </button>
+            </div>
           </div>
           <div class="table-scroll">
             <table class="data-table flight-table">
@@ -313,14 +313,6 @@
               <p class="section-subtitle">Upload a ticket, permit, or hotel PDF once — saved privately offline &amp; details filled automatically</p>
             </div>
             <div class="wallet-top-actions no-print">
-              <label for="vault-category-select" class="sr-only">Document type</label>
-              <select id="vault-category-select" class="route-map-day-select">
-                <option value="boarding_pass">Boarding Pass</option>
-                <option value="permit">Entry Permit</option>
-                <option value="hotel">Hotel Voucher</option>
-                <option value="id_proof">ID Proof</option>
-                <option value="other">Other</option>
-              </select>
               <label class="btn btn-sm btn-teal" for="vault-file-input">+ Upload Ticket / Doc</label>
               <input type="file" id="vault-file-input" accept="image/jpeg,image/png,image/webp,application/pdf" class="sr-only" />
             </div>
@@ -347,11 +339,14 @@
             </div>
           </div>
 
+          <!-- Single Unified Empty State (hidden automatically once a detail or file exists) -->
+          <p class="wallet-summary-empty" id="wallet-empty-state">No tickets or booking details saved yet. Upload a boarding pass, permit, or hotel PDF above — we'll store it offline and pull out PNRs and contacts automatically.</p>
+
           <!-- Clean Read-Friendly Saved Details (populated from uploads or manual edits) -->
           <div id="wallet-summary-list" class="wallet-summary-list"></div>
 
-          <!-- Saved Offline Files (1-tap view at airport) -->
-          <div class="vault-section no-print" id="doc-vault-card">
+          <!-- Saved Offline Files (1-tap view at airport; hidden when 0 files) -->
+          <div class="vault-section no-print is-empty" id="doc-vault-card">
             <div class="vault-section-head">
               <span class="vault-section-label">Saved on This Phone</span>
               <span class="vault-section-count" id="doc-vault-count">0 files</span>
@@ -373,32 +368,31 @@
           </div>
         </article>
 
-        <!-- Collapsible Packing List -->
-        <article class="section-card packing-card no-print">
-          <button type="button" class="protocol-toggle-btn" id="packing-toggle" data-action="toggle-packing" aria-expanded="false" aria-controls="packing-body">
-            <span>Packing List</span>
-            <span class="packing-toggle-meta">
-              <span class="packing-count-pill tabular" id="packing-count-badge">0/12</span>
-              <svg class="packing-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </span>
-          </button>
-          <div class="packing-body collapsible-grid" id="packing-body" aria-hidden="true">
-            <div class="collapsible-inner">
-              <div class="packing-body-pad">
-                <div class="packing-progress-track" aria-hidden="true">
-                  <div class="packing-progress-fill" id="packing-bar-fill"></div>
-                </div>
-                <ul class="checklist-items" id="packing-checklist-list"></ul>
-                <form class="packing-add-form" data-add-packing-form novalidate>
-                  <label for="packing-add-input" class="sr-only">Add packing item</label>
-                  <input type="text" id="packing-add-input" class="text-input" placeholder="Add an item…" maxlength="120" />
-                  <button type="submit" class="btn btn-sm btn-teal">Add</button>
-                </form>
-              </div>
+        <!-- Unified Streamlined Trip Checklist (Pre-Trip → Mid-Trip → End of Trip) -->
+        <article class="section-card checklist-hub-card no-print" id="unified-checklist-card">
+          <div class="wallet-head-row checklist-hub-head">
+            <div class="section-head">
+              <h2 class="section-title">Trip Checklist</h2>
+              <p class="section-subtitle" id="phase-checklist-subtitle">Bookings, permits &amp; packing before takeoff</p>
             </div>
+            <span class="packing-count-pill tabular" id="total-checklist-badge">0/36</span>
           </div>
+
+          <div class="packing-progress-track checklist-hub-progress" aria-hidden="true">
+            <div class="packing-progress-fill" id="checklist-bar-fill"></div>
+          </div>
+
+          <div class="phase-tabs" role="tablist" aria-label="Checklist phase" id="phase-checklist-tabs"></div>
+
+          <p class="phase-milestone-note" id="pre-trip-milestone-line"></p>
+
+          <div id="phase-checklist-body" class="phase-checklist-body"></div>
+
+          <form class="packing-add-form" data-add-packing-form novalidate>
+            <label for="packing-add-input" class="sr-only">Add custom checklist item</label>
+            <input type="text" id="packing-add-input" class="text-input" placeholder="Add an item to Pre-Trip…" maxlength="120" />
+            <button type="submit" class="btn btn-sm btn-teal">Add</button>
+          </form>
         </article>
 
         <!-- Collapsible Key Rules & Sea Backup Plan -->
@@ -610,26 +604,6 @@
                     <span class="tier-note">2N Full Board · Saves ₹12,000 on sandbank lagoon</span>
                   </button>
                 </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Collapsed: Pre-Trip Checklist -->
-        <article class="section-card no-print">
-          <button type="button" class="protocol-toggle-btn" data-action="toggle-accordion" data-target="master-checklist-body" aria-expanded="false" aria-controls="master-checklist-body">
-            <span>Pre-Trip Booking Checklist</span>
-            <span class="packing-toggle-meta">
-              <span class="packing-count-pill tabular" id="master-checklist-progress">0/6</span>
-              <svg class="protocol-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </span>
-          </button>
-          <div class="collapsible-grid" id="master-checklist-body" aria-hidden="true">
-            <div class="collapsible-inner">
-              <div class="accordion-pad">
-                <ul class="checklist-items" id="master-checklist-list"></ul>
               </div>
             </div>
           </div>

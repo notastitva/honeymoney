@@ -28,7 +28,29 @@ export const ALLOWED_VAULT_MIME_TYPES = new Set([
   'application/pdf',
 ]);
 
-export function validateVaultInput(meta: { name: string; mimeType: string; sizeBytes: number }): string | null {
+export function isSafeVaultDataUrl(dataUrl: string, mimeType?: string): boolean {
+  if (typeof dataUrl !== 'string' || !dataUrl) return false;
+  const match = dataUrl.match(/^data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,/i);
+  if (!match) return false;
+  if (mimeType && match[1].toLowerCase() !== mimeType.toLowerCase()) return false;
+  return true;
+}
+
+export function dataUrlToBlob(dataUrl: string, mimeType: string): Blob | null {
+  if (!isSafeVaultDataUrl(dataUrl, mimeType)) return null;
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx === -1) return null;
+  const base64 = dataUrl.slice(commaIdx + 1);
+  if (typeof atob !== 'function') return null;
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType });
+}
+
+export function validateVaultInput(meta: { name: string; mimeType: string; sizeBytes: number; dataUrl?: string }): string | null {
   if (!meta.name.trim()) return 'Document name is required.';
   if (!ALLOWED_VAULT_MIME_TYPES.has(meta.mimeType.toLowerCase())) {
     return 'Supported formats: JPG, PNG, WebP, or PDF.';
@@ -39,6 +61,9 @@ export function validateVaultInput(meta: { name: string; mimeType: string; sizeB
   if (meta.sizeBytes > MAX_VAULT_FILE_BYTES) {
     return 'File is larger than 5 MB. Compress it or upload a screenshot for offline storage.';
   }
+  if (meta.dataUrl !== undefined && !isSafeVaultDataUrl(meta.dataUrl, meta.mimeType)) {
+    return 'Document data URL format does not match an allowed image or PDF type.';
+  }
   return null;
 }
 
@@ -46,6 +71,32 @@ export function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 1024) return `${Math.max(0, Math.round(bytes || 0))} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function inferVaultCategoryFromFilename(name: string): VaultDocument['category'] {
+  const s = String(name || '').toLowerCase();
+  if (/permit|lkp|lakshadweep|sports/.test(s)) return 'permit';
+  if (/hotel|voucher|stay|resort|cottage|tent|airbnb|booking/.test(s)) return 'hotel';
+  if (/aadhaar|aadhar|passport|license|licence|identity|id[_ -]?proof|\bdl\b/.test(s)) return 'id_proof';
+  if (/boarding|flight|e-?ticket|ticket|pnr|indigo|fly91|6e|ic[-_ ]?17/.test(s)) return 'boarding_pass';
+  return 'other';
+}
+
+export function inferVaultCategoryFromScan(
+  scan: { documentType?: unknown; fields?: unknown } | null | undefined,
+  fallback: VaultDocument['category'] = 'other'
+): VaultDocument['category'] {
+  if (!scan || typeof scan !== 'object') return fallback;
+  const docType = String(scan.documentType || '').toLowerCase();
+  const fields = Array.isArray(scan.fields) ? scan.fields : [];
+  const keys = fields
+    .map((f) => (f && typeof f === 'object' ? String((f as { key?: unknown }).key || '') : ''))
+    .filter(Boolean);
+  if (keys.includes('permit_number') || /permit/.test(docType)) return 'permit';
+  if (keys.some((k) => k.startsWith('pnr_')) || /boarding|flight|ticket|pnr/.test(docType)) return 'boarding_pass';
+  if (keys.includes('goa_stay') || /hotel|stay|voucher|resort|cottage/.test(docType)) return 'hotel';
+  if (/passport|aadhaar|aadhar|id\b|license/.test(docType)) return 'id_proof';
+  return fallback;
 }
 
 function openVaultDb(): Promise<IDBDatabase> {

@@ -2447,11 +2447,15 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  padding-bottom: 12px;
   margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
 }
 
 .wallet-head-row .section-head {
   margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
   flex: 1 1 220px;
   min-width: 0;
 }
@@ -2853,35 +2857,6 @@ button {
   color: var(--ink);
   border-color: var(--border);
   box-shadow: var(--shadow-card);
-}
-
-.ai-recap-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.ai-recap-controls .form-select {
-  width: auto;
-  min-width: 200px;
-}
-
-.ai-recap-headline {
-  margin: 0 0 10px;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-}
-
-.ai-recap-body {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.72;
-  color: var(--ink);
-  white-space: pre-line;
-  max-width: 68ch;
 }
 
 /* Quiet Editorial Footer */
@@ -3483,32 +3458,12 @@ button {
   margin: 0;
 }
 
-.route-map-stage {
-  position: relative;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  overflow: hidden;
-  background: var(--surface-soft);
-}
-
-#route-map-canvas {
-  width: 100%;
-  height: 460px;
-  min-height: 360px;
-}
-
-@media (max-width: 680px) {
-  #route-map-canvas {
-    height: 56vh;
-    min-height: 320px;
-  }
-}
-
 .map-stop-drawer {
   display: none;
   padding: 16px;
   background: var(--surface);
-  border-top: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .map-stop-drawer.is-open {
@@ -3664,44 +3619,6 @@ button {
 .ai-voice-input-group .text-input {
   flex: 1;
   min-width: 0;
-}
-
-.ai-mic-btn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-
-.ai-mic-btn:hover {
-  border-color: var(--teal);
-  color: var(--teal-dark);
-}
-
-.ai-mic-btn.is-listening {
-  background: #dc2626;
-  border-color: #dc2626;
-  color: #ffffff;
-  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ai-mic-btn.is-listening {
-    box-shadow: none;
-  }
 }
 
 /* Unified Sync & Print Modals */
@@ -4040,75 +3957,6 @@ html[data-theme="dark"] .tools-popover {
   border-top: 1px solid var(--border);
 }
 
-/* Up Next Spotlight Card */
-.up-next-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px 20px;
-  margin-bottom: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  box-shadow: 0 2px 10px rgba(28, 25, 23, 0.04);
-}
-
-html[data-theme="dark"] .up-next-card {
-  box-shadow: none;
-}
-
-.up-next-card.is-complete {
-  background: var(--surface-soft);
-}
-
-.up-next-copy {
-  flex: 1 1 240px;
-  min-width: 0;
-}
-
-.up-next-kicker {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--teal-dark);
-  margin: 0 0 4px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.up-next-title {
-  font-family: var(--font-sans);
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--ink);
-  margin: 0 0 4px;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-.up-next-hint {
-  font-size: 13.5px;
-  color: var(--muted);
-  margin: 0;
-  line-height: 1.45;
-}
-
-.up-next-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.up-next-actions .btn {
-  min-height: 44px;
-  padding: 9px 15px;
-  white-space: nowrap;
-}
-
 /* Calm Editorial Stop Cards & Unified Cost/Note Drawer */
 .stops-flow {
   gap: 6px;
@@ -4422,40 +4270,6 @@ html[data-theme="dark"] .up-next-card {
     text-align: center;
   }
 
-  /* 1. Floating Quick-Log ₹ Button in Right Thumb Zone */
-  .mobile-fab-log {
-    position: fixed;
-    right: 16px;
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-    z-index: 75;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 48px;
-    padding: 0 18px;
-    border: none;
-    border-radius: 999px;
-    background: var(--teal);
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    box-shadow: 0 8px 24px rgba(13, 148, 136, 0.34);
-    cursor: pointer;
-    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
-  }
-
-  .mobile-fab-log:active {
-    transform: scale(0.96);
-  }
-
-  .mobile-fab-log.is-hidden {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(12px) scale(0.94);
-  }
-
   /* 2. Native Slide-Up Bottom Sheets (Tools, Sync/QR, Keepsake PDF, Install) */
   .sheet-grab-handle {
     display: block;
@@ -4555,65 +4369,66 @@ html[data-theme="dark"] .up-next-card {
     margin: 0;
   }
 
-  .flights-table {
+  .flight-table {
     min-width: 0 !important;
     display: block;
   }
 
-  .flights-table thead {
+  .flight-table thead {
     display: none;
   }
 
-  .flights-table tbody {
+  .flight-table tbody {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
-  .flights-table tr {
+  .flight-table tr {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 8px 12px;
-    padding: 16px;
-    border-radius: 16px;
+    padding: 14px 16px;
+    border-radius: 14px;
     border: 1px solid var(--border);
     background: var(--surface-soft);
   }
 
-  .flights-table td {
+  .flight-table td {
     display: block;
     padding: 0 !important;
     border: none !important;
     background: transparent !important;
   }
 
-  .flights-table td[data-cell="leg"] {
+  .flight-table td[data-cell="date"] {
     grid-column: 1;
     font-size: 13px;
     color: var(--muted);
   }
 
-  .flights-table td[data-cell="leg"] strong {
+  .flight-table td[data-cell="date"] strong {
     color: var(--ink);
     font-size: 14px;
   }
 
-  .flights-table td[data-cell="route"] {
+  .flight-table td[data-cell="route"] {
     grid-column: 2;
     text-align: right;
+    align-self: center;
   }
 
-  .flights-table td[data-cell="timing"] {
+  .flight-table td[data-cell="timing"] {
     grid-column: 1 / -1;
-    padding-top: 10px !important;
+    padding-top: 8px !important;
     border-top: 1px dashed var(--border) !important;
-    font-size: 14px;
+    font-size: 13.5px;
   }
 
-  .flights-table td[data-cell="notes"] {
+  .flight-table td[data-cell="notes"] {
     grid-column: 1 / -1;
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 12.5px;
+    line-height: 1.45;
     color: var(--muted);
   }
 
@@ -5061,7 +4876,7 @@ html[data-theme="dark"] .up-next-card {
   }
 
   /* Flights, Protocol, Packing & Budget Mobile Card Alignment */
-  .flights-table tr,
+  .flight-table tr,
   .budget-rollup-table tr[data-rollup-row] {
     grid-template-columns: minmax(0, 1fr) auto;
     width: 100%;
@@ -5146,10 +4961,32 @@ html[data-theme="dark"] .up-next-card {
     gap: 10px;
   }
 
-  .wallet-head-row .btn {
+  .wallet-head-row .section-head {
+    flex: 0 0 auto;
     width: 100%;
+  }
+
+  .wallet-head-row .wallet-top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .wallet-head-row .btn {
+    flex: 1 1 auto;
     min-height: 44px;
     justify-content: center;
+  }
+
+  .checklist-hub-head {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .checklist-hub-head .section-head {
+    flex: 1 1 auto;
+    width: auto;
   }
 
   .ai-wallet-review-actions {
@@ -6355,11 +6192,153 @@ html[data-theme="dark"] .up-next-card {
   min-width: 0;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
+  .header-meta-sep {
+    display: none;
+  }
+  .header-meta-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
   .simple-controls-top {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .simple-controls-top .day-strip {
+    flex: 1 1 auto;
+    min-width: 0;
+    scrollbar-width: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+  .simple-controls-top .day-strip::-webkit-scrollbar {
+    display: none;
   }
   .simple-controls-actions {
-    margin-left: auto;
+    flex: 0 0 auto;
+    margin-left: 0;
   }
 }
+
+/* ---------- Zero-Gap Empty States (Bookings & Status) ---------- */
+.ai-status-msg:empty,
+.wallet-summary-list:empty,
+.phase-milestone-note:empty {
+  display: none;
+  margin: 0;
+  min-height: 0;
+}
+
+.vault-section.is-empty {
+  display: none;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+/* ---------- Calendar "Added" Pill ---------- */
+.cal-added-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Unified 3-Phase Trip Checklist ---------- */
+.checklist-hub-head {
+  align-items: center;
+}
+
+.checklist-hub-progress {
+  margin: 12px 0 14px;
+}
+
+.phase-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.phase-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: calc(var(--radius-md) - 3px);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.phase-tab-btn:hover {
+  color: var(--ink);
+}
+
+.phase-tab-btn.is-active {
+  background: var(--surface);
+  color: var(--teal-dark);
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
+}
+
+.phase-tab-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--subtle);
+}
+
+.phase-tab-btn.is-active .phase-tab-count {
+  color: var(--teal-dark);
+}
+
+.phase-milestone-note {
+  margin: -4px 0 12px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.phase-checklist-body {
+  display: grid;
+  gap: 14px;
+}
+
+.phase-group-title {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--subtle);
+}
+
+@media (max-width: 420px) {
+  .phase-tab-btn {
+    flex-direction: column;
+    gap: 1px;
+    min-height: 44px;
+    padding: 5px 4px;
+    font-size: 12px;
+  }
+}
+

@@ -15,6 +15,11 @@ import {
   sanitizePhoneForTel,
 } from '../src/core/format.ts';
 import { renderRouteDirectoryHtml } from '../src/shared/routeDirectory.ts';
+import { PHASE_CHECKLISTS } from '../src/data/tripData.js';
+import {
+  inferVaultCategoryFromFilename,
+  inferVaultCategoryFromScan,
+} from '../src/shared/docVault.ts';
 
 describe('format helpers', () => {
   it('escapes HTML special characters', () => {
@@ -102,5 +107,55 @@ describe('routeDirectory helper', () => {
     assert.ok(html.includes('&lt;Cafe &amp; Bar&gt;'));
     assert.ok(html.includes('data-upgrade-action="map-focus-stop"'));
     assert.ok(html.includes('is-done'));
+  });
+});
+
+describe('PHASE_CHECKLISTS', () => {
+  it('groups into pre, mid, and end phases with zero duplicate IDs and valid checkTypes', () => {
+    assert.deepEqual(
+      PHASE_CHECKLISTS.map((p) => p.id),
+      ['pre', 'mid', 'end']
+    );
+    const seen = new Set<string>();
+    const validTypes = new Set(['master', 'packing', 'day-item']);
+    let total = 0;
+    for (const phase of PHASE_CHECKLISTS) {
+      for (const group of phase.groups) {
+        for (const item of group.items) {
+          assert.ok(!seen.has(item.id), `Duplicate checklist id: ${item.id}`);
+          seen.add(item.id);
+          assert.ok(validTypes.has(item.checkType), `Invalid checkType for ${item.id}`);
+          assert.ok(item.text.trim().length > 0);
+          total++;
+        }
+      }
+    }
+    assert.equal(total, 36);
+  });
+});
+
+describe('docVault category inference', () => {
+  it('classifies filenames offline accurately', () => {
+    assert.equal(inferVaultCategoryFromFilename('Lakshadweep_Entry_Permit_2027.pdf'), 'permit');
+    assert.equal(inferVaultCategoryFromFilename('FLY91_Boarding_Pass.png'), 'boarding_pass');
+    assert.equal(inferVaultCategoryFromFilename('Assagao_Hotel_Voucher.pdf'), 'hotel');
+    assert.equal(inferVaultCategoryFromFilename('Aadhaar_Copy.jpg'), 'id_proof');
+    assert.equal(inferVaultCategoryFromFilename('notes.pdf'), 'other');
+  });
+
+  it('refines category from extracted scan results', () => {
+    assert.equal(
+      inferVaultCategoryFromScan({ fields: [{ key: 'permit_number' }] }, 'other'),
+      'permit'
+    );
+    assert.equal(
+      inferVaultCategoryFromScan({ fields: [{ key: 'pnr_gox_agx' }] }, 'other'),
+      'boarding_pass'
+    );
+    assert.equal(
+      inferVaultCategoryFromScan({ fields: [{ key: 'goa_stay' }] }, 'other'),
+      'hotel'
+    );
+    assert.equal(inferVaultCategoryFromScan(null, 'id_proof'), 'id_proof');
   });
 });

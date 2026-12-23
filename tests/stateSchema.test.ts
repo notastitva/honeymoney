@@ -15,7 +15,7 @@ describe('stateSchema', () => {
     for (let i = 0; i < 50; i++) {
       const code = generateTripCode();
       assert.match(code, TRIP_CODE_RE);
-      assert.match(code, /^GOA-[A-Z0-9]{8}$/);
+      assert.match(code, /^GOA-[A-Z0-9]{12}$/);
       assert.equal(seen.has(code), false);
       seen.add(code);
     }

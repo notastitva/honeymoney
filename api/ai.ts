@@ -46,29 +46,36 @@ export function isAiRateLimited(ip: string): boolean {
 }
 
 export function isOriginAllowed(headers?: Record<string, string | string[] | undefined>): boolean {
-  if (!headers) return true;
+  if (!headers) return !(process.env.ALLOWED_ORIGINS || '').trim();
   const fetchSiteRaw = headers['sec-fetch-site'];
-  const fetchSite = Array.isArray(fetchSiteRaw) ? fetchSiteRaw[0] : fetchSiteRaw;
-  if (typeof fetchSite === 'string' && fetchSite.toLowerCase() === 'cross-site') {
+  const fetchSite = (Array.isArray(fetchSiteRaw) ? fetchSiteRaw[0] : fetchSiteRaw || '').toLowerCase();
+  if (fetchSite === 'cross-site') {
     return false;
   }
   const allowlistRaw = (process.env.ALLOWED_ORIGINS || '').trim();
   if (!allowlistRaw) return true;
   const originRaw = headers['origin'];
   const origin = (Array.isArray(originRaw) ? originRaw[0] : originRaw || '').trim();
-  if (!origin) return true;
+  if (!origin) return fetchSite === 'same-origin';
   const allowed = allowlistRaw.split(',').map((o) => o.trim()).filter(Boolean);
   return allowed.includes(origin);
 }
 
-function getHeaderIp(headers?: Record<string, string | string[] | undefined>): string {
+export function getHeaderIp(headers?: Record<string, string | string[] | undefined>): string {
   if (!headers) return 'unknown';
-  const fwd = headers['x-forwarded-for'];
-  const first = (Array.isArray(fwd) ? fwd[0] : fwd || '').split(',')[0]?.trim();
-  if (first) return first;
+  const vercelFwd = headers['x-vercel-forwarded-for'];
+  const vercelFirst = (Array.isArray(vercelFwd) ? vercelFwd[0] : vercelFwd || '').split(',')[0]?.trim();
+  if (vercelFirst) return vercelFirst;
   const realIp = headers['x-real-ip'];
   const cleanReal = (Array.isArray(realIp) ? realIp[0] : realIp || '').trim();
-  return cleanReal || 'unknown';
+  if (cleanReal) return cleanReal;
+  const fwd = headers['x-forwarded-for'];
+  const fwdParts = (Array.isArray(fwd) ? fwd[0] : fwd || '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (fwdParts.length) return fwdParts[fwdParts.length - 1];
+  return 'unknown';
 }
 
 export interface AiHandlerResult {

@@ -1,23 +1,32 @@
 import type { CloudSyncStatus, CoupleCloudSync } from './firebaseCloud';
-import { HoneymoonRouteMap, type RouteStopItem } from './routeMap';
 import { TRIP_CONFIG } from './data/tripConfig.js';
 import {
+  dataUrlToBlob,
   deleteVaultDocument,
   formatFileSize,
   getVaultDocument,
+  inferVaultCategoryFromFilename,
+  inferVaultCategoryFromScan,
+  isSafeVaultDataUrl,
   listVaultDocuments,
   saveVaultDocument,
   type VaultDocument,
 } from './shared/docVault';
 import { closeManagedModal, openManagedModal } from './shared/modalFocus';
-import { renderRouteDirectoryHtml } from './shared/routeDirectory';
+import { renderRouteDirectoryHtml, type DirectoryStopItem } from './shared/routeDirectory';
+
+interface RouteStopItem extends DirectoryStopItem {
+  region: string;
+  desc: string;
+}
 
 interface HoneymoonBridge {
   getState: () => Record<string, unknown>;
   applyCloudState: (remotePayload: Record<string, unknown>) => void;
   getStopsForMap: (scope: string) => RouteStopItem[];
   toggleStopChecked: (stopId: string) => void;
-  extractFromUploadedDoc?: (doc: { name: string; mimeType: string; dataUrl: string }) => Promise<void>;
+  refreshWalletEmptyState?: () => void;
+  extractFromUploadedDoc?: (doc: { name: string; mimeType: string; dataUrl: string }) => Promise<{ documentType?: unknown; fields?: unknown } | null | void>;
   formatINR: (n: number) => string;
   escapeHtml: (s: string) => string;
   showToast: (msg: string, opts?: Record<string, unknown>) => void;
@@ -81,7 +90,7 @@ function initUpgrades(): void {
 
   let currentMapScope = 'goa';
   let mapViewActive = false;
-  let routeMap: HoneymoonRouteMap | null = null;
+  let activePdfBlobUrl: string | null = null;
   let latestCloudStatus: CloudSyncStatus | null = null;
   let cloudSync: CoupleCloudSync | null = null;
   let cloudLoadPromise: Promise<CoupleCloudSync | null> | null = null;
@@ -236,37 +245,14 @@ function initUpgrades(): void {
     }
   }
 
-  async function renderCurrentMapScope(): Promise<void> {
-    const canvasEl = document.getElementById('route-map-canvas');
+  function renderCurrentMapScope(): void {
     const statusEl = document.getElementById('route-map-status');
-    const metaEl = document.getElementById('route-map-meta');
-    if (!canvasEl) return;
-
     const stops = bridge.getStopsForMap(currentMapScope);
     renderOfflineDirectoryList(stops);
     syncMapScopeControls();
-
-    if (!routeMap) {
-      routeMap = new HoneymoonRouteMap(
-        canvasEl,
-        (stop, place) => renderMapStopDrawer(stop, place?.formattedAddress, place?.googleMapsURI),
-        (msg, isOfflineFallback) => {
-          if (statusEl) {
-            statusEl.textContent = msg;
-            statusEl.classList.toggle('is-hidden', !msg);
-          }
-          canvasEl.style.display = isOfflineFallback ? 'none' : '';
-        },
-        (metaText) => {
-          if (metaEl) {
-            metaEl.textContent = metaText;
-            metaEl.classList.toggle('is-hidden', !metaText);
-          }
-        }
-      );
+    if (statusEl) {
+      statusEl.textContent = 'Tap any stop for details, or tap Maps for free turn-by-turn directions.';
     }
-
-    await routeMap.renderScope(currentMapScope, stops);
   }
 
   function setItineraryViewMode(mode: 'schedule' | 'map'): void {
@@ -294,7 +280,7 @@ function initUpgrades(): void {
     if (filterToggleBtn) filterToggleBtn.style.display = mapViewActive ? 'none' : '';
 
     if (mapViewActive) {
-      void renderCurrentMapScope();
+      renderCurrentMapScope();
     }
   }
 
@@ -309,6 +295,7 @@ function initUpgrades(): void {
 
   async function refreshVaultList(): Promise<void> {
     const listEl = document.getElementById('doc-vault-list');
+    const cardEl = document.getElementById('doc-vault-card');
     const countEl = document.getElementById('doc-vault-count');
     if (!listEl) return;
 
@@ -317,17 +304,21 @@ function initUpgrades(): void {
       if (countEl) {
         countEl.textContent = docs.length === 1 ? '1 file' : `${docs.length} files`;
       }
+      if (cardEl) {
+        cardEl.classList.toggle('is-empty', docs.length === 0);
+      }
       if (!docs.length) {
-        listEl.innerHTML =
-          '<p class="vault-empty-note">No files yet. Upload a boarding pass, permit, or hotel PDF once — we keep it offline and pull out the key details automatically.</p>';
+        listEl.innerHTML = '';
+        bridge.refreshWalletEmptyState?.();
         return;
       }
 
       listEl.innerHTML = docs
         .map((doc) => {
           const isPdf = doc.mimeType === 'application/pdf';
-          const thumb = isPdf
-            ? '<span class="vault-pdf-badge" aria-hidden="true">PDF</span>'
+          const safeUrl = isSafeVaultDataUrl(doc.dataUrl, doc.mimeType);
+          const thumb = isPdf || !safeUrl
+            ? `<span class="vault-pdf-badge" aria-hidden="true">${isPdf ? 'PDF' : 'DOC'}</span>`
             : `<img src="${escapeSafe(doc.dataUrl)}" alt="" class="vault-thumb" loading="lazy" />`;
           return (
             '<div class="vault-doc-row">' +
@@ -344,9 +335,26 @@ function initUpgrades(): void {
           );
         })
         .join('');
+      bridge.refreshWalletEmptyState?.();
     } catch (err) {
+      if (cardEl) cardEl.classList.remove('is-empty');
       listEl.innerHTML = `<p class="vault-empty-note">${escapeSafe(err instanceof Error ? err.message : 'Offline file storage is unavailable.')}</p>`;
+      bridge.refreshWalletEmptyState?.();
     }
+  }
+
+  function revokePdfBlobUrl(): void {
+    if (activePdfBlobUrl) {
+      URL.revokeObjectURL(activePdfBlobUrl);
+      activePdfBlobUrl = null;
+    }
+  }
+
+  function closeVaultViewer(): void {
+    const bodyEl = document.getElementById('vault-viewer-body');
+    if (bodyEl) bodyEl.innerHTML = '';
+    revokePdfBlobUrl();
+    closeManagedModal(document.getElementById('vault-viewer-modal'));
   }
 
   async function openVaultViewer(docId: string): Promise<void> {
@@ -361,14 +369,28 @@ function initUpgrades(): void {
       bridge.showToast('File not found.');
       return;
     }
-    if (titleEl) titleEl.textContent = doc.name;
-    if (dlLink) {
-      dlLink.href = doc.dataUrl;
-      dlLink.download = doc.name;
+    if (!isSafeVaultDataUrl(doc.dataUrl, doc.mimeType)) {
+      bridge.showToast('Cannot preview this file because its format did not match an allowed image or PDF.');
+      return;
     }
+    revokePdfBlobUrl();
+    if (titleEl) titleEl.textContent = doc.name;
     if (doc.mimeType === 'application/pdf') {
-      bodyEl.innerHTML = `<iframe src="${escapeSafe(doc.dataUrl)}" class="vault-viewer-frame" title="${escapeSafe(doc.name)}"></iframe>`;
+      const pdfBlob = dataUrlToBlob(doc.dataUrl, doc.mimeType);
+      const pdfUrl = pdfBlob && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(pdfBlob) : doc.dataUrl;
+      if (pdfUrl.startsWith('blob:')) activePdfBlobUrl = pdfUrl;
+      if (dlLink) {
+        dlLink.href = pdfUrl;
+        dlLink.download = doc.name;
+        dlLink.rel = 'noopener noreferrer';
+      }
+      bodyEl.innerHTML = `<iframe src="${escapeSafe(pdfUrl)}" class="vault-viewer-frame" title="${escapeSafe(doc.name)}"></iframe>`;
     } else {
+      if (dlLink) {
+        dlLink.href = doc.dataUrl;
+        dlLink.download = doc.name;
+        dlLink.rel = 'noopener noreferrer';
+      }
       bodyEl.innerHTML = `<img src="${escapeSafe(doc.dataUrl)}" alt="${escapeSafe(doc.name)}" class="vault-viewer-img" />`;
     }
     openManagedModal(modal);
@@ -379,8 +401,7 @@ function initUpgrades(): void {
     vaultInput.addEventListener('change', () => {
       const file = vaultInput.files?.[0];
       if (!file) return;
-      const catSelect = document.getElementById('vault-category-select') as HTMLSelectElement | null;
-      const category = (catSelect?.value as VaultDocument['category']) || 'boarding_pass';
+      const category = inferVaultCategoryFromFilename(file.name);
       const reader = new FileReader();
       reader.onload = () => {
         const dataUrl = typeof reader.result === 'string' ? reader.result : '';
@@ -402,11 +423,17 @@ function initUpgrades(): void {
             bridge.showToast(`Saved "${file.name}" privately on this phone.`);
             await refreshVaultList();
             if (bridge.extractFromUploadedDoc && navigator.onLine !== false) {
-              await bridge.extractFromUploadedDoc({
+              const scan = await bridge.extractFromUploadedDoc({
                 name: docObj.name,
                 mimeType: docObj.mimeType,
                 dataUrl: docObj.dataUrl,
               });
+              const refined = inferVaultCategoryFromScan(scan || null, docObj.category);
+              if (refined !== docObj.category) {
+                docObj.category = refined;
+                await saveVaultDocument(docObj);
+                await refreshVaultList();
+              }
             }
           })
           .catch((err: unknown) => {
@@ -516,16 +543,13 @@ function initUpgrades(): void {
     if (action === 'map-scope') {
       currentMapScope = target.getAttribute('data-scope') || 'goa';
       document.getElementById('route-stop-drawer')?.classList.remove('is-open');
-      void renderCurrentMapScope();
+      renderCurrentMapScope();
       return;
     }
     if (action === 'map-focus-stop') {
       const stopId = target.getAttribute('data-stop-id') || '';
       const found = bridge.getStopsForMap(currentMapScope).find((s) => s.id === stopId);
-      if (found) {
-        if (routeMap) routeMap.focusStop(found);
-        else renderMapStopDrawer(found);
-      }
+      if (found) renderMapStopDrawer(found);
       return;
     }
     if (action === 'close-map-drawer') {
@@ -538,7 +562,7 @@ function initUpgrades(): void {
         bridge.toggleStopChecked(stopId);
         const updated = bridge.getStopsForMap(currentMapScope).find((s) => s.id === stopId);
         if (updated) renderMapStopDrawer(updated);
-        void renderCurrentMapScope();
+        renderCurrentMapScope();
       }
       return;
     }
@@ -587,7 +611,7 @@ function initUpgrades(): void {
       return;
     }
     if (action === 'close-vault-viewer') {
-      closeManagedModal(document.getElementById('vault-viewer-modal'));
+      closeVaultViewer();
       return;
     }
   });
@@ -597,7 +621,7 @@ function initUpgrades(): void {
     if (sel && sel.id === 'route-map-day-select') {
       currentMapScope = sel.value || 'all';
       document.getElementById('route-stop-drawer')?.classList.remove('is-open');
-      void renderCurrentMapScope();
+      renderCurrentMapScope();
     }
   });
 
@@ -626,7 +650,10 @@ function initUpgrades(): void {
     const el = document.getElementById(modalId);
     if (el) {
       el.addEventListener('click', (ev) => {
-        if (ev.target === el) closeManagedModal(el);
+        if (ev.target === el) {
+          if (modalId === 'vault-viewer-modal') closeVaultViewer();
+          else closeManagedModal(el);
+        }
       });
     }
   });
@@ -635,7 +662,10 @@ function initUpgrades(): void {
     if (e.key === 'Escape') {
       ['sync-sheet-modal', 'print-keepsake-modal', 'vault-viewer-modal'].forEach((modalId) => {
         const el = document.getElementById(modalId);
-        if (el && el.classList.contains('is-open')) closeManagedModal(el);
+        if (el && el.classList.contains('is-open')) {
+          if (modalId === 'vault-viewer-modal') closeVaultViewer();
+          else closeManagedModal(el);
+        }
       });
     }
   });

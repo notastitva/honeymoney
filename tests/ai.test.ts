@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import handler, { handleAiRequest, isAiRateLimited, isOriginAllowed } from '../api/ai.ts';
+import handler, { getHeaderIp, handleAiRequest, isAiRateLimited, isOriginAllowed } from '../api/ai.ts';
 import { getHealthPayload } from '../api/health.ts';
 
 function mockRes() {
@@ -70,7 +70,7 @@ describe('api/health & api/ai', () => {
     assert.equal(resBig.result.statusCode, 413);
   });
 
-  it('blocks cross-site browser requests and respects ALLOWED_ORIGINS', () => {
+  it('blocks cross-site browser requests and enforces ALLOWED_ORIGINS strictly', () => {
     assert.equal(isOriginAllowed({ 'sec-fetch-site': 'cross-site' }), false);
     assert.equal(isOriginAllowed({ 'sec-fetch-site': 'same-origin' }), true);
 
@@ -78,8 +78,30 @@ describe('api/health & api/ai', () => {
     process.env.ALLOWED_ORIGINS = 'https://app.example.com';
     assert.equal(isOriginAllowed({ origin: 'https://app.example.com' }), true);
     assert.equal(isOriginAllowed({ origin: 'https://evil.example.com' }), false);
+    assert.equal(isOriginAllowed({}), false);
+    assert.equal(isOriginAllowed({ 'sec-fetch-site': 'same-origin' }), true);
     if (prev !== undefined) process.env.ALLOWED_ORIGINS = prev;
     else delete process.env.ALLOWED_ORIGINS;
+  });
+
+  it('prefers trusted edge IP headers and rightmost X-Forwarded-For hop', () => {
+    assert.equal(
+      getHeaderIp({
+        'x-vercel-forwarded-for': '198.51.100.10',
+        'x-real-ip': '203.0.113.5',
+        'x-forwarded-for': '1.2.3.4, 203.0.113.5',
+      }),
+      '198.51.100.10'
+    );
+    assert.equal(
+      getHeaderIp({ 'x-real-ip': '203.0.113.5', 'x-forwarded-for': '1.2.3.4, 203.0.113.5' }),
+      '203.0.113.5'
+    );
+    assert.equal(
+      getHeaderIp({ 'x-forwarded-for': 'spoofed-ip, 203.0.113.42' }),
+      '203.0.113.42'
+    );
+    assert.equal(getHeaderIp({}), 'unknown');
   });
 
   it('rate limits after 20 requests per minute per IP', () => {

@@ -9,10 +9,10 @@ import {
   ITEM_CATEGORY_MAP,
   LIVE_WEATHER_COORDS,
   MASTER_CHECKLIST,
-  PACKING_CHECKLIST,
   PAYMENT_MODE_CSV_LABELS,
   PAYMENT_MODE_LABELS,
   PAYMENT_MODE_ORDER,
+  PHASE_CHECKLISTS,
   SPEND_CATEGORIES,
   WALLET_FIELDS,
 } from '../data/tripData.js';
@@ -96,9 +96,9 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           return;
         }
         if (SafeStorage.status === 'quota-exceeded') {
-          text.innerHTML = '<span class="status-notice-lead">Device Storage Full</span>Your browser storage is full — copy a Sync Code to back up recent edits.';
+          text.innerHTML = '<span class="status-notice-lead">Device Storage Full</span>Your browser storage is full — export a JSON backup in Sync to keep recent edits.';
         } else {
-          text.innerHTML = '<span class="status-notice-lead">Temporary Session</span>Private browsing or restricted storage detected — copy a Sync Code before closing so edits are not lost.';
+          text.innerHTML = '<span class="status-notice-lead">Temporary Session</span>Private browsing or restricted storage detected — export a JSON backup in Sync before closing so edits are not lost.';
         }
         bar.classList.add('is-visible');
       }
@@ -150,13 +150,13 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           }
           if (seen[id]) continue;
           seen[id] = true;
-          out.push({ id: id, text: text });
+          var entry = { id: id, text: text };
+          if (item.phase === 'mid' || item.phase === 'end' || item.phase === 'pre') {
+            entry.phase = item.phase;
+          }
+          out.push(entry);
         }
         return out.slice(0, 60);
-      }
-
-      function getAllPackingItems() {
-        return PACKING_CHECKLIST.concat(state.customPacking || []);
       }
 
       function sanitizeBudgetCap(raw) {
@@ -286,7 +286,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
       }
 
       var state = loadState();
-      var pendingSyncPayload = null;
 
       function saveState() {
         try {
@@ -433,12 +432,11 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         for (var dayNum = 1; dayNum <= 8; dayNum++) {
           renderDayStopsFlow(dayNum);
         }
-        renderPackingChecklist();
+        renderPhaseChecklist();
         renderBudgetRollupTable();
         syncTabsUI();
         syncClimateUI();
         syncProtocolUI();
-        syncPackingUI();
         syncAtollTierUI();
         syncAllInputsFromState();
         syncAllCheckboxesUI();
@@ -603,275 +601,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         } catch (_) {
           /* Never block boot */
         }
-      }
-
-      /* ---------- One-Tap Phone Sync Codec (Sync with Irya) ---------- */
-
-      function buildSyncDeltaPayload() {
-        var cs = [];
-        var cd = [];
-        var cm = [];
-        var cp = [];
-        var a = {};
-        var w = {};
-        var n = {};
-
-        Object.keys(state.checkedStops).forEach(function (k) { if (state.checkedStops[k]) cs.push(k); });
-        Object.keys(state.checkedDayItems).forEach(function (k) { if (state.checkedDayItems[k]) cd.push(k); });
-        Object.keys(state.checkedMaster).forEach(function (k) { if (state.checkedMaster[k]) cm.push(k); });
-        Object.keys(state.checkedPacking).forEach(function (k) { if (state.checkedPacking[k]) cp.push(k); });
-        Object.keys(state.actuals).forEach(function (k) {
-          var v = String(state.actuals[k] || '').trim();
-          if (v !== '') a[k] = v;
-        });
-        Object.keys(state.wallet).forEach(function (k) {
-          var v = String(state.wallet[k] || '').trim();
-          if (v !== '') w[k] = v;
-        });
-        Object.keys(state.stopNotes).forEach(function (k) {
-          var v = String(state.stopNotes[k] || '').trim();
-          if (v !== '') n[k] = v;
-        });
-
-        return {
-          v: 2,
-          t: state.atollTier,
-          cap: getBudgetCap(),
-          b: state.islandCashBuffer,
-          cs: cs,
-          cd: cd,
-          cm: cm,
-          cp: cp,
-          a: a,
-          w: w,
-          p: state.paymentModes,
-          n: n,
-          u: state.customStops,
-          pk: state.customPacking || []
-        };
-      }
-
-      function encodeSyncCode() {
-        var jsonStr = JSON.stringify(buildSyncDeltaPayload());
-        var rawBytes = new TextEncoder().encode(jsonStr);
-
-        if (typeof CompressionStream === 'function') {
-          try {
-            var stream = new Blob([rawBytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-            return new Response(stream).arrayBuffer().then(function (buf) {
-              return 'HONEYMOON27-z1_' + bytesToBase64Url(new Uint8Array(buf));
-            }).catch(function () {
-              return 'HONEYMOON27-u1_' + bytesToBase64Url(rawBytes);
-            });
-          } catch (_) {
-            return Promise.resolve('HONEYMOON27-u1_' + bytesToBase64Url(rawBytes));
-          }
-        }
-        return Promise.resolve('HONEYMOON27-u1_' + bytesToBase64Url(rawBytes));
-      }
-
-
-      function validateDecodedSyncObject(obj) {
-        if (!obj || typeof obj !== 'object') throw new Error('Invalid sync payload');
-        var cs = Array.isArray(obj.cs) ? obj.cs.map(String) : [];
-        var cd = Array.isArray(obj.cd) ? obj.cd.map(String) : [];
-        var cm = Array.isArray(obj.cm) ? obj.cm.map(String) : [];
-        var cp = Array.isArray(obj.cp) ? obj.cp.map(String) : [];
-        var a = {};
-        if (obj.a && typeof obj.a === 'object') {
-          Object.keys(obj.a).forEach(function (k) {
-            var cleaned = String(obj.a[k] || '').replace(/[^0-9]/g, '');
-            if (cleaned !== '') a[k] = cleaned;
-          });
-        }
-        var w = {};
-        if (obj.w && typeof obj.w === 'object') {
-          Object.keys(obj.w).forEach(function (k) {
-            var val = String(obj.w[k] || '').trim().slice(0, 240);
-            if (val !== '') w[k] = val;
-          });
-        }
-        var u = Array.isArray(obj.u) ? obj.u.map(sanitizeCustomStop).filter(Boolean) : [];
-        var pk = sanitizeCustomPacking(obj.pk);
-        var p = sanitizePaymentModes(obj.p);
-        var n = sanitizeStopNotes(obj.n);
-        var tier = obj.t === 'thinnakara' ? 'thinnakara' : 'bangaram';
-        var cap = obj.cap !== undefined ? sanitizeBudgetCap(obj.cap) : DEFAULT_BUDGET_CAP;
-        var buf = obj.b !== undefined && obj.b !== null ? String(obj.b).replace(/[^0-9]/g, '') : '3500';
-        return { v: 2, t: tier, cap: cap, b: buf, cs: cs, cd: cd, cm: cm, cp: cp, a: a, w: w, p: p, n: n, u: u, pk: pk };
-      }
-
-      function decodeSyncCode(rawInput) {
-        var token = extractCodeToken(rawInput);
-        if (!token) return Promise.reject(new Error('Empty sync code'));
-
-        if (token.indexOf('z1_') === 0) {
-          if (typeof DecompressionStream !== 'function') {
-            return Promise.reject(new Error('Compressed sync code not supported in this browser'));
-          }
-          try {
-            var compressedBytes = base64UrlToBytes(token.slice(3));
-            var stream = new Blob([compressedBytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-            return new Response(stream).text().then(function (txt) {
-              return validateDecodedSyncObject(JSON.parse(txt));
-            });
-          } catch (err) {
-            return Promise.reject(err);
-          }
-        }
-
-        if (token.indexOf('u1_') === 0) {
-          try {
-            var rawBytes = base64UrlToBytes(token.slice(3));
-            var txt = new TextDecoder().decode(rawBytes);
-            return Promise.resolve(validateDecodedSyncObject(JSON.parse(txt)));
-          } catch (err) {
-            return Promise.reject(err);
-          }
-        }
-
-        return Promise.reject(new Error('Unrecognized sync code format'));
-      }
-
-      function showSyncPreviewBanner(payload) {
-        pendingSyncPayload = payload;
-        var banner = document.getElementById('sync-incoming-banner');
-        var summary = document.getElementById('sync-incoming-summary');
-        if (!banner || !summary) return;
-
-        var checkedTotal = payload.cs.length + payload.cd.length + payload.cm.length + payload.cp.length;
-        var actualCount = Object.keys(payload.a).length;
-        var walletCount = Object.keys(payload.w).length;
-        var notesCount = Object.keys(payload.n || {}).length;
-        var customCount = payload.u.length;
-        var customPackCount = (payload.pk || []).length;
-
-        summary.textContent =
-          checkedTotal + ' checked · ' +
-          actualCount + ' Actual ₹ · ' +
-          walletCount + ' wallet · ' +
-          (notesCount ? notesCount + ' notes · ' : '') +
-          (customPackCount ? customPackCount + ' custom packing · ' : '') +
-          customCount + ' custom stops · ' +
-          (payload.t === 'thinnakara' ? 'Thinnakara Tent' : 'Bangaram Cottage');
-
-        banner.classList.add('is-visible');
-        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-
-      function clearSyncUrlHash() {
-        try {
-          if (window.location.hash && window.location.hash.indexOf('#sync=') === 0) {
-            window.history.replaceState(null, '', window.location.pathname + window.location.search);
-          }
-        } catch (_) {
-          /* Ignore history restrictions in sandboxed environments */
-        }
-      }
-
-      function dismissSyncBanner() {
-        pendingSyncPayload = null;
-        var banner = document.getElementById('sync-incoming-banner');
-        if (banner) banner.classList.remove('is-visible');
-        clearSyncUrlHash();
-      }
-
-      function applyPendingSync(mode) {
-        if (!pendingSyncPayload) return;
-        captureUndoSnapshot(mode === 'replace' ? 'replace sync' : 'merge sync');
-        var p = pendingSyncPayload;
-
-        if (mode === 'replace') {
-          state.atollTier = p.t;
-          state.budgetCap = p.cap;
-          state.islandCashBuffer = p.b;
-          state.checkedStops = {};
-          state.checkedDayItems = {};
-          state.checkedMaster = {};
-          state.checkedPacking = {};
-          p.cs.forEach(function (id) { state.checkedStops[id] = true; });
-          p.cd.forEach(function (id) { state.checkedDayItems[id] = true; });
-          p.cm.forEach(function (id) { state.checkedMaster[id] = true; });
-          p.cp.forEach(function (id) { state.checkedPacking[id] = true; });
-          state.actuals = Object.assign({}, p.a);
-          state.wallet = Object.assign({}, p.w);
-          state.paymentModes = Object.assign({}, p.p);
-          state.stopNotes = Object.assign({}, p.n);
-          state.customStops = p.u.slice();
-          state.customPacking = (p.pk || []).slice();
-        } else {
-          /* Merge (Recommended): union checks, adopt non-empty wallet/actuals/notes/payment overrides, merge custom stops & packing by id */
-          state.atollTier = p.t;
-          if (p.cap && p.cap !== DEFAULT_BUDGET_CAP) state.budgetCap = p.cap;
-          if (p.b !== '') state.islandCashBuffer = p.b;
-          p.cs.forEach(function (id) { state.checkedStops[id] = true; });
-          p.cd.forEach(function (id) { state.checkedDayItems[id] = true; });
-          p.cm.forEach(function (id) { state.checkedMaster[id] = true; });
-          p.cp.forEach(function (id) { state.checkedPacking[id] = true; });
-          Object.keys(p.a).forEach(function (k) { state.actuals[k] = p.a[k]; });
-          Object.keys(p.w).forEach(function (k) { state.wallet[k] = p.w[k]; });
-          Object.keys(p.p).forEach(function (k) { state.paymentModes[k] = p.p[k]; });
-          Object.keys(p.n || {}).forEach(function (k) { state.stopNotes[k] = p.n[k]; });
-
-          var existingById = {};
-          for (var i = 0; i < state.customStops.length; i++) {
-            existingById[state.customStops[i].id] = i;
-          }
-          for (var j = 0; j < p.u.length; j++) {
-            var incomingStop = p.u[j];
-            if (existingById[incomingStop.id] !== undefined) {
-              state.customStops[existingById[incomingStop.id]] = incomingStop;
-            } else {
-              state.customStops.push(incomingStop);
-            }
-          }
-
-          var existingPackIds = {};
-          for (var pi = 0; pi < (state.customPacking || []).length; pi++) {
-            existingPackIds[state.customPacking[pi].id] = true;
-          }
-          for (var pj = 0; pj < (p.pk || []).length; pj++) {
-            if (!existingPackIds[p.pk[pj].id]) {
-              state.customPacking.push(p.pk[pj]);
-              existingPackIds[p.pk[pj].id] = true;
-            }
-          }
-        }
-
-        saveState();
-        dismissSyncBanner();
-
-        /* Close import drawer if open */
-        var drawer = document.getElementById('sync-import-drawer');
-        var drawerBtn = document.getElementById('btn-toggle-import-sync');
-        var codeBox = document.getElementById('sync-code-input');
-        if (drawer) {
-          drawer.classList.remove('is-open');
-          drawer.setAttribute('aria-hidden', 'true');
-        }
-        if (drawerBtn) drawerBtn.setAttribute('aria-expanded', 'false');
-        if (codeBox) codeBox.value = '';
-
-        /* Refresh dynamic containers & sync all UI */
-        refreshEntireUIFromState(false);
-
-        showToast(
-          mode === 'replace' ? 'Replaced trip data from sync update.' : 'Merged partner updates seamlessly.',
-          { undoable: true }
-        );
-      }
-
-      function checkIncomingHashSync() {
-        var hash = window.location.hash || '';
-        if (hash.indexOf('#sync=') !== 0) return;
-        decodeSyncCode(hash)
-          .then(function (payload) {
-            showSyncPreviewBanner(payload);
-          })
-          .catch(function () {
-            showToast('Sync link could not be read — please ask for a fresh link.');
-            clearSyncUrlHash();
-          });
       }
 
       /* ---------- DOM Builders ---------- */
@@ -1089,7 +818,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
                   '<span class="sep" aria-hidden="true">·</span>' +
                   '<span>' + escapeHtml(d.region) + '</span>' +
                 '</p>' +
-                '<h2 class="day-title">' + escapeHtml(d.title) + '</h2>' +
+                '<h2 class="day-title">' + escapeHtml(d.title.indexOf(': ') !== -1 ? ('Day ' + d.day + ' · ' + d.title.split(': ').slice(1).join(': ')) : d.title) + '</h2>' +
               '</div>' +
               '<div class="day-header-right">' +
                 '<div class="day-metrics">' +
@@ -1192,37 +921,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
               '</div>' +
             '</div>';
 
-          /* Dedicated Checklist for Day X */
-          html +=
-            '<div class="day-checklist-card" id="day-checklist-' + d.day + '">' +
-              '<div class="checklist-head">' +
-                '<h3 class="checklist-title">Checklist for Day ' + d.day + '</h3>' +
-                '<div class="checklist-head-right">' +
-                  '<span class="checklist-progress tabular" data-day-checklist-count="' + d.day + '">0/' + d.checklist.length + ' done</span>' +
-                  
-                '</div>' +
-              '</div>' +
-              '<ul class="checklist-items">';
-
-          var dayCheckBoxSvg = '<span class="check-box" aria-hidden="true"><svg class="check-svg" viewBox="0 0 24 24"><path class="check-path" d="M5 12.5L10 17.2L19 7.2"></path></svg></span>';
-          for (var c = 0; c < d.checklist.length; c++) {
-            var ci = d.checklist[c];
-            html +=
-              '<li>' +
-                '<label class="checklist-item" data-checklist-row="' + ci.id + '">' +
-                  '<span class="check-hit">' +
-                    '<input type="checkbox" data-check-type="day-item" data-item-id="' + ci.id + '" data-day="' + d.day + '" />' +
-                    dayCheckBoxSvg +
-                  '</span>' +
-                  '<span class="checklist-item-text">' + escapeHtml(ci.text) + '</span>' +
-                '</label>' +
-              '</li>';
-          }
-
-          html +=
-              '</ul>' +
-            '</div>';
-
           /* Previous / Next Day Full-Width Buttons */
           var prevDisabled = d.day === 1 ? ' disabled' : '';
           var nextDisabled = d.day === 8 ? ' disabled' : '';
@@ -1293,59 +991,202 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
       }
 
       var CHECK_BOX_SVG = '<span class="check-box" aria-hidden="true"><svg class="check-svg" viewBox="0 0 24 24"><path class="check-path" d="M5 12.5L10 17.2L19 7.2"></path></svg></span>';
+      var activeChecklistPhase = 'pre';
 
-      function renderMasterChecklist() {
-        var container = document.getElementById('master-checklist-list');
-        var html = '';
-        for (var i = 0; i < MASTER_CHECKLIST.length; i++) {
-          var item = MASTER_CHECKLIST[i];
-          html +=
-            '<li>' +
-              '<label class="checklist-item" data-master-row="' + item.id + '">' +
-                '<span class="check-hit">' +
-                  '<input type="checkbox" data-check-type="master" data-item-id="' + item.id + '" />' +
-                  CHECK_BOX_SVG +
-                '</span>' +
-                '<span class="checklist-item-text">' + escapeHtml(item.text) + '</span>' +
-              '</label>' +
-            '</li>';
+      function getDefaultChecklistPhase() {
+        var info = getTripClockInfo();
+        if (info.phase === 'after') return 'end';
+        if (info.phase === 'during' && info.todayDay) {
+          return info.todayDay >= 7 ? 'end' : 'mid';
         }
-        container.innerHTML = html;
+        return 'pre';
       }
 
-      function renderPackingChecklist() {
-        var container = document.getElementById('packing-checklist-list');
-        if (!container) return;
+      function getPhaseObj(phaseId) {
+        for (var i = 0; i < PHASE_CHECKLISTS.length; i++) {
+          if (PHASE_CHECKLISTS[i].id === phaseId) return PHASE_CHECKLISTS[i];
+        }
+        return PHASE_CHECKLISTS[0];
+      }
+
+      function isChecklistItemChecked(item) {
+        if (!item) return false;
+        if (item.checkType === 'master') return Boolean(state.checkedMaster && state.checkedMaster[item.id]);
+        if (item.checkType === 'day-item') return Boolean(state.checkedDayItems && state.checkedDayItems[item.id]);
+        return Boolean(state.checkedPacking && state.checkedPacking[item.id]);
+      }
+
+      function getCustomItemsForPhase(phaseId) {
+        var all = state.customPacking || [];
+        var out = [];
+        for (var i = 0; i < all.length; i++) {
+          var p = all[i].phase === 'mid' || all[i].phase === 'end' ? all[i].phase : 'pre';
+          if (p === phaseId) out.push(all[i]);
+        }
+        return out;
+      }
+
+      function getPhaseCounts(phaseId) {
+        var phase = getPhaseObj(phaseId);
+        var total = 0;
+        var done = 0;
+        for (var g = 0; g < phase.groups.length; g++) {
+          var items = phase.groups[g].items;
+          for (var j = 0; j < items.length; j++) {
+            total++;
+            if (isChecklistItemChecked(items[j])) done++;
+          }
+        }
+        var customItems = getCustomItemsForPhase(phaseId);
+        for (var c = 0; c < customItems.length; c++) {
+          total++;
+          if (state.checkedPacking && state.checkedPacking[customItems[c].id]) done++;
+        }
+        return { done: done, total: total };
+      }
+
+      function renderPhaseChecklist() {
+        var tabsEl = document.getElementById('phase-checklist-tabs');
+        var bodyEl = document.getElementById('phase-checklist-body');
+        var subEl = document.getElementById('phase-checklist-subtitle');
+        var inputEl = document.getElementById('packing-add-input');
+        var mileEl = document.getElementById('pre-trip-milestone-line');
+        var activePhase = getPhaseObj(activeChecklistPhase);
+
+        if (subEl) subEl.textContent = activePhase.subtitle;
+        if (inputEl) inputEl.placeholder = 'Add an item to ' + activePhase.label + '…';
+
+        if (mileEl) {
+          if (activePhase.id === 'pre') {
+            var todayIso = getLocalDateKey(new Date());
+            var nextM = null;
+            for (var mi = 0; mi < TRIP_CONFIG.milestones.length; mi++) {
+              if (TRIP_CONFIG.milestones[mi].date >= todayIso) {
+                nextM = TRIP_CONFIG.milestones[mi];
+                break;
+              }
+            }
+            mileEl.textContent = nextM ? ('Next deadline: ' + nextM.date + ' · ' + nextM.label) : '';
+          } else {
+            mileEl.textContent = '';
+          }
+        }
+
+        if (tabsEl) {
+          tabsEl.innerHTML = PHASE_CHECKLISTS.map(function (ph) {
+            var counts = getPhaseCounts(ph.id);
+            var isAct = ph.id === activeChecklistPhase;
+            return (
+              '<button type="button" role="tab" class="phase-tab-btn' + (isAct ? ' is-active' : '') + '" ' +
+                'data-action="select-checklist-phase" data-phase="' + ph.id + '" ' +
+                'aria-selected="' + (isAct ? 'true' : 'false') + '">' +
+                '<span>' + escapeHtml(ph.label) + '</span>' +
+                '<span class="phase-tab-count tabular" data-phase-count="' + ph.id + '">' + counts.done + '/' + counts.total + '</span>' +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        if (!bodyEl) return;
         var html = '';
-        for (var i = 0; i < PACKING_CHECKLIST.length; i++) {
-          var item = PACKING_CHECKLIST[i];
-          html +=
-            '<li>' +
-              '<label class="checklist-item" data-packing-row="' + item.id + '">' +
-                '<span class="check-hit">' +
-                  '<input type="checkbox" data-check-type="packing" data-item-id="' + item.id + '" />' +
-                  CHECK_BOX_SVG +
-                '</span>' +
-                '<span class="checklist-item-text">' + escapeHtml(item.text) + '</span>' +
-              '</label>' +
-            '</li>';
+        for (var g = 0; g < activePhase.groups.length; g++) {
+          var group = activePhase.groups[g];
+          html += '<div class="phase-group">';
+          if (activePhase.groups.length > 1) {
+            html += '<h3 class="phase-group-title">' + escapeHtml(group.label) + '</h3>';
+          }
+          html += '<ul class="checklist-items">';
+          for (var j = 0; j < group.items.length; j++) {
+            var item = group.items[j];
+            var checked = isChecklistItemChecked(item);
+            html +=
+              '<li>' +
+                '<label class="checklist-item' + (checked ? ' is-done' : '') + '" data-phase-row="' + item.id + '">' +
+                  '<span class="check-hit">' +
+                    '<input type="checkbox" data-check-type="' + item.checkType + '" data-item-id="' + item.id + '"' + (checked ? ' checked' : '') + ' />' +
+                    CHECK_BOX_SVG +
+                  '</span>' +
+                  '<span class="checklist-item-text">' + escapeHtml(item.text) + '</span>' +
+                '</label>' +
+              '</li>';
+          }
+          html += '</ul></div>';
         }
-        var customItems = state.customPacking || [];
-        for (var j = 0; j < customItems.length; j++) {
-          var cItem = customItems[j];
-          html +=
-            '<li class="packing-item-row">' +
-              '<label class="checklist-item" data-packing-row="' + cItem.id + '">' +
-                '<span class="check-hit">' +
-                  '<input type="checkbox" data-check-type="packing" data-item-id="' + cItem.id + '" />' +
-                  CHECK_BOX_SVG +
-                '</span>' +
-                '<span class="checklist-item-text">' + escapeHtml(cItem.text) + '</span>' +
-              '</label>' +
-              '<button type="button" class="packing-remove-btn no-print" data-action="remove-custom-packing" data-item-id="' + cItem.id + '" aria-label="Remove ' + escapeHtml(cItem.text) + '">Remove</button>' +
-            '</li>';
+
+        var customItems = getCustomItemsForPhase(activeChecklistPhase);
+        if (customItems.length > 0) {
+          html += '<div class="phase-group">';
+          html += '<h3 class="phase-group-title">Added by You</h3>';
+          html += '<ul class="checklist-items">';
+          for (var c = 0; c < customItems.length; c++) {
+            var cItem = customItems[c];
+            var cChecked = Boolean(state.checkedPacking && state.checkedPacking[cItem.id]);
+            html +=
+              '<li class="packing-item-row">' +
+                '<label class="checklist-item' + (cChecked ? ' is-done' : '') + '" data-phase-row="' + cItem.id + '">' +
+                  '<span class="check-hit">' +
+                    '<input type="checkbox" data-check-type="packing" data-item-id="' + cItem.id + '"' + (cChecked ? ' checked' : '') + ' />' +
+                    CHECK_BOX_SVG +
+                  '</span>' +
+                  '<span class="checklist-item-text">' + escapeHtml(cItem.text) + '</span>' +
+                '</label>' +
+                '<button type="button" class="packing-remove-btn no-print" data-action="remove-custom-packing" data-item-id="' + cItem.id + '" aria-label="Remove ' + escapeHtml(cItem.text) + '">Remove</button>' +
+              '</li>';
+          }
+          html += '</ul></div>';
         }
-        container.innerHTML = html;
+        bodyEl.innerHTML = html;
+        syncPhaseChecklistProgressUI();
+      }
+
+      function syncPhaseChecklistProgressUI() {
+        var totalAll = 0;
+        var doneAll = 0;
+        for (var i = 0; i < PHASE_CHECKLISTS.length; i++) {
+          var ph = PHASE_CHECKLISTS[i];
+          var counts = getPhaseCounts(ph.id);
+          totalAll += counts.total;
+          doneAll += counts.done;
+          var countSpan = document.querySelector('[data-phase-count="' + ph.id + '"]');
+          if (countSpan) countSpan.textContent = counts.done + '/' + counts.total;
+        }
+        var totalBadge = document.getElementById('total-checklist-badge');
+        if (totalBadge) totalBadge.textContent = doneAll + '/' + totalAll;
+        var barEl = document.getElementById('checklist-bar-fill');
+        if (barEl) {
+          var ratio = totalAll > 0 ? Math.min(1, Math.max(0, doneAll / totalAll)) : 0;
+          barEl.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        }
+
+        var activePhase = getPhaseObj(activeChecklistPhase);
+        var itemsToSync = [];
+        for (var g = 0; g < activePhase.groups.length; g++) {
+          itemsToSync = itemsToSync.concat(activePhase.groups[g].items);
+        }
+        var customItems = getCustomItemsForPhase(activeChecklistPhase);
+        for (var c = 0; c < customItems.length; c++) {
+          itemsToSync.push({ id: customItems[c].id, checkType: 'packing' });
+        }
+        for (var k = 0; k < itemsToSync.length; k++) {
+          var it = itemsToSync[k];
+          var isDone = isChecklistItemChecked(it);
+          var row = document.querySelector('[data-phase-row="' + it.id + '"]');
+          if (row) {
+            row.classList.toggle('is-done', isDone);
+            var cb = row.querySelector('input[type="checkbox"]');
+            if (cb) cb.checked = isDone;
+          }
+        }
+      }
+
+      function syncWalletEmptyState() {
+        var emptyEl = document.getElementById('wallet-empty-state');
+        var summaryEl = document.getElementById('wallet-summary-list');
+        var vaultCard = document.getElementById('doc-vault-card');
+        if (!emptyEl) return;
+        var hasSummary = Boolean(summaryEl && summaryEl.children && summaryEl.children.length > 0);
+        var hasFiles = Boolean(vaultCard && !vaultCard.classList.contains('is-empty'));
+        emptyEl.classList.toggle('is-hidden', hasSummary || hasFiles);
       }
 
       function renderCategoryBreakdown() {
@@ -1471,11 +1312,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           btn.classList.remove('is-wind-choppy');
           text.textContent = CLIMATE_MODES[region];
         }
-
-        var toolsClimateSub = document.getElementById('tools-climate-sub');
-        if (toolsClimateSub) {
-          toolsClimateSub.textContent = text.textContent;
-        }
       }
 
       function syncTabsUI() {
@@ -1497,10 +1333,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           if (panel) {
             panel.classList.toggle('is-active', isActive);
           }
-        }
-        var fabLog = document.getElementById('mobile-fab-log');
-        if (fabLog) {
-          fabLog.classList.toggle('is-hidden', state.activeTab === 'assistant');
         }
         syncTablistRoving(document.querySelector('.main-tabs'));
         syncTablistRoving(document.querySelector('.mobile-bottom-nav'));
@@ -1594,15 +1426,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         btn.setAttribute('aria-expanded', state.protocolOpen ? 'true' : 'false');
         body.classList.toggle('is-open', state.protocolOpen);
         body.setAttribute('aria-hidden', state.protocolOpen ? 'false' : 'true');
-      }
-
-      function syncPackingUI() {
-        var btn = document.getElementById('packing-toggle');
-        var body = document.getElementById('packing-body');
-        if (!btn || !body) return;
-        btn.setAttribute('aria-expanded', state.packingOpen ? 'true' : 'false');
-        body.classList.toggle('is-open', state.packingOpen);
-        body.setAttribute('aria-hidden', state.packingOpen ? 'false' : 'true');
       }
 
       function stopMatchesSearch(s, d, qLower) {
@@ -1753,9 +1576,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           }
         }
 
-        syncJumpChecklistButton();
         syncFilterToggleLabel();
-        syncAllUpNextCards();
         syncTripClockUI();
       }
 
@@ -1771,80 +1592,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         labelEl.textContent = activeCount > 0
           ? ('Search & Filter · ' + activeCount)
           : 'Search & Filter';
-      }
-
-      function renderUpNextCard(dayNum) {
-        var cardEl = document.getElementById('up-next-card-' + dayNum);
-        if (!cardEl) return;
-        var isSearching = String(searchQuery || '').trim().length > 0;
-        if (isSearching) {
-          cardEl.style.display = 'none';
-          return;
-        }
-        cardEl.style.display = '';
-
-        var dayStops = getStopsForDay(dayNum);
-        var nextStop = null;
-        for (var i = 0; i < dayStops.length; i++) {
-          if (!state.checkedStops[dayStops[i].id]) {
-            nextStop = dayStops[i];
-            break;
-          }
-        }
-
-        if (!nextStop) {
-          cardEl.classList.add('is-complete');
-          var nextDayBtn = dayNum < 8
-            ? '<button type="button" class="btn btn-teal" data-action="up-next-next-day" data-day="' + (dayNum + 1) + '">Continue to Day ' + (dayNum + 1) + '</button>'
-            : '';
-          cardEl.innerHTML =
-            '<div class="up-next-copy">' +
-              '<p class="up-next-kicker">Day ' + dayNum + ' Complete</p>' +
-              '<h3 class="up-next-title">All ' + dayStops.length + ' stops checked off</h3>' +
-              '<p class="up-next-hint">Everything planned for today is complete. Relax or log any final bills below.</p>' +
-            '</div>' +
-            (nextDayBtn ? '<div class="up-next-actions">' + nextDayBtn + '</div>' : '');
-          return;
-        }
-
-        cardEl.classList.remove('is-complete');
-        var primaryQuery = nextStop.isCustom
-          ? (nextStop.mapQuery || nextStop.title)
-          : ((nextStop.maps && nextStop.maps[0] && nextStop.maps[0].query) || nextStop.title);
-        var hintText = (nextStop.highlights && nextStop.highlights[0]) ? nextStop.highlights[0] : nextStop.desc;
-        cardEl.innerHTML =
-          '<div class="up-next-copy">' +
-            '<p class="up-next-kicker">' +
-              '<span>Up Next</span>' +
-              '<span aria-hidden="true">·</span>' +
-              '<span>' + escapeHtml(nextStop.slot) + '</span>' +
-              '<span aria-hidden="true">·</span>' +
-              '<span class="tabular">' + escapeHtml(nextStop.time) + '</span>' +
-            '</p>' +
-            '<h3 class="up-next-title">' + escapeHtml(nextStop.title) + '</h3>' +
-            '<p class="up-next-hint">' + escapeHtml(hintText) + '</p>' +
-          '</div>' +
-          '<div class="up-next-actions">' +
-            '<a class="btn" href="' + escapeHtml(mapsUrl(primaryQuery)) + '" target="_blank" rel="noopener noreferrer">Navigate</a>' +
-            '<button type="button" class="btn btn-teal" data-action="up-next-done" data-item-id="' + escapeHtml(nextStop.id) + '" data-day="' + dayNum + '">Mark Done</button>' +
-          '</div>';
-      }
-
-      function syncAllUpNextCards() {
-        for (var i = 0; i < DAYS.length; i++) {
-          renderUpNextCard(DAYS[i].day);
-        }
-      }
-
-      function syncJumpChecklistButton() {
-        var btn = document.getElementById('btn-jump-checklist');
-        if (!btn) return;
-        var targetDay = DAYS[state.activeDay - 1] || DAYS[0];
-        var done = 0;
-        for (var i = 0; i < targetDay.checklist.length; i++) {
-          if (state.checkedDayItems[targetDay.checklist[i].id]) done++;
-        }
-        btn.textContent = 'Day ' + targetDay.day + ' Checklist (' + done + '/' + targetDay.checklist.length + ')';
       }
 
       function syncAllCheckboxesUI() {
@@ -1872,37 +1619,10 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           }
           var dayStopsEl = document.querySelector('[data-day-stops-done="' + d.day + '"]');
           if (dayStopsEl) dayStopsEl.textContent = dayStopsDone + '/' + dayStops.length;
-          var dayStopsResetBtn = document.querySelector('[data-action="reset-day-stops"][data-day="' + d.day + '"]');
-          if (dayStopsResetBtn) {
-            dayStopsResetBtn.disabled = dayStopsDone === 0;
-            if (dayStopsDone === 0) disarmResetButton(dayStopsResetBtn);
-          }
-
-          var dayCheckDone = 0;
-          for (var c = 0; c < d.checklist.length; c++) {
-            var ci = d.checklist[c];
-            var ciChecked = Boolean(state.checkedDayItems[ci.id]);
-            if (ciChecked) dayCheckDone++;
-            var row = document.querySelector('[data-checklist-row="' + ci.id + '"]');
-            if (row) {
-              row.classList.toggle('is-done', ciChecked);
-              var ccb = row.querySelector('input[type="checkbox"]');
-              if (ccb) ccb.checked = ciChecked;
-            }
-          }
-          var dayCheckEl = document.querySelector('[data-day-checklist-count="' + d.day + '"]');
-          if (dayCheckEl) dayCheckEl.textContent = dayCheckDone + '/' + d.checklist.length + ' done';
-          var dayResetBtn = document.querySelector('[data-action="reset-day-checklist"][data-day="' + d.day + '"]');
-          if (dayResetBtn) {
-            dayResetBtn.disabled = dayCheckDone === 0;
-            if (dayCheckDone === 0) disarmResetButton(dayResetBtn);
-          }
 
           var dayProgressFill = document.querySelector('[data-day-progress-fill="' + d.day + '"]');
           if (dayProgressFill) {
-            var dayTotalItems = dayStops.length + d.checklist.length;
-            var dayDoneItems = dayStopsDone + dayCheckDone;
-            var dayRatio = dayTotalItems > 0 ? Math.min(1, Math.max(0, dayDoneItems / dayTotalItems)) : 0;
+            var dayRatio = dayStops.length > 0 ? Math.min(1, Math.max(0, dayStopsDone / dayStops.length)) : 0;
             dayProgressFill.style.transform = 'scaleX(' + dayRatio.toFixed(4) + ')';
           }
         }
@@ -1911,55 +1631,8 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         if (tabItinCount) tabItinCount.textContent = totalStopsDone + '/' + totalStops;
         var mobileItinCount = document.getElementById('mobile-tab-itinerary-count');
         if (mobileItinCount) mobileItinCount.textContent = totalStopsDone + '/' + totalStops;
-        syncAllUpNextCards();
 
-        var masterDone = 0;
-        for (var m = 0; m < MASTER_CHECKLIST.length; m++) {
-          var mi = MASTER_CHECKLIST[m];
-          var mChecked = Boolean(state.checkedMaster[mi.id]);
-          if (mChecked) masterDone++;
-          var mRow = document.querySelector('[data-master-row="' + mi.id + '"]');
-          if (mRow) {
-            mRow.classList.toggle('is-done', mChecked);
-            var mcb = mRow.querySelector('input[type="checkbox"]');
-            if (mcb) mcb.checked = mChecked;
-          }
-        }
-        var masterProg = document.getElementById('master-checklist-progress');
-        if (masterProg) masterProg.textContent = masterDone + '/' + MASTER_CHECKLIST.length + ' completed';
-        var masterResetBtn = document.getElementById('btn-reset-master-checklist');
-        if (masterResetBtn) {
-          masterResetBtn.disabled = masterDone === 0;
-          if (masterDone === 0) disarmResetButton(masterResetBtn);
-        }
-
-        var allPacking = getAllPackingItems();
-        var packingDone = 0;
-        for (var pk = 0; pk < allPacking.length; pk++) {
-          var pki = allPacking[pk];
-          var pkChecked = Boolean(state.checkedPacking[pki.id]);
-          if (pkChecked) packingDone++;
-          var pkRow = document.querySelector('[data-packing-row="' + pki.id + '"]');
-          if (pkRow) {
-            pkRow.classList.toggle('is-done', pkChecked);
-            var pkcb = pkRow.querySelector('input[type="checkbox"]');
-            if (pkcb) pkcb.checked = pkChecked;
-          }
-        }
-        var packingCountEl = document.getElementById('packing-count-pill');
-        if (packingCountEl) packingCountEl.textContent = packingDone + '/' + allPacking.length + ' packed';
-        var packingBarEl = document.getElementById('packing-bar-fill');
-        if (packingBarEl) {
-          var pkRatio = allPacking.length > 0 ? Math.min(1, Math.max(0, packingDone / allPacking.length)) : 0;
-          packingBarEl.style.transform = 'scaleX(' + pkRatio.toFixed(4) + ')';
-        }
-        var packingResetBtn = document.getElementById('btn-reset-packing');
-        if (packingResetBtn) {
-          packingResetBtn.disabled = packingDone === 0;
-          if (packingDone === 0) disarmResetButton(packingResetBtn);
-        }
-
-        syncJumpChecklistButton();
+        syncPhaseChecklistProgressUI();
       }
 
       function disarmResetButton(btn) {
@@ -2214,56 +1887,21 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           chartEl.innerHTML = renderDailySpendChartSvg(chartBars);
         }
 
-        /* Update Wallet Readiness Badge & Trip Readiness Card */
         var allWalletKeys = WALLET_FIELDS.concat(EMERGENCY_FIELDS);
-        var filledWallet = allWalletKeys.filter(function (f) {
-          return String((state.wallet && state.wallet[f.key]) || '').trim().length > 0;
-        }).length;
-        var walletBadge = document.getElementById('wallet-ready-badge');
-        if (walletBadge) {
-          walletBadge.textContent = filledWallet + '/' + allWalletKeys.length + ' ready';
-        }
-
-        var pnrKeys = ['pnr_del_gox', 'pnr_gox_agx', 'pnr_return'];
-        var pnrCount = pnrKeys.filter(function (k) {
-          return String((state.wallet && state.wallet[k]) || '').trim().length > 0;
-        }).length;
-        var permitSaved = String((state.wallet && state.wallet.permit_number) || '').trim().length > 0;
-        var packList = getAllPackingItems();
-        var packedCnt = packList.filter(function (p) { return Boolean(state.checkedPacking[p.id]); }).length;
-
-        var rPnr = document.getElementById('readiness-pnrs-val');
-        var rPnrBox = document.getElementById('readiness-pnrs-box');
-        if (rPnr) rPnr.textContent = pnrCount + '/3';
-        if (rPnrBox) rPnrBox.classList.toggle('is-ready', pnrCount === 3);
-
-        var rPerm = document.getElementById('readiness-permit-val');
-        var rPermBox = document.getElementById('readiness-permit-box');
-        if (rPerm) rPerm.textContent = permitSaved ? 'Saved' : 'Pending';
-        if (rPermBox) rPermBox.classList.toggle('is-ready', permitSaved);
-
-        var rPack = document.getElementById('readiness-packing-val');
-        var rPackBox = document.getElementById('readiness-packing-box');
-        if (rPack) rPack.textContent = packedCnt + '/' + packList.length;
-        if (rPackBox) rPackBox.classList.toggle('is-ready', packList.length > 0 && packedCnt === packList.length);
-
-        var rCash = document.getElementById('readiness-cash-val');
-        if (rCash) rCash.textContent = formatINR(islandCashTotal + cashBufNum);
-
         var heroCapEl = document.getElementById('hero-cap-display');
         if (heroCapEl) heroCapEl.textContent = formatINR(getBudgetCap());
 
         var chartCardEl = document.getElementById('daily-spend-chart-card');
         if (chartCardEl) chartCardEl.classList.toggle('is-hidden', actualTotal <= 0);
 
-        /* Render clean read-friendly Booking Details list */
+        /* Render clean read-friendly Booking Details list (no empty box here — unified empty state handles it) */
         var wSummaryEl = document.getElementById('wallet-summary-list');
         if (wSummaryEl) {
           var filledRows = allWalletKeys.filter(function (f) {
             return String((state.wallet && state.wallet[f.key]) || '').trim().length > 0;
           });
           if (!filledRows.length) {
-            wSummaryEl.innerHTML = '<p class="wallet-summary-empty">No booking details yet — upload a ticket or permit above and we\'ll fill these automatically.</p>';
+            wSummaryEl.innerHTML = '';
           } else {
             wSummaryEl.innerHTML = filledRows.map(function (f) {
               var v = String(state.wallet[f.key] || '').trim();
@@ -2283,26 +1921,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
             }).join('');
           }
         }
-
-        /* Compact 1-line Bookings readiness bar */
-        var bReady = document.getElementById('bookings-readiness-line');
-        if (bReady) {
-          var todayIso = getLocalDateKey(new Date());
-          var nextM = null;
-          for (var mi = 0; mi < TRIP_CONFIG.milestones.length; mi++) {
-            if (TRIP_CONFIG.milestones[mi].date >= todayIso) {
-              nextM = TRIP_CONFIG.milestones[mi];
-              break;
-            }
-          }
-          var parts = [
-            pnrCount + '/3 flight PNRs',
-            permitSaved ? 'Permit saved' : 'Permit pending',
-            packedCnt + '/' + packList.length + ' packed'
-          ];
-          if (nextM) parts.push('Next: ' + nextM.date + ' ' + nextM.label);
-          bReady.textContent = parts.join(' · ');
-        }
+        syncWalletEmptyState();
 
         /* Update sticky mobile daybar */
         var stickyLabel = document.getElementById('mobile-sticky-day-label');
@@ -2804,19 +2423,70 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         }
         var icsText = buildIcsCalendarText(selected);
         downloadFile(icsText, 'Goa-Lakshadweep-Honeymoon-2027.ics', 'text/calendar;charset=utf-8');
+        SafeStorage.set(CAL_EXPORTED_KEY, '1');
+        syncCalAddedBadge();
         setCalendarModalOpen(false);
         showToast('Exported ' + selected.length + ' trip events (.ics) for Apple & Google Calendar.');
+      }
+
+      var CAL_EXPORTED_KEY = 'honeymoon_cal_exported_v1';
+
+      function syncCalAddedBadge() {
+        var badge = document.getElementById('cal-added-badge');
+        if (!badge) return;
+        badge.classList.toggle('is-hidden', SafeStorage.get(CAL_EXPORTED_KEY) !== '1');
+      }
+
+      function buildTripShareSummaryText() {
+        var lines = [
+          TRIP_CONFIG.title + ' (' + TRIP_CONFIG.datesLabel + ')',
+          '',
+          'Flights:'
+        ];
+        lines.push('• Sat Mar 6: DEL → GOX (IndiGo 6E / AIX · 09:00–11:30)');
+        lines.push('• Tue Mar 9: GOX → AGX (FLY91 IC 1702 · 09:15–11:10 · 15 kg + 7 kg limit)');
+        lines.push('• Sat Mar 13: AGX → GOX (FLY91 IC 1703 · 15:25–17:05)');
+        lines.push('• Sat Mar 13: GOX → DEL (IndiGo 6E 2413 · 22:00–00:25+1)');
+
+        var atollName = state.atollTier === 'thinnakara'
+          ? 'Thinnakara Beach Tent (2N)'
+          : 'Bangaram AC Cottage (2N)';
+        lines.push('');
+        lines.push('Stays: North Goa (3N) · Agatti (2N) · ' + atollName);
+
+        var walletLines = [];
+        WALLET_FIELDS.concat(EMERGENCY_FIELDS).forEach(function (f) {
+          var v = String((state.wallet && state.wallet[f.key]) || '').trim();
+          if (v) walletLines.push('• ' + f.label + ': ' + v);
+        });
+        if (walletLines.length) {
+          lines.push('');
+          lines.push('Saved Details:');
+          lines = lines.concat(walletLines);
+        }
+        return lines.join('\n');
+      }
+
+      function shareTripSummary() {
+        var summaryText = buildTripShareSummaryText();
+        if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+          navigator.share({
+            title: TRIP_CONFIG.title,
+            text: summaryText
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyToClipboard(summaryText, 'Trip summary copied to clipboard.');
+          });
+          return;
+        }
+        copyToClipboard(summaryText, 'Trip summary copied to clipboard.');
       }
 
       /* ---------- Trip Assistant (Zero-Cost Gemini Backend) ---------- */
       var aiReceiptData = null;
       var aiPendingExpense = null;
-      var aiWalletDocData = null;
       var aiPendingWalletScan = null;
-      var aiConciergeSuggestions = [];
-      var aiRecapStyle = 'journal';
-      var aiLastRecapText = '';
-      var aiBusy = { expense: false, walletScan: false, concierge: false, recap: false };
+      var aiBusy = { expense: false, walletScan: false };
 
       function setAiStatus(elId, msg, isError) {
         var el = document.getElementById(elId);
@@ -2962,68 +2632,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           projectedTotal: projectedTotal,
           remainingBuffer: cap - projectedTotal,
           islandCashNeeded: islandCashBase + (cashBuf !== null ? cashBuf : 0)
-        };
-      }
-
-      function buildAiTripContext(scopeFilter) {
-        /* Privacy rule: state.wallet (PNRs, permit numbers, emergency contacts) is intentionally omitted */
-        var budget = buildAiBudgetSnapshot();
-        var completedStops = [];
-        var remainingStops = [];
-        var notes = [];
-        var customStopsSummary = [];
-        var minDay = scopeFilter === 'lakshadweep' ? 4 : 1;
-        var maxDay = scopeFilter === 'goa' ? 3 : 8;
-
-        for (var dIdx = 0; dIdx < DAYS.length; dIdx++) {
-          var d = DAYS[dIdx];
-          if (d.day < minDay || d.day > maxDay) continue;
-          var dayStops = getStopsForDay(d.day);
-          for (var sIdx = 0; sIdx < dayStops.length; sIdx++) {
-            var s = dayStops[sIdx];
-            var actualVal = parseActualValue(state.actuals[s.id]);
-            var stopSummary = 'Day ' + d.day + ' (' + s.slot + '): ' + s.title + (actualVal !== null ? ' [Actual ₹' + actualVal + ']' : '');
-            if (state.checkedStops[s.id]) {
-              completedStops.push(stopSummary);
-            } else {
-              remainingStops.push(stopSummary);
-            }
-            if (state.stopNotes && state.stopNotes[s.id]) {
-              notes.push('Day ' + d.day + ' ' + s.title + ': ' + state.stopNotes[s.id]);
-            }
-            if (s.isCustom) {
-              customStopsSummary.push('Day ' + d.day + ': ' + s.title + ' (' + s.slot + ')');
-            }
-          }
-        }
-
-        var allPack = getAllPackingItems();
-        var packedCount = 0;
-        for (var p = 0; p < allPack.length; p++) {
-          if (state.checkedPacking[allPack[p].id]) packedCount++;
-        }
-
-        return {
-          activeDay: state.activeDay,
-          todayPhase: getTripClockInfo().label.replace(/^\s*·\s*/, ''),
-          atollTier: state.atollTier,
-          budgetCap: budget.budgetCap,
-          estimatedTotal: budget.estimatedTotal,
-          actualLogged: budget.actualLogged,
-          projectedTotal: budget.projectedTotal,
-          remainingBuffer: budget.remainingBuffer,
-          islandCashNeeded: budget.islandCashNeeded,
-          goaWeather: liveWeather.goa
-            ? ('North Goa ' + liveWeather.goa.temp + '°C, wind ' + liveWeather.goa.wind + ' km/h')
-            : CLIMATE_MODES.goa,
-          agattiWeather: liveWeather.agatti
-            ? ('Agatti ' + liveWeather.agatti.temp + '°C, wind ' + liveWeather.agatti.wind + ' km/h')
-            : CLIMATE_MODES.agatti,
-          completedStops: completedStops.slice(0, 40),
-          remainingStops: remainingStops.slice(0, 40),
-          notes: notes.slice(0, 25),
-          customStops: customStopsSummary.slice(0, 20),
-          packingSummary: packedCount + '/' + allPack.length + ' ATR-72 packing items checked'
         };
       }
 
@@ -3289,23 +2897,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         return '';
       }
 
-      function openWalletScannerView() {
-        state.activeTab = 'assistant';
-        saveState();
-        syncTabsUI();
-        var card = document.getElementById('ai-wallet-scanner-card');
-        if (card) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          card.classList.remove('is-highlighted');
-          void card.offsetWidth;
-          card.classList.add('is-highlighted');
-          if (card._hlTimer) clearTimeout(card._hlTimer);
-          card._hlTimer = setTimeout(function () {
-            card.classList.remove('is-highlighted');
-          }, 1600);
-        }
-      }
-
       function jumpToBookingWallet() {
         state.activeTab = 'logistics';
         saveState();
@@ -3314,151 +2905,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         if (walletCard) {
           walletCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-      }
-
-      function clearAiWalletDoc() {
-        aiWalletDocData = null;
-        var input = document.getElementById('ai-wallet-doc-input');
-        if (input) input.value = '';
-        var meta = document.getElementById('ai-wallet-doc-meta');
-        if (meta) meta.classList.remove('is-visible');
-        var thumb = document.getElementById('ai-wallet-doc-thumb');
-        if (thumb) {
-          thumb.removeAttribute('src');
-          thumb.style.display = 'none';
-        }
-        var pdfIcon = document.getElementById('ai-wallet-pdf-icon');
-        if (pdfIcon) pdfIcon.classList.remove('is-visible');
-        var nameEl = document.getElementById('ai-wallet-doc-name');
-        if (nameEl) nameEl.textContent = '';
-      }
-
-      function prepareAiWalletDocFile(file) {
-        if (!file) return;
-        var allowedImages = ['image/jpeg', 'image/png', 'image/webp'];
-        var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
-        var isImage = allowedImages.indexOf(file.type) !== -1;
-
-        if (!isPdf && !isImage) {
-          clearAiWalletDoc();
-          setAiStatus('ai-wallet-scan-status', 'Please attach a JPG, PNG, WebP photo, or a PDF ticket/permit.', true);
-          return;
-        }
-
-        if (isPdf) {
-          if (file.size > 2600000) {
-            clearAiWalletDoc();
-            setAiStatus('ai-wallet-scan-status', 'PDF is larger than 2.5 MB. Try a smaller PDF or take a screenshot instead.', true);
-            return;
-          }
-          setAiStatus('ai-wallet-scan-status', 'Preparing PDF document…', false);
-          var pdfReader = new FileReader();
-          pdfReader.onload = function (ev) {
-            var dataUrl = ev && ev.target ? ev.target.result : '';
-            var commaIdx = typeof dataUrl === 'string' ? dataUrl.indexOf(',') : -1;
-            var base64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : '';
-            if (!base64 || base64.length > 3500000) {
-              clearAiWalletDoc();
-              setAiStatus('ai-wallet-scan-status', 'PDF is too large to scan. Try a screenshot of the booking details.', true);
-              return;
-            }
-            aiWalletDocData = {
-              mimeType: 'application/pdf',
-              data: base64,
-              name: String(file.name || 'Booking PDF').slice(0, 48)
-            };
-            var thumb = document.getElementById('ai-wallet-doc-thumb');
-            var pdfIcon = document.getElementById('ai-wallet-pdf-icon');
-            var nameEl = document.getElementById('ai-wallet-doc-name');
-            var meta = document.getElementById('ai-wallet-doc-meta');
-            if (thumb) {
-              thumb.removeAttribute('src');
-              thumb.style.display = 'none';
-            }
-            if (pdfIcon) pdfIcon.classList.add('is-visible');
-            if (nameEl) nameEl.textContent = aiWalletDocData.name;
-            if (meta) meta.classList.add('is-visible');
-            setAiStatus('ai-wallet-scan-status', 'PDF ready. Tap "Scan Document" to extract booking details.', false);
-          };
-          pdfReader.onerror = function () {
-            clearAiWalletDoc();
-            setAiStatus('ai-wallet-scan-status', 'Could not read that PDF. Please try again.', true);
-          };
-          pdfReader.readAsDataURL(file);
-          return;
-        }
-
-        setAiStatus('ai-wallet-scan-status', 'Preparing document image…', false);
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          var srcDataUrl = ev && ev.target ? ev.target.result : '';
-          if (typeof srcDataUrl !== 'string' || !srcDataUrl) {
-            clearAiWalletDoc();
-            setAiStatus('ai-wallet-scan-status', 'Could not read that image. Please try again.', true);
-            return;
-          }
-          var img = new Image();
-          img.onload = function () {
-            try {
-              var maxDim = 1280;
-              var w = img.naturalWidth || img.width || 1;
-              var h = img.naturalHeight || img.height || 1;
-              var scale = Math.min(1, maxDim / Math.max(w, h));
-              var outW = Math.max(1, Math.round(w * scale));
-              var outH = Math.max(1, Math.round(h * scale));
-
-              var canvas = document.createElement('canvas');
-              canvas.width = outW;
-              canvas.height = outH;
-              var ctx = canvas.getContext('2d');
-              if (!ctx) throw new Error('Canvas unavailable');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, outW, outH);
-              ctx.drawImage(img, 0, 0, outW, outH);
-
-              var compressedUrl = canvas.toDataURL('image/jpeg', 0.84);
-              var commaIdx = compressedUrl.indexOf(',');
-              var base64 = commaIdx !== -1 ? compressedUrl.slice(commaIdx + 1) : '';
-              if (!base64 || base64.length > 3500000) {
-                clearAiWalletDoc();
-                setAiStatus('ai-wallet-scan-status', 'Image is still too large. Please crop or pick a smaller screenshot.', true);
-                return;
-              }
-
-              aiWalletDocData = {
-                mimeType: 'image/jpeg',
-                data: base64,
-                name: String(file.name || 'Booking screenshot').slice(0, 48)
-              };
-
-              var thumb = document.getElementById('ai-wallet-doc-thumb');
-              var pdfIcon = document.getElementById('ai-wallet-pdf-icon');
-              var nameEl = document.getElementById('ai-wallet-doc-name');
-              var meta = document.getElementById('ai-wallet-doc-meta');
-              if (pdfIcon) pdfIcon.classList.remove('is-visible');
-              if (thumb) {
-                thumb.src = compressedUrl;
-                thumb.style.display = 'block';
-              }
-              if (nameEl) nameEl.textContent = aiWalletDocData.name;
-              if (meta) meta.classList.add('is-visible');
-              setAiStatus('ai-wallet-scan-status', 'Image ready. Tap "Scan Document" to extract booking details.', false);
-            } catch (_) {
-              clearAiWalletDoc();
-              setAiStatus('ai-wallet-scan-status', 'Could not prepare that image. Try a standard JPG or PNG screenshot.', true);
-            }
-          };
-          img.onerror = function () {
-            clearAiWalletDoc();
-            setAiStatus('ai-wallet-scan-status', 'Could not decode that image. Please choose another file.', true);
-          };
-          img.src = srcDataUrl;
-        };
-        reader.onerror = function () {
-          clearAiWalletDoc();
-          setAiStatus('ai-wallet-scan-status', 'Could not read that file. Please try again.', true);
-        };
-        reader.readAsDataURL(file);
       }
 
       function syncWalletReviewSaveButton() {
@@ -3557,64 +3003,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         reviewCard.classList.add('is-visible');
       }
 
-      function runAiWalletScan() {
-        if (aiBusy.walletScan) return;
-        var textInput = document.getElementById('ai-wallet-scan-text');
-        var pastedText = textInput ? textInput.value.trim() : '';
-        if (!pastedText && !aiWalletDocData) {
-          setAiStatus('ai-wallet-scan-status', 'Attach a ticket/permit photo or PDF, or paste confirmation text first.', true);
-          if (textInput) textInput.focus();
-          return;
-        }
-
-        var btn = document.getElementById('btn-ai-wallet-scan');
-        aiBusy.walletScan = true;
-        if (btn) btn.textContent = 'Scanning…';
-        syncAiOfflineControls();
-        setAiStatus(
-          'ai-wallet-scan-status',
-          aiWalletDocData ? 'Reading booking document with Gemini…' : 'Extracting booking details…',
-          false
-        );
-
-        var payload = {
-          mode: 'wallet_scan',
-          text: pastedText,
-          currentWallet: state.wallet || {}
-        };
-        if (aiWalletDocData) {
-          payload.document = {
-            mimeType: aiWalletDocData.mimeType,
-            data: aiWalletDocData.data
-          };
-        }
-
-        postAiEndpoint(payload)
-          .then(function (data) {
-            if (!data || !data.scan) {
-              throw new Error('Could not parse booking details from the response.');
-            }
-            aiPendingWalletScan = data.scan;
-            populateWalletScanReview(data.scan);
-            var count = Array.isArray(data.scan.fields) ? data.scan.fields.length : 0;
-            setAiStatus(
-              'ai-wallet-scan-status',
-              count > 0
-                ? ('Found ' + count + ' wallet detail' + (count === 1 ? '' : 's') + ' — review below before saving.')
-                : 'No wallet fields detected in this document.',
-              false
-            );
-          })
-          .catch(function (err) {
-            setAiStatus('ai-wallet-scan-status', (err && err.message) ? err.message : 'Document scan failed. Please try again.', true);
-          })
-          .finally(function () {
-            aiBusy.walletScan = false;
-            if (btn) btn.textContent = 'Scan Document';
-            syncAiOfflineControls();
-          });
-      }
-
       function applyExtractedWalletScan() {
         var listEl = document.getElementById('ai-wallet-review-list');
         if (!listEl) return;
@@ -3661,187 +3049,9 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
         aiPendingWalletScan = null;
         var reviewCard = document.getElementById('ai-wallet-scan-review');
         if (reviewCard) reviewCard.classList.remove('is-visible');
-        var textInput = document.getElementById('ai-wallet-scan-text');
-        if (textInput) textInput.value = '';
-        clearAiWalletDoc();
-
-        var statusEl = document.getElementById('ai-wallet-scan-status');
-        if (statusEl) {
-          statusEl.classList.remove('is-error');
-          statusEl.innerHTML =
-            'Saved ' + updates.length + ' field' + (updates.length === 1 ? '' : 's') + ' to your Booking Wallet. ' +
-            '<button type="button" class="btn btn-sm ai-status-link-btn" data-action="jump-booking-wallet">Open Wallet</button>';
-        }
-        showToast('Saved ' + updates.length + ' booking detail' + (updates.length === 1 ? '' : 's') + ' to Wallet.', { undoable: true });
-      }
-
-      function renderConciergeSuggestions(list) {
-        var box = document.getElementById('ai-concierge-suggestions');
-        if (!box) return;
-        if (!Array.isArray(list) || list.length === 0) {
-          box.innerHTML = '';
-          box.style.display = 'none';
-          return;
-        }
-        var html = '';
-        for (var i = 0; i < list.length; i++) {
-          var s = list[i];
-          var metaParts = [
-            'Day ' + s.day,
-            s.slot,
-            s.time || 'Flexible',
-            s.est > 0 ? ('Est. ' + formatINR(s.est)) : 'Free / Pay-as-you-go'
-          ];
-          html +=
-            '<div class="ai-suggestion-item">' +
-              '<div class="ai-suggestion-copy">' +
-                '<div class="ai-suggestion-title">' + escapeHtml(s.title) + '</div>' +
-                '<div class="ai-suggestion-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' +
-                (s.reason ? '<div class="ai-suggestion-reason">' + escapeHtml(s.reason) + '</div>' : '') +
-              '</div>' +
-              '<button type="button" class="btn btn-sm btn-teal" data-action="add-ai-suggestion" data-suggestion-idx="' + i + '">+ Add to Day ' + s.day + '</button>' +
-            '</div>';
-        }
-        box.innerHTML = html;
-        box.style.display = 'flex';
-      }
-
-      function runAiConciergeQuery(questionText) {
-        if (aiBusy.concierge) return;
-        var q = String(questionText || '').trim();
-        var inputEl = document.getElementById('ai-concierge-input');
-        if (!q) {
-          setAiStatus('ai-concierge-status', 'Ask a question or pick one of the starter prompts above.', true);
-          if (inputEl) inputEl.focus();
-          return;
-        }
-        if (inputEl) inputEl.value = q;
-
-        var btn = document.getElementById('btn-ai-concierge');
-        aiBusy.concierge = true;
-        if (btn) btn.textContent = 'Thinking…';
-        syncAiOfflineControls();
-        setAiStatus('ai-concierge-status', 'Checking your itinerary, weather, and budget…', false);
-
-        postAiEndpoint({
-          mode: 'concierge',
-          question: q,
-          tripContext: buildAiTripContext('all')
-        })
-          .then(function (data) {
-            var answerEl = document.getElementById('ai-concierge-answer');
-            var resultCard = document.getElementById('ai-concierge-result');
-            if (answerEl) answerEl.textContent = (data && data.answer) ? String(data.answer) : 'No advice returned.';
-            aiConciergeSuggestions = (data && Array.isArray(data.suggestions)) ? data.suggestions : [];
-            renderConciergeSuggestions(aiConciergeSuggestions);
-            if (resultCard) resultCard.classList.add('is-visible');
-            setAiStatus('ai-concierge-status', '', false);
-          })
-          .catch(function (err) {
-            setAiStatus('ai-concierge-status', (err && err.message) ? err.message : 'Concierge request failed. Please try again.', true);
-          })
-          .finally(function () {
-            aiBusy.concierge = false;
-            if (btn) btn.textContent = 'Ask Concierge';
-            syncAiOfflineControls();
-          });
-      }
-
-      function addConciergeSuggestion(idx, btnEl) {
-        var s = aiConciergeSuggestions[idx];
-        if (!s) return;
-        var dayNum = Number(s.day);
-        if (!(dayNum >= 1 && dayNum <= 8)) dayNum = state.activeDay;
-
-        var highlights = String(s.highlights || '')
-          .split(',')
-          .map(function (x) { return x.trim(); })
-          .filter(Boolean);
-        if (highlights.length === 0) highlights = ['Concierge backup stop'];
-
-        var newStop = sanitizeCustomStop({
-          id: 'cs_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
-          day: dayNum,
-          slot: s.slot || 'Afternoon',
-          time: s.time || 'Flexible',
-          title: s.title,
-          desc: s.reason || ('Added from Trip Concierge to Day ' + dayNum + '.'),
-          highlights: highlights,
-          mapQuery: s.mapQuery || (s.title + (dayNum <= 3 ? ' North Goa' : ' Lakshadweep')),
-          est: Number(s.est) || 0,
-          tags: [s.tag || 'cafes']
-        });
-        if (!newStop) return;
-
-        captureUndoSnapshot('added concierge stop');
-        state.customStops.push(newStop);
-        saveState();
-
-        renderDayStopsFlow(dayNum);
-        renderBudgetRollupTable();
-        syncAtollTierUI();
-        syncAllCheckboxesUI();
-        syncDayAndFilterUI(false);
-        syncTotalsInPlace();
-
-        if (btnEl) {
-          btnEl.disabled = true;
-          btnEl.textContent = 'Added to Day ' + dayNum + ' ✓';
-        }
-        showToast('Added "' + newStop.title + '" to Day ' + dayNum + '.', { undoable: true });
-      }
-
-      function runAiRecapGeneration() {
-        if (aiBusy.recap) return;
-        var scopeSel = document.getElementById('ai-recap-scope');
-        var scopeVal = scopeSel ? scopeSel.value : 'all';
-        var btn = document.getElementById('btn-ai-recap');
-
-        aiBusy.recap = true;
-        if (btn) btn.textContent = 'Writing…';
-        syncAiOfflineControls();
-        setAiStatus('ai-recap-status', aiRecapStyle === 'whatsapp' ? 'Drafting your WhatsApp update…' : 'Writing your romantic honeymoon journal…', false);
-
-        postAiEndpoint({
-          mode: 'recap',
-          style: aiRecapStyle,
-          scope: scopeVal,
-          tripContext: buildAiTripContext(scopeVal)
-        })
-          .then(function (data) {
-            var recap = data && data.recap ? data.recap : null;
-            if (!recap || !recap.body) {
-              throw new Error('Could not draft a recap right now. Please try again.');
-            }
-            var badgeEl = document.getElementById('ai-recap-style-badge');
-            var headlineEl = document.getElementById('ai-recap-headline');
-            var bodyEl = document.getElementById('ai-recap-body');
-            var resultCard = document.getElementById('ai-recap-result');
-
-            if (badgeEl) {
-              badgeEl.textContent = recap.style === 'whatsapp' ? 'WhatsApp Recap Draft' : 'Romantic Journal Draft';
-            }
-            if (headlineEl) headlineEl.textContent = recap.headline || '';
-            if (bodyEl) bodyEl.textContent = recap.body || '';
-            aiLastRecapText = (recap.headline ? (recap.headline + '\n\n') : '') + (recap.body || '');
-            state.savedRecap = {
-              headline: String(recap.headline || '').slice(0, 120),
-              body: String(recap.body || '').slice(0, 3500),
-              style: recap.style === 'whatsapp' ? 'whatsapp' : 'journal'
-            };
-            saveState();
-
-            if (resultCard) resultCard.classList.add('is-visible');
-            setAiStatus('ai-recap-status', '', false);
-          })
-          .catch(function (err) {
-            setAiStatus('ai-recap-status', (err && err.message) ? err.message : 'Recap generation failed. Please try again.', true);
-          })
-          .finally(function () {
-            aiBusy.recap = false;
-            if (btn) btn.textContent = 'Generate Recap';
-            syncAiOfflineControls();
-          });
+        syncWalletEmptyState();
+        setAiStatus('ai-wallet-scan-status', '', false);
+        showToast('Saved ' + updates.length + ' booking detail' + (updates.length === 1 ? '' : 's') + '.', { undoable: true });
       }
 
       function closeToolsPopover() {
@@ -3983,14 +3193,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           state.showAllDays = !state.showAllDays;
           saveState();
           syncDayAndFilterUI(false);
-          return;
-        }
-
-        if (action === 'jump-checklist') {
-          var checklistEl = document.getElementById('day-checklist-' + state.activeDay);
-          if (checklistEl) {
-            checklistEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
           return;
         }
 
@@ -4188,13 +3390,13 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
 
         if (action === 'remove-custom-packing') {
           var rmPackId = target.getAttribute('data-item-id');
-          captureUndoSnapshot('remove packing item');
+          captureUndoSnapshot('remove checklist item');
           state.customPacking = (state.customPacking || []).filter(function (item) { return item.id !== rmPackId; });
           delete state.checkedPacking[rmPackId];
           saveState();
-          renderPackingChecklist();
+          renderPhaseChecklist();
           syncAllCheckboxesUI();
-          showToast('Packing item removed.', { undoable: true });
+          showToast('Checklist item removed.', { undoable: true });
           return;
         }
 
@@ -4380,13 +3582,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           return;
         }
 
-        if (action === 'toggle-packing') {
-          state.packingOpen = !state.packingOpen;
-          saveState();
-          syncPackingUI();
-          return;
-        }
-
         if (action === 'copy-wallet') {
           var wKey = target.getAttribute('data-wallet-key');
           var wVal = (state.wallet[wKey] || '').trim();
@@ -4413,156 +3608,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
             syncAtollTierUI();
             syncTotalsInPlace();
           }
-          return;
-        }
-
-        if (action === 'copy-sync-link') {
-          encodeSyncCode().then(function (code) {
-            var baseUrl = window.location.href.split('#')[0];
-            var shareUrl = baseUrl + '#sync=' + encodeURIComponent(code);
-            var linkMsg = 'Share Link copied — paste in WhatsApp for Irya.';
-            var linkDuration = 3200;
-            if (shareUrl.length > 4000) {
-              linkMsg = 'Share Link copied (' + shareUrl.length + ' chars — very long; use Copy Sync Code if WhatsApp trims it).';
-              linkDuration = 5500;
-            } else if (shareUrl.length > 2000) {
-              linkMsg = 'Share Link copied (' + shareUrl.length + ' chars — tip: Copy Sync Code is shorter for WhatsApp).';
-              linkDuration = 4500;
-            }
-            copyToClipboard(shareUrl, linkMsg, { duration: linkDuration });
-          }).catch(function () {
-            showToast('Could not build sync link.');
-          });
-          return;
-        }
-
-        if (action === 'copy-sync-code') {
-          encodeSyncCode().then(function (code) {
-            copyToClipboard(code, 'Sync Code copied — paste into WhatsApp or Import Sync Code.');
-          }).catch(function () {
-            showToast('Could not build sync code.');
-          });
-          return;
-        }
-
-        if (action === 'toggle-import-sync') {
-          var drawer = document.getElementById('sync-import-drawer');
-          var toggleBtn = document.getElementById('btn-toggle-import-sync');
-          if (drawer) {
-            var isOpen = !drawer.classList.contains('is-open');
-            drawer.classList.toggle('is-open', isOpen);
-            drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-            if (isOpen) {
-              var ta = document.getElementById('sync-code-input');
-              if (ta) ta.focus();
-            }
-          }
-          return;
-        }
-
-        if (action === 'preview-pasted-sync') {
-          var taEl = document.getElementById('sync-code-input');
-          var rawText = taEl ? taEl.value : '';
-          decodeSyncCode(rawText)
-            .then(function (payload) {
-              var syncModalEl = document.getElementById('sync-sheet-modal');
-              if (syncModalEl && syncModalEl.classList.contains('is-open')) {
-                syncModalEl.classList.remove('is-open');
-                syncModalEl.setAttribute('aria-hidden', 'true');
-              }
-              showSyncPreviewBanner(payload);
-            })
-            .catch(function () {
-              showToast('Invalid sync code or link — please copy the complete HONEYMOON27-... code.');
-            });
-          return;
-        }
-
-        if (action === 'apply-sync') {
-          var syncMode = target.getAttribute('data-mode') === 'replace' ? 'replace' : 'merge';
-          applyPendingSync(syncMode);
-          return;
-        }
-
-        if (action === 'dismiss-sync') {
-          dismissSyncBanner();
-          showToast('Incoming sync dismissed.');
-          return;
-        }
-
-        if (action === 'reset-day-stops') {
-          var rsDay = Number(target.getAttribute('data-day'));
-          if (!(rsDay >= 1 && rsDay <= 8)) return;
-          armOrRunReset(target, function () {
-            captureUndoSnapshot('Day ' + rsDay + ' stops reset');
-            var dayStops = getStopsForDay(rsDay);
-            for (var s = 0; s < dayStops.length; s++) {
-              delete state.checkedStops[dayStops[s].id];
-            }
-            saveState();
-            syncAllCheckboxesUI();
-            showToast('Day ' + rsDay + ' stops reset.', { undoable: true });
-          });
-          return;
-        }
-
-        if (action === 'reset-day-amounts') {
-          var raDay = Number(target.getAttribute('data-day'));
-          if (!(raDay >= 1 && raDay <= 8)) return;
-          armOrRunReset(target, function () {
-            captureUndoSnapshot('Day ' + raDay + ' amounts reset');
-            var dayStops = getStopsForDay(raDay);
-            for (var s = 0; s < dayStops.length; s++) {
-              var sid = dayStops[s].id;
-              delete state.actuals[sid];
-              var itinInput = document.getElementById('actual-itinerary-' + sid);
-              if (itinInput) itinInput.value = '';
-              var budInput = document.getElementById('actual-budget-' + sid);
-              if (budInput) budInput.value = '';
-            }
-            saveState();
-            syncTotalsInPlace();
-            showToast('Day ' + raDay + ' amounts reset.', { undoable: true });
-          });
-          return;
-        }
-
-        if (action === 'reset-day-checklist') {
-          var rDay = Number(target.getAttribute('data-day'));
-          var dayObj = DAYS[rDay - 1];
-          if (!dayObj) return;
-          armOrRunReset(target, function () {
-            captureUndoSnapshot('Day ' + rDay + ' checklist reset');
-            for (var c = 0; c < dayObj.checklist.length; c++) {
-              delete state.checkedDayItems[dayObj.checklist[c].id];
-            }
-            saveState();
-            syncAllCheckboxesUI();
-            showToast('Day ' + rDay + ' checklist reset.', { undoable: true });
-          });
-          return;
-        }
-
-        if (action === 'reset-master-checklist') {
-          armOrRunReset(target, function () {
-            captureUndoSnapshot('Pre-trip checklist reset');
-            state.checkedMaster = {};
-            saveState();
-            syncAllCheckboxesUI();
-            showToast('Pre-trip checklist reset.', { undoable: true });
-          });
-          return;
-        }
-
-        if (action === 'reset-packing-checklist') {
-          armOrRunReset(target, function () {
-            captureUndoSnapshot('ATR-72 packing checklist reset');
-            state.checkedPacking = {};
-            saveState();
-            syncAllCheckboxesUI();
-            showToast('ATR-72 packing checklist reset.', { undoable: true });
-          });
           return;
         }
 
@@ -4624,21 +3669,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           return;
         }
 
-        if (action === 'reset-all-amounts') {
-          armOrRunReset(target, function () {
-            captureUndoSnapshot('all amounts reset');
-            state.actuals = {};
-            saveState();
-            var allActualInputs = document.querySelectorAll('input[data-input="actual"]');
-            for (var ai = 0; ai < allActualInputs.length; ai++) {
-              allActualInputs[ai].value = '';
-            }
-            syncTotalsInPlace();
-            showToast('All logged Actual ₹ amounts reset.', { undoable: true });
-          });
-          return;
-        }
-
         if (action === 'export-csv') {
           exportCSV();
           return;
@@ -4668,8 +3698,18 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           return;
         }
 
-        if (action === 'open-wallet-scanner') {
-          openWalletScannerView();
+        if (action === 'share-trip-summary') {
+          shareTripSummary();
+          return;
+        }
+
+        if (action === 'select-checklist-phase') {
+          var nextPhase = target.getAttribute('data-phase');
+          if (nextPhase === 'pre' || nextPhase === 'mid' || nextPhase === 'end') {
+            activeChecklistPhase = nextPhase;
+            renderPhaseChecklist();
+            syncAllCheckboxesUI();
+          }
           return;
         }
 
@@ -4705,12 +3745,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           return;
         }
 
-        if (action === 'clear-ai-wallet-doc') {
-          clearAiWalletDoc();
-          setAiStatus('ai-wallet-scan-status', '', false);
-          return;
-        }
-
         if (action === 'dismiss-ai-wallet-scan') {
           aiPendingWalletScan = null;
           var wReview = document.getElementById('ai-wallet-scan-review');
@@ -4721,50 +3755,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
 
         if (action === 'apply-ai-wallet-scan') {
           applyExtractedWalletScan();
-          return;
-        }
-
-        if (action === 'ai-quick-prompt') {
-          var qPrompt = target.getAttribute('data-prompt') || '';
-          runAiConciergeQuery(qPrompt);
-          return;
-        }
-
-        if (action === 'add-ai-suggestion') {
-          var sugIdx = Number(target.getAttribute('data-suggestion-idx'));
-          if (!isNaN(sugIdx)) {
-            addConciergeSuggestion(sugIdx, target);
-          }
-          return;
-        }
-
-        if (action === 'set-recap-style') {
-          var nextStyle = target.getAttribute('data-style') === 'whatsapp' ? 'whatsapp' : 'journal';
-          aiRecapStyle = nextStyle;
-          var btnJournal = document.getElementById('btn-recap-journal');
-          var btnWa = document.getElementById('btn-recap-whatsapp');
-          if (btnJournal) {
-            btnJournal.classList.toggle('is-active', nextStyle === 'journal');
-            btnJournal.setAttribute('aria-pressed', nextStyle === 'journal' ? 'true' : 'false');
-          }
-          if (btnWa) {
-            btnWa.classList.toggle('is-active', nextStyle === 'whatsapp');
-            btnWa.setAttribute('aria-pressed', nextStyle === 'whatsapp' ? 'true' : 'false');
-          }
-          return;
-        }
-
-        if (action === 'generate-ai-recap') {
-          runAiRecapGeneration();
-          return;
-        }
-
-        if (action === 'copy-ai-recap') {
-          if (!aiLastRecapText) {
-            showToast('Generate a recap draft first.');
-            return;
-          }
-          copyToClipboard(aiLastRecapText, 'Memory recap copied to clipboard!');
           return;
         }
       });
@@ -4796,42 +3786,31 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           return;
         }
 
-        if (form.hasAttribute('data-ai-wallet-scan-form')) {
-          e.preventDefault();
-          runAiWalletScan();
-          return;
-        }
-
-        if (form.hasAttribute('data-ai-concierge-form')) {
-          e.preventDefault();
-          var cInput = document.getElementById('ai-concierge-input');
-          runAiConciergeQuery(cInput ? cInput.value : '');
-          return;
-        }
-
         if (form.hasAttribute('data-add-packing-form')) {
           e.preventDefault();
           var pkInput = document.getElementById('packing-add-input');
           var pkText = pkInput ? pkInput.value.trim().slice(0, 120) : '';
           if (!pkText) {
-            showToast('Type a packing item first.');
+            showToast('Type a checklist item first.');
             if (pkInput) pkInput.focus();
             return;
           }
+          var phaseObj = getPhaseObj(activeChecklistPhase);
           var newPack = {
             id: 'cp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
-            text: pkText
+            text: pkText,
+            phase: activeChecklistPhase
           };
           if (!Array.isArray(state.customPacking)) state.customPacking = [];
           state.customPacking.push(newPack);
           saveState();
-          renderPackingChecklist();
+          renderPhaseChecklist();
           syncAllCheckboxesUI();
           if (pkInput) {
             pkInput.value = '';
             pkInput.focus();
           }
-          showToast('Added "' + pkText + '" to packing checklist.');
+          showToast('Added "' + pkText + '" to ' + phaseObj.label + '.');
           return;
         }
 
@@ -5158,16 +4137,6 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           return;
         }
 
-        if (el.id === 'ai-wallet-doc-input') {
-          var wFile = el.files && el.files[0] ? el.files[0] : null;
-          if (wFile) {
-            prepareAiWalletDocFile(wFile);
-          } else {
-            clearAiWalletDoc();
-          }
-          return;
-        }
-
         if (el.hasAttribute('data-wallet-review-cb')) {
           syncWalletReviewSaveButton();
           return;
@@ -5350,26 +4319,26 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
       loadCachedWeather();
       applyTripAutoOpenIfNeeded();
 
+      activeChecklistPhase = getDefaultChecklistPhase();
       renderDayStrip();
       renderFilterRow();
       renderItineraryDays();
       renderWalletFields('wallet-grid', WALLET_FIELDS);
       renderWalletFields('emergency-wallet-grid', EMERGENCY_FIELDS);
-      renderMasterChecklist();
-      renderPackingChecklist();
+      renderPhaseChecklist();
       renderCategoryBreakdown();
       renderBudgetRollupTable();
 
       syncClimateUI();
       syncTabsUI();
       syncProtocolUI();
-      syncPackingUI();
       syncAtollTierUI();
       syncAllInputsFromState();
       syncAllCheckboxesUI();
       syncDayAndFilterUI(false);
       syncTripClockUI();
       syncTotalsInPlace();
+      syncCalAddedBadge();
       syncOnlineStatusUI();
       syncStorageWarningUI();
       initPWA();
@@ -5460,27 +4429,25 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
           }
           return out;
         },
-        getOfflineShareUrl: function () {
-          return encodeSyncCode().then(function (code) {
-            return window.location.origin + window.location.pathname + '#sync=' + encodeURIComponent(code);
-          });
-        },
         toggleStopChecked: function (stopId) {
           state.checkedStops[stopId] = !state.checkedStops[stopId];
           saveState();
           syncAllCheckboxesUI();
         },
+        refreshWalletEmptyState: function () {
+          syncWalletEmptyState();
+        },
         extractFromUploadedDoc: function (doc) {
-          if (!doc || !doc.dataUrl || !doc.mimeType) return Promise.resolve();
+          if (!doc || !doc.dataUrl || !doc.mimeType) return Promise.resolve(null);
           var allowed = { 'image/jpeg': true, 'image/png': true, 'image/webp': true, 'application/pdf': true };
           if (!allowed[doc.mimeType]) {
-            return Promise.resolve();
+            return Promise.resolve(null);
           }
           var commaIdx = doc.dataUrl.indexOf(',');
           var base64Data = commaIdx !== -1 ? doc.dataUrl.slice(commaIdx + 1) : doc.dataUrl;
           if (!base64Data || base64Data.length > 3500000) {
             setAiStatus('ai-wallet-scan-status', 'Saved offline — file is too large for automatic reading.', false);
-            return Promise.resolve();
+            return Promise.resolve(null);
           }
           aiBusy.walletScan = true;
           setAiStatus('ai-wallet-scan-status', 'Reading "' + (doc.name || 'document') + '" for booking details…', false);
@@ -5490,7 +4457,7 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
             currentWallet: state.wallet || {},
             document: { mimeType: doc.mimeType, data: base64Data }
           }).then(function (data) {
-            if (!data || !data.scan) return;
+            if (!data || !data.scan) return null;
             aiPendingWalletScan = data.scan;
             populateWalletScanReview(data.scan);
             var count = Array.isArray(data.scan.fields) ? data.scan.fields.length : 0;
@@ -5501,12 +4468,14 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
                 : 'File saved offline — no booking details found automatically.',
               false
             );
+            return data.scan;
           }).catch(function (err) {
             setAiStatus(
               'ai-wallet-scan-status',
               'File saved offline. ' + ((err && err.message) ? err.message : 'You can tap Extract later when online.'),
               false
             );
+            return null;
           }).finally(function () {
             aiBusy.walletScan = false;
           });
@@ -5527,16 +4496,14 @@ import { renderRouteDirectoryHtml } from '../shared/routeDirectory.ts';
       function renderFallbackRouteDirectory(scope) {
         var listEl = document.getElementById('route-map-stop-list');
         var statusEl = document.getElementById('route-map-status');
-        var canvasEl = document.getElementById('route-map-canvas');
         var scopeBtns = document.querySelectorAll('[data-upgrade-action="map-scope"]');
         for (var bi = 0; bi < scopeBtns.length; bi++) {
           var isAct = scopeBtns[bi].getAttribute('data-scope') === scope;
           scopeBtns[bi].classList.toggle('is-active', isAct);
           scopeBtns[bi].setAttribute('aria-pressed', isAct ? 'true' : 'false');
         }
-        if (canvasEl) canvasEl.style.display = 'none';
         if (statusEl) {
-          statusEl.textContent = 'Route Stop Directory — tap Maps on any stop for turn-by-turn directions.';
+          statusEl.textContent = 'Tap any stop for details, or tap Maps for free turn-by-turn directions.';
           statusEl.style.display = '';
         }
         if (!listEl || !window.__HONEYMOON_BRIDGE__) return;

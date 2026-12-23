@@ -81,11 +81,11 @@ export function sanitizeStateForFirestore(raw: Record<string, unknown>): Record<
 
 /**
  * Generates an invite code using CSPRNG (`crypto.getRandomValues`) with rejection sampling
- * to eliminate modulo bias. Output is 12 chars (`TRIP-XXXXXXXX`) with ~40 bits of entropy.
+ * to eliminate modulo bias. Output is 16 chars (`TRIP-XXXXXXXXXXXX`) with ~60 bits of entropy.
  */
 export function generateTripCode(prefix = 'GOA'): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 chars (exact divisor of 256)
-  const length = 8;
+  const length = 12;
   const bytes = new Uint8Array(length);
   const cryptoObj = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
   if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
